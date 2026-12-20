@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WiKi Jump – WENN-Formeln bauen</title>
+<style>
+  :root{
+    --gruen:#217346; --gruen-hell:#e8f3ec; --gruen-mittel:#c6e2cf;
+    --rot:#c62828; --rot-hell:#fdecea; --gelb:#fff7d6; --tuerkis:#22b8a8;
+    --text:#1d2433; --muted:#5b6577; --rand:#d5dbe3; --bg:#f3f5f8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+  header{background:var(--gruen);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{background:#fff;color:var(--gruen);font-weight:800;border-radius:6px;width:32px;height:32px;display:grid;place-items:center;flex:none}
+  header h1{font-size:1.1rem;margin:0}
+  header a{margin-left:auto;color:#fff;opacity:.85;font-size:.85rem;text-decoration:none;white-space:nowrap}
+  main{max-width:920px;margin:0 auto;padding:14px 12px 40px}
+  .karte{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+  h2{margin:0 0 10px;font-size:1.3rem}
+  p{margin:0 0 10px}
+  code,.formel{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid var(--rand);border-radius:5px;padding:1px 6px}
+  .btn{appearance:none;border:none;background:var(--gruen);color:#fff;font-size:1.05rem;font-weight:700;padding:13px 20px;border-radius:10px;cursor:pointer;width:100%;margin-top:10px;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.zweit{background:#fff;color:var(--gruen);border:2px solid var(--gruen)}
+  .station{display:inline-block;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+  .ziel{background:var(--gelb);border-left:5px solid #d4a400;border-radius:8px;padding:12px 14px;margin:10px 0;font-size:1.05rem}
+  .tabelle{border-collapse:collapse;margin:10px 0;font-size:.95rem}
+  .tabelle th,.tabelle td{border:1px solid #c8ced6;padding:5px 12px;text-align:left}
+  .tabelle th{background:#eef1f4;color:var(--muted);font-weight:600;text-align:center}
+  .tabelle td.aktiv{outline:2px solid var(--gruen);outline-offset:-2px}
+  .notiz{display:flex;align-items:center;border:1px solid #c8ced6;border-radius:6px;background:#fff;overflow:hidden;margin-top:6px}
+  .notiz span{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif}
+  .notiz input{flex:1;border:none;padding:11px 10px;font-size:1rem;font-family:Consolas,"Courier New",monospace;outline:none;min-width:0}
+  .klein{font-size:.85rem;color:var(--muted)}
+  .levelliste{display:grid;gap:8px;margin:12px 0}
+  .levelknopf{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--rand);border-radius:10px;padding:10px 14px;cursor:pointer;font-family:inherit;font-size:1rem;color:var(--text)}
+  .levelknopf:hover{border-color:var(--gruen)}
+  .levelknopf .nr{background:var(--gruen);color:#fff;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-weight:800;flex:none}
+  .levelknopf .st{margin-left:auto;white-space:nowrap}
+  /* Spielansicht */
+  .hud{scroll-margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .hud .lv{font-weight:800;color:var(--gruen)}
+  .hud .herzen{margin-left:auto;font-size:1.2rem;letter-spacing:2px}
+  .zielklein{font-size:.9rem;color:var(--muted);margin-bottom:6px}
+  .fxleiste{display:flex;align-items:stretch;border:1px solid #c8ced6;border-radius:6px;background:#fff;min-height:44px;margin-bottom:8px;overflow:hidden}
+  .fxleiste .fx{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif;display:flex;align-items:center}
+  .fxleiste .inhalt{padding:8px 10px;font-family:Consolas,"Courier New",monospace;font-size:1.05rem;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;word-break:break-all}
+  .fxleiste .inhalt .tok{animation:auf .35s}
+  .fxleiste .inhalt .tok.korr{color:var(--rot);text-decoration:underline wavy var(--rot)}
+  .fxleiste .inhalt .cursor{display:inline-block;width:2px;height:1.2em;background:var(--gruen);margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes auf{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+  .plan{font-size:.85rem;color:var(--muted);margin:-2px 0 8px}
+  .plan code{font-size:.85rem}
+  .buehne{position:relative;width:100%;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:auto;cursor:pointer}
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(20,30,40,.55);padding:12px}
+  .overlay.an{display:flex}
+  .overlay .box{background:#fff;border-radius:12px;padding:16px 18px;max-width:440px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+  .overlay .box h3{margin:0 0 6px;font-size:1.15rem}
+  .overlay .box p{margin:0 0 8px}
+  :root{--reserve:170px}
+  @media (max-height:500px){ :root{--reserve:96px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} }
+  .steuerung{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted)}
+  .sprungknopf{display:none}
+  @media (pointer:coarse){ .sprungknopf{display:block} }
+  .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
+  .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
+  .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
+  .vergleich.ok{background:var(--gruen-hell)}
+  .vergleich.nok{background:var(--gelb)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">X</div>
+  <h1>WiKi Jump · WENN-Formeln bauen</h1>
+  <a href="./">← Excel-Übersicht</a>
+</header>
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   LEVEL-DATEN
+   Jeder Baustein: r = richtig, f = falsch (Ablenker), t = Tipp zum Fehler
+   ===================================================================== */
+const LEVELS = [
+  { titel:'Bestanden?', tempo:200, hindernisse:1,
+    ziel:'In <b>C2</b> soll <b>„bestanden“</b> stehen, wenn in <b>B2</b> mindestens <b>50</b> Punkte stehen, sonst <b>„nicht bestanden“</b>.',
+    kurz:'C2: „bestanden“ ab 50 Punkten in B2, sonst „nicht bestanden“',
+    tabelle:{kopf:['A','B','C'],zeilen:[['Name','Punkte','Ergebnis'],['Lena','62','?']]},
+    bausteine:[
+      {r:'=WENN(', f:'=IF(', t:'Im deutschen Excel heißt die Funktion WENN.'},
+      {r:'B2', f:'C2', t:'Die Punkte stehen in B2. C2 ist die Zelle mit der Formel.'},
+      {r:'>=50', f:'>50', t:'„Mindestens 50“ heißt: 50 zählt mit. Also >=50.'},
+      {r:';"bestanden"', f:';bestanden', t:'Text braucht immer Anführungszeichen.'},
+      {r:';"nicht bestanden")', f:',"nicht bestanden")', t:'Im deutschen Excel trennt das Semikolon ; die Teile.'}
+    ]},
+  { titel:'Freibad-Eintritt', tempo:215, hindernisse:2,
+    ziel:'Der Normalpreis steht in <b>C1</b>. Kinder <b>unter 14</b> (Alter in <b>B2</b>) zahlen die <b>Hälfte</b>, alle anderen den Normalpreis.',
+    kurz:'Unter 14 (B2) → Hälfte von C1, sonst C1',
+    tabelle:{kopf:['A','B','C'],zeilen:[['Normalpreis','','4'],['Tim','12','?']]},
+    bausteine:[
+      {r:'=WENN(', f:'WENN(', t:'Jede Formel beginnt mit einem Gleichheitszeichen =.'},
+      {r:'B2', f:'C1', t:'Geprüft wird das Alter, und das steht in B2.'},
+      {r:'<14', f:'<=14', t:'„Unter 14“ heißt: 14 zählt nicht mehr dazu. Also <14.'},
+      {r:';', f:',', t:'Im deutschen Excel trennt das Semikolon ; die Teile.'},
+      {r:'C1/2', f:'C1*2', t:'Die Hälfte bekommt man, indem man durch 2 teilt: C1/2.'},
+      {r:';C1)', f:';"C1")', t:'Zellbezüge stehen ohne Anführungszeichen. Sonst steht einfach der Text „C1“ in der Zelle.'}
+    ]},
+  { titel:'Bonus mit SUMME', tempo:230, hindernisse:2,
+    ziel:'In <b>B2</b> bis <b>D2</b> stehen drei Testergebnisse. Ist die <b>Summe größer als 100</b>, soll in E2 <b>„Bonus“</b> stehen, sonst <b>„kein Bonus“</b>.',
+    kurz:'Summe B2 bis D2 größer als 100 → „Bonus“, sonst „kein Bonus“',
+    tabelle:{kopf:['A','B','C','D','E'],zeilen:[['Name','Test 1','Test 2','Test 3','Bonus?'],['Ali','38','35','40','?']]},
+    bausteine:[
+      {r:'=WENN(', f:'=SUMME(', t:'Außen steht die WENN-Funktion. Die SUMME steckt in der Prüfung.'},
+      {r:'SUMME(', f:'SUM(', t:'Im deutschen Excel heißt die Funktion SUMME.'},
+      {r:'B2:D2', f:'B2;D2', t:'Der Doppelpunkt heißt „bis“. B2;D2 würde nur B2 und D2 addieren, ohne C2.'},
+      {r:')', f:';', t:'Erst wird die Klammer der SUMME geschlossen, dann kommt der Vergleich.'},
+      {r:'>100', f:'>=100', t:'„Größer als 100“ heißt: 100 selbst zählt nicht. Also >100.'},
+      {r:';"Bonus"', f:';Bonus', t:'Text braucht immer Anführungszeichen.'},
+      {r:';"kein Bonus")', f:';"kein Bonus"', t:'Am Ende muss die Klammer der WENN-Funktion geschlossen werden.'}
+    ]},
+  { titel:'Einlass mit Namen', tempo:240, hindernisse:3,
+    ziel:'Der Name steht in <b>A2</b>, das Alter in <b>B2</b>. Ab <b>16</b> Jahren soll in C2 z. B. <b>„Lena darf rein“</b> stehen, sonst <b>„Lena ist zu jung“</b>.',
+    kurz:'Ab 16 (B2): Name aus A2 + „ darf rein“, sonst Name + „ ist zu jung“',
+    tabelle:{kopf:['A','B','C'],zeilen:[['Name','Alter','Einlass'],['Lena','17','?']]},
+    bausteine:[
+      {r:'=WENN(', f:'=TEXTKETTE(', t:'Außen steht WENN. Das Verbinden der Texte passiert im Dann_Wert und im Sonst_Wert.'},
+      {r:'B2>=16', f:'A2>=16', t:'Das Alter steht in B2, in A2 steht der Name.'},
+      {r:';A2', f:';"A2"', t:'Zellbezüge stehen ohne Anführungszeichen. Sonst steht „A2“ statt „Lena“ da.'},
+      {r:'&', f:'+', t:'Texte verbindet man in Excel mit dem &-Zeichen. Mit + würde Excel rechnen wollen.'},
+      {r:'" darf rein"', f:'"darf rein"', t:'Das Leerzeichen gehört mit in den Text, sonst steht da „Lenadarf rein“.'},
+      {r:';A2&', f:';A2+', t:'Auch im Sonst_Wert verbindet das &-Zeichen den Namen mit dem Text.'},
+      {r:'" ist zu jung")', f:'" ist zu jung"', t:'Am Ende muss die Klammer der WENN-Funktion geschlossen werden.'}
+    ]},
+  { titel:'Drei Stufen', tempo:250, hindernisse:3,
+    ziel:'Ab <b>90</b> Punkten (B2) soll <b>„sehr gut“</b> stehen, ab <b>50</b> Punkten <b>„bestanden“</b>, sonst <b>„nicht bestanden“</b>. Dafür steckt ein WENN im anderen.',
+    kurz:'Ab 90 „sehr gut“, ab 50 „bestanden“, sonst „nicht bestanden“ (B2)',
+    tabelle:{kopf:['A','B','C'],zeilen:[['Name','Punkte','Ergebnis'],['Mia','93','?']]},
+    bausteine:[
+      {r:'=WENN(', f:'=WENN((', t:'Nach WENN kommt genau eine Klammer.'},
+      {r:'B2>=90', f:'B2>=50', t:'Zuerst die höchste Grenze prüfen! Sonst bekäme auch jemand mit 95 Punkten nur „bestanden“.'},
+      {r:';"sehr gut"', f:';"bestanden"', t:'Wenn B2>=90 stimmt, ist das Ergebnis „sehr gut“.'},
+      {r:';WENN(', f:';=WENN(', t:'Das = steht nur ganz am Anfang der Formel, nicht vor dem inneren WENN.'},
+      {r:'B2>=50', f:'B2<50', t:'Das innere WENN prüft, ob man mindestens 50 Punkte hat.'},
+      {r:';"bestanden"', f:';"nicht bestanden"', t:'Wenn B2>=50 stimmt, ist das Ergebnis „bestanden“.'},
+      {r:';"nicht bestanden"', f:',"nicht bestanden"', t:'Im deutschen Excel trennt das Semikolon ; die Teile.'},
+      {r:'))', f:')', t:'Zwei WENN-Funktionen brauchen auch zwei schließende Klammern.'}
+    ]}
+];
+const FEHLERWOERTER=['#WERT!','#NAME?','#DIV/0!','####','#NV'];
+
+/* =====================================================================
+   WiKi als Pixel-Figur (rundes türkises Wesen, helle Bauchfläche,
+   gelbe Antenne mit orangem Rand, eckige Augen, rosa Wangen)
+   ===================================================================== */
+const PX=3, GW=18, GH=21;
+const FARBE={k:'#0d5f57',d:'#178f83',b:'#22b8a8',h:'#8ff0e2',a:'#ffd23f',o:'#ff9f1c',s:'#1b1b1b',w:'#ffffff',p:'#ff8fab',m:'#7a2e3a'};
+function wikiRaster(pose){
+  const g=[...Array(GH)].map(()=>Array(GW).fill(''));
+  const cx=8.5, cy=11.5, r=7.2;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const dx=x-cx, dy=(y-cy)*1.05;
+    if(dx*dx+dy*dy<=r*r) g[y][x]='b';
+  }
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    const dx=(x-cx)/4.3, dy=(y-14)/3.6;
+    if(g[y][x]==='b'&&dx*dx+dy*dy<=1) g[y][x]='h';
+  }
+  // Umrandung
+  const kopie=g.map(z=>z.slice());
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){
+    if(!kopie[y][x])continue;
+    const n=[[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!(kopie[y+b]&&kopie[y+b][x+a]));
+    if(n) g[y][x]='k';
+  }
+  // Antenne
+  g[3][8]='k';g[3][9]='k';g[2][9]='k';
+  const ball=[[0,9],[0,10],[1,8],[1,9],[1,10],[1,11],[2,9],[2,10]];
+  ball.forEach(([y,x])=>g[y][x]= (y===1&&(x===8||x===11))||(y===0)||(y===2)?'o':'a');
+  g[1][9]='a';g[1][10]='a';
+  // Augen
+  const augen = pose==='autsch' ? null : true;
+  if(augen){
+    for(const ex of [5,11]){
+      for(let y=8;y<=10;y++){g[y][ex]='s';g[y][ex+1]='s';}
+      g[8][ex]='w';
+    }
+  } else {
+    for(const ex of [5,11]){ g[8][ex]='s';g[9][ex+1]='s';g[10][ex]='s';g[8][ex+1]='s';g[10][ex+1]='s'; }
+  }
+  // Wangen
+  g[11][3]='p';g[11][4]='p';g[11][13]='p';g[11][14]='p';
+  // Mund
+  if(pose==='froh'){ g[12][7]='m';g[13][8]='m';g[13][9]='m';g[12][10]='m'; }
+  else if(pose==='autsch'){ g[13][8]='m';g[13][9]='m';g[12][8]='m';g[12][9]='m'; }
+  else { g[12][8]='m';g[12][9]='m'; }
+  // Arme
+  if(pose==='sprung'||pose==='froh'){ g[8][0]='d';g[9][0]='d';g[9][1]='d'; g[8][17]='d';g[9][17]='d';g[9][16]='d'; }
+  else { g[12][0]='d';g[13][0]='d';g[12][1]='d'; g[12][17]='d';g[13][17]='d';g[12][16]='d'; }
+  // Füße
+  const fuss=(x)=>{g[19][x]='d';g[19][x+1]='d';g[20][x]='d';g[20][x+1]='d';g[20][x+2]='d';};
+  if(pose==='lauf1'){fuss(4);g[19][11]='d';g[19][12]='d';}
+  else if(pose==='lauf2'){g[19][5]='d';g[19][6]='d';fuss(11);}
+  else if(pose==='sprung'){g[19][5]='d';g[19][6]='d';g[19][11]='d';g[19][12]='d';}
+  else {fuss(4);fuss(11);}
+  return g;
+}
+const SPRITES={};
+for(const pose of ['lauf1','lauf2','sprung','froh','autsch','steh']){
+  const c=document.createElement('canvas'); c.width=GW*PX; c.height=GH*PX;
+  const cx=c.getContext('2d'); const g=wikiRaster(pose);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ if(g[y][x]){cx.fillStyle=FARBE[g[y][x]];cx.fillRect(x*PX,y*PX,PX,PX);} }
+  SPRITES[pose]=c;
+}
+const WW=GW*PX, WH=GH*PX; // 54 x 63
+
+/* =====================================================================
+   Allgemeines
+   ===================================================================== */
+const app=document.getElementById('app');
+const sterneLevel=LEVELS.map(()=>0);
+let notizen=LEVELS.map(()=>'');
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function loesung(l){return l.bausteine.map(b=>b.r).join('');}
+function norm(s){return s.replace(/[„“”″]/g,'"').replace(/\s+(?=([^"]*"[^"]*")*[^"]*$)/g,'').toUpperCase();}
+function sterneText(n){return '⭐'.repeat(n)+'☆'.repeat(3-n);}
+
+function startseite(){
+  stoppeSpiel();
+  app.innerHTML=`
+  <div class="karte">
+    <h2>Hilf WiKi, die WENN-Formel zu bauen!</h2>
+    <p>WiKi läuft von allein. Auf dem Weg liegen Formel-Bausteine: <b>einer oben</b>, <b>einer unten</b>. Nur einer ist richtig.</p>
+    <p>👉 Ist der richtige Baustein <b>oben</b>, dann <b>spring</b>. Ist er <b>unten</b>, dann <b>lauf einfach weiter</b>.<br>
+       🟥 Rote Fehler-Zellen wie <code>#WERT!</code> sind Hindernisse: drüberspringen!</p>
+    <p class="klein">Springen: Tippen aufs Spielfeld, Leertaste oder Pfeil nach oben. Du hast in jedem Level 3 Herzen.</p>
+    <div class="levelliste">
+      ${LEVELS.map((l,i)=>`<button class="levelknopf" onclick="levelIntro(${i})"><span class="nr">${i+1}</span><span><b>${l.titel}</b><br><span class="klein">${l.bausteine.length} Bausteine</span></span><span class="st">${sterneText(sterneLevel[i])}</span></button>`).join('')}
+    </div>
+  </div>`;
+}
+
+function tabelleHTML(t){
+  return `<table class="tabelle"><tr><th></th>${t.kopf.map(k=>`<th>${k}</th>`).join('')}</tr>
+  ${t.zeilen.map((z,i)=>`<tr><th>${i+1}</th>${z.map(v=>`<td class="${v==='?'?'aktiv':''}">${v==='?'?'':esc(v)}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+
+function levelIntro(i){
+  stoppeSpiel();
+  const l=LEVELS[i];
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Level ${i+1} von ${LEVELS.length} · ${l.titel}</div>
+    <h2>Das ist dein Ziel:</h2>
+    <div class="ziel">${l.ziel}</div>
+    ${tabelleHTML(l.tabelle)}
+    <p><b>Überleg dir die Formel in Ruhe</b>, bevor du startest. Wenn du willst, schreib sie hier auf. Am Ende siehst du, ob dein Plan gestimmt hat.</p>
+    <div class="notiz"><span>fx</span><input id="notiz" placeholder="=WENN(...)  (freiwillig)" value="${esc(notizen[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <p class="klein" style="margin-top:8px">Die Formel wird in ${l.bausteine.length} Bausteinen gebaut. Es wird nichts gespeichert.</p>
+    <button class="btn" id="los">Start!</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  document.getElementById('los').onclick=()=>{notizen[i]=document.getElementById('notiz').value.trim(); spielStart(i);};
+  window.scrollTo({top:0});
+}
+
+/* =====================================================================
+   SPIEL
+   ===================================================================== */
+let W=720; const H=420, BODEN=360, WIKI_X=110;
+const OBEN_Y=236, BLOCK_H=48, UNTEN_Y=BODEN-BLOCK_H;
+const GRAV=1600, SPRUNG_V=645;
+let S=null, raf=null;
+
+function stoppeSpiel(){ if(raf)cancelAnimationFrame(raf); raf=null; S=null; document.onkeydown=null; }
+
+function spielStart(li){
+  stoppeSpiel();
+  const l0=LEVELS[li];
+  W = ((app.clientWidth||720) < 560 || window.innerHeight < 500) ? 540 : 720;
+  const l={...l0, tempo:l0.tempo*W/720};
+  app.innerHTML=`
+    <div class="hud"><span class="lv">Level ${li+1}: ${l.titel}</span><span class="herzen" id="herzen"></span></div>
+    <div class="zielklein">🎯 ${l.kurz}</div>
+    <div class="fxleiste"><div class="fx">fx</div><div class="inhalt" id="formel"><span class="cursor"></span></div></div>
+    ${notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
+    <div class="buehne" id="buehne">
+      <canvas id="cv" width="${W}" height="${H}"></canvas>
+      <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+    </div>
+    <div class="steuerung">Springen: <b>Tippen</b> · <b>Leertaste</b> · <b>↑</b>${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
+  const cv=document.getElementById('cv');
+  const ctx=cv.getContext('2d');
+  ctx.imageSmoothingEnabled=false;
+  ctx.font='bold 22px Consolas, "Courier New", monospace';
+
+  // Strecke aufbauen
+  const gates=[], hind=[];
+  let x=W+40;
+  const anzahl=l.bausteine.length;
+  const hindNach=new Set();
+  const moeglich=[...Array(anzahl-1).keys()].map(k=>k+1);
+  while(hindNach.size<Math.min(l.hindernisse,moeglich.length)){ hindNach.add(moeglich[Math.floor(Math.random()*moeglich.length)]); }
+  l.bausteine.forEach((b,i)=>{
+    if(hindNach.has(i)){
+      const txt=FEHLERWOERTER[Math.floor(Math.random()*FEHLERWOERTER.length)];
+      const bw=62;
+      hind.push({x:x, w:bw, h:32, txt, getroffen:false});
+      x+=bw+l.tempo*1.9;
+    }
+    const oben=Math.random()<0.5;
+    const tw=Math.max(ctx.measureText(b.r).width,ctx.measureText(b.f).width)+30;
+    const bw=Math.max(80,tw);
+    gates.push({x, w:bw, b, obenRichtig:oben, oben:oben?b.r:b.f, unten:oben?b.f:b.r, entschieden:false, wahl:null, t:0});
+    x+=bw+l.tempo*2.5;
+  });
+  const ziel=x+60;
+
+  S={li, l, ctx, cv, gates, hind, ziel, welt:0, wy:0, vy:0, herzen:3, fehler:0, treffer:0,
+     phase:'lauf', unverwundbar:0, frohZeit:0, autschZeit:0, animT:0, letzte:performance.now(), sprungPuffer:0,
+     wolken:[...Array(6)].map((_,i)=>({x:i*150+Math.random()*80,y:30+Math.random()*90,s:0.6+Math.random()*0.6})),
+     tokens:[], partikel:[]};
+  zeigeHerzen();
+
+  const springe=()=>{
+    if(!S)return;
+    if(S.phase==='pause'){weiterNachPause();return;}
+    if(S.phase!=='lauf')return;
+    if(S.wy<=0.5){S.vy=SPRUNG_V;S.wy=0.6;} else S.sprungPuffer=0.12;
+  };
+  document.getElementById('buehne').addEventListener('pointerdown',e=>{e.preventDefault();springe();});
+  document.onkeydown=e=>{
+    if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){ if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur(); e.preventDefault(); springe(); }
+    if(e.code==='Enter'&&S&&S.phase==='pause'){e.preventDefault();weiterNachPause();}
+  };
+  // Startcountdown
+  S.phase='countdown'; S.countdown=2.4;
+  raf=requestAnimationFrame(schleife);
+  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function zeigeHerzen(){ const h=document.getElementById('herzen'); if(h&&S) h.textContent='❤️'.repeat(S.herzen)+'🤍'.repeat(3-S.herzen); }
+
+function tokenHinzu(txt,korrigiert){
+  const f=document.getElementById('formel');
+  const c=f.querySelector('.cursor');
+  const s=document.createElement('span'); s.className='tok'+(korrigiert?' korr':''); s.textContent=txt;
+  f.insertBefore(s,c);
+}
+
+function pauseMit(html){
+  S.phase='pause';
+  const o=document.getElementById('overlay'); document.getElementById('obox').innerHTML=html+'<button class="btn" onclick="weiterNachPause()">Weiter</button><p class="klein" style="margin-top:6px">oder Leertaste / Tippen</p>';
+  o.classList.add('an');
+  S.pauseSeit=performance.now();
+}
+function weiterNachPause(){
+  if(!S||S.phase!=='pause')return;
+  if(performance.now()-S.pauseSeit<500)return; // nicht aus Versehen wegklicken
+  document.getElementById('overlay').classList.remove('an');
+  if(S.herzen<=0){ levelVerloren(); return; }
+  S.phase='lauf'; S.letzte=performance.now(); S.unverwundbar=1.2;
+}
+
+function schaden(){
+  S.herzen--; zeigeHerzen(); S.autschZeit=0.8; S.unverwundbar=1.5;
+}
+
+function schleife(t){
+  if(!S)return;
+  let dt=Math.min(0.033,(t-S.letzte)/1000); S.letzte=t;
+  if(S.phase==='countdown'){ S.countdown-=dt; if(S.countdown<=0)S.phase='lauf'; }
+  if(S.phase==='lauf') aktualisiere(dt);
+  if(S.phase==='ende'){ S.welt+=S.l.tempo*dt*0.5; S.endeZeit-=dt; if(S.endeZeit<=0){ levelGeschafft(); return; } }
+  S.animT+=dt;
+  S.partikel.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.l-=dt;}); S.partikel=S.partikel.filter(p=>p.l>0);
+  zeichne();
+  raf=requestAnimationFrame(schleife);
+}
+
+function aktualisiere(dt){
+  const l=S.l;
+  S.welt+=l.tempo*dt;
+  // Sprungphysik
+  if(S.wy>0||S.vy>0){ S.wy+=S.vy*dt; S.vy-=GRAV*dt; if(S.wy<=0){S.wy=0;S.vy=0; if(S.sprungPuffer>0){S.vy=SPRUNG_V;S.wy=0.6;S.sprungPuffer=0;}} }
+  if(S.sprungPuffer>0)S.sprungPuffer-=dt;
+  if(S.unverwundbar>0)S.unverwundbar-=dt;
+  if(S.frohZeit>0)S.frohZeit-=dt;
+  if(S.autschZeit>0)S.autschZeit-=dt;
+
+  const mitte=S.welt+WIKI_X+WW/2;
+  // Entscheidungen an den Bausteinen
+  for(const g of S.gates){
+    if(g.entschieden)continue;
+    if(mitte>=g.x+8){
+      g.entschieden=true;
+      const inLuft=S.wy>40;
+      g.wahl=inLuft?'oben':'unten';
+      const richtig=(g.wahl==='oben')===g.obenRichtig;
+      const gx=g.x-S.welt+g.w/2, gy=g.wahl==='oben'?OBEN_Y+BLOCK_H/2:UNTEN_Y+BLOCK_H/2;
+      if(richtig){
+        tokenHinzu(g.b.r,false); S.frohZeit=0.6;
+        for(let k=0;k<14;k++)S.partikel.push({x:gx,y:gy,vx:(Math.random()-.5)*320,vy:-Math.random()*320,l:.7,c:['#ffd23f','#22b8a8','#217346'][k%3]});
+      } else {
+        S.fehler++; tokenHinzu(g.b.r,true); schaden();
+        pauseMit(`<h3>Autsch! Falscher Baustein</h3>
+          <p>Du hast <code>${esc(g.wahl==='oben'?g.oben:g.unten)}</code> erwischt.</p>
+          <p>Richtig ist: <code>${esc(g.b.r)}</code></p>
+          <p class="klein" style="font-size:.95rem;color:#1d2433">💡 ${g.b.t}</p>
+          ${S.herzen<=0?'<p><b>Keine Herzen mehr!</b></p>':''}`);
+        return;
+      }
+    }
+  }
+  // Hindernisse
+  for(const h of S.hind){
+    if(h.getroffen)continue;
+    const hx=h.x-S.welt;
+    const wL=WIKI_X+10, wR=WIKI_X+WW-10, wU=BODEN-S.wy-4;
+    if(wR>hx+6&&wL<hx+h.w-6&&wU>BODEN-h.h+6){
+      if(S.unverwundbar>0)continue;
+      h.getroffen=true; S.treffer++; schaden();
+      for(let k=0;k<10;k++)S.partikel.push({x:hx+h.w/2,y:BODEN-h.h/2,vx:(Math.random()-.5)*300,vy:-Math.random()*300,l:.6,c:'#c62828'});
+      if(S.herzen<=0){ pauseMit('<h3>Autsch!</h3><p>WiKi ist gegen eine Fehler-Zelle gelaufen.</p><p><b>Keine Herzen mehr!</b></p>'); return; }
+    }
+  }
+  // Ziel
+  if(S.welt+WIKI_X>=S.ziel){ S.phase='ende'; S.endeZeit=1.3; S.frohZeit=2; }
+}
+
+/* ---------- Zeichnen ---------- */
+function rundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+
+function zeichne(){
+  const c=S.ctx, w=S.welt;
+  // Himmel
+  const gr=c.createLinearGradient(0,0,0,BODEN); gr.addColorStop(0,'#bfe8ff'); gr.addColorStop(1,'#eef9ff');
+  c.fillStyle=gr; c.fillRect(0,0,W,H);
+  // Wolken (Pixel)
+  c.fillStyle='#ffffff';
+  for(const wo of S.wolken){
+    let x=((wo.x-w*0.15*wo.s)%(W+160)+W+160)%(W+160)-80;
+    const y=wo.y; const p=6;
+    [[1,0,4],[0,1,6],[0,2,6]].forEach(([dx,dy,len])=>c.fillRect(x+dx*p*2,y+dy*p,len*p*2,p));
+  }
+  // Hügel
+  c.fillStyle='#a6d9b4';
+  for(let i=-1;i<6;i++){ const hx=((i*220-w*0.3)%(W+220)+W+220)%(W+220)-110; c.beginPath(); c.ellipse(hx,BODEN,130,70,0,Math.PI,0); c.fill(); }
+  c.fillStyle='#8ccf9e';
+  for(let i=-1;i<5;i++){ const hx=((i*300+120-w*0.5)%(W+300)+W+300)%(W+300)-150; c.beginPath(); c.ellipse(hx,BODEN,110,45,0,Math.PI,0); c.fill(); }
+  // Boden als Tabellenzellen
+  c.fillStyle='#217346'; c.fillRect(0,BODEN,W,8);
+  c.fillStyle='#f7f9fb'; c.fillRect(0,BODEN+8,W,H-BODEN-8);
+  c.strokeStyle='#d0d6de'; c.lineWidth=1;
+  const zb=64, off=-(w%zb);
+  for(let x=off;x<W;x+=zb){c.beginPath();c.moveTo(x+.5,BODEN+8);c.lineTo(x+.5,H);c.stroke();}
+  for(let y=BODEN+8+26;y<H;y+=26){c.beginPath();c.moveTo(0,y+.5);c.lineTo(W,y+.5);c.stroke();}
+
+  c.font='bold 22px Consolas, "Courier New", monospace'; c.textAlign='center'; c.textBaseline='middle';
+  // Bausteine
+  for(const g of S.gates){
+    const gx=g.x-w; if(gx>W+20||gx+g.w<-20)continue;
+    for(const pos of ['oben','unten']){
+      const y=pos==='oben'?OBEN_Y:UNTEN_Y;
+      let alpha=1, dy=0, gewaehlt=g.entschieden&&g.wahl===pos;
+      if(g.entschieden){ if(gewaehlt){ g.t+=0.016; dy=-Math.min(30,g.t*120); alpha=Math.max(0,1-g.t*2.2);} else alpha=0.25; }
+      if(alpha<=0)continue;
+      c.globalAlpha=alpha;
+      c.fillStyle='rgba(0,0,0,.12)'; rundRect(c,gx+3,y+dy+4,g.w,BLOCK_H,8); c.fill();
+      c.fillStyle='#ffffff'; rundRect(c,gx,y+dy,g.w,BLOCK_H,8); c.fill();
+      c.lineWidth=3; c.strokeStyle='#217346'; c.stroke();
+      c.fillStyle='#1d2433'; c.fillText(pos==='oben'?g.oben:g.unten, gx+g.w/2, y+dy+BLOCK_H/2+1);
+      c.globalAlpha=1;
+    }
+    // Schwebe-Markierung für oberen Baustein
+    if(!g.entschieden){ c.fillStyle='rgba(33,115,70,.25)'; c.fillRect(gx+g.w/2-1,OBEN_Y+BLOCK_H,2,UNTEN_Y-OBEN_Y-BLOCK_H); }
+  }
+  // Hindernisse
+  for(const h of S.hind){
+    const hx=h.x-w; if(hx>W+20||hx+h.w<-20)continue;
+    if(h.getroffen){c.globalAlpha=.3;}
+    c.fillStyle='#fdecea'; c.fillRect(hx,BODEN-h.h,h.w,h.h);
+    c.lineWidth=3; c.strokeStyle='#c62828'; c.strokeRect(hx+1.5,BODEN-h.h+1.5,h.w-3,h.h-3);
+    c.fillStyle='#c62828'; c.font='bold 13px Consolas, "Courier New", monospace'; c.fillText(h.txt,hx+h.w/2,BODEN-h.h/2+1);
+    c.font='bold 22px Consolas, "Courier New", monospace';
+    c.globalAlpha=1;
+  }
+  // Zielfahne
+  const zx=S.ziel-w+WW;
+  if(zx<W+40){
+    c.fillStyle='#5b6577'; c.fillRect(zx,BODEN-150,6,150);
+    for(let r=0;r<4;r++)for(let k=0;k<6;k++){ c.fillStyle=(r+k)%2?'#217346':'#ffffff'; c.fillRect(zx+6+k*12,BODEN-150+r*12,12,12); }
+  }
+  // Partikel
+  for(const p of S.partikel){ c.globalAlpha=Math.max(0,p.l/0.7); c.fillStyle=p.c; c.fillRect(p.x-3,p.y-3,6,6); }
+  c.globalAlpha=1;
+  // Schatten
+  const sch=Math.max(0.3,1-S.wy/200);
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(WIKI_X+WW/2,BODEN+2,22*sch,5*sch,0,0,Math.PI*2); c.fill();
+  // WiKi
+  let pose='steh';
+  if(S.autschZeit>0)pose='autsch';
+  else if(S.wy>0)pose='sprung';
+  else if(S.frohZeit>0&&S.phase!=='lauf')pose='froh';
+  else if(S.phase==='lauf'||S.phase==='ende')pose=(Math.floor(S.animT*10)%2)?'lauf1':'lauf2';
+  if(S.frohZeit>0&&S.wy===0&&S.phase==='lauf')pose='froh';
+  const blink=S.unverwundbar>0&&Math.floor(S.animT*12)%2===0;
+  const hupf=(pose.startsWith('lauf'))?(Math.floor(S.animT*10)%2)*2:0;
+  if(!blink){ c.imageSmoothingEnabled=false; c.drawImage(SPRITES[pose],WIKI_X,BODEN-WH-S.wy-hupf); }
+  // Antennen-Leuchten
+  c.fillStyle='rgba(255,210,63,'+(0.25+0.2*Math.sin(S.animT*6))+')';
+  c.beginPath(); c.arc(WIKI_X+9.5*PX,BODEN-WH-S.wy-hupf+1.5*PX,9,0,Math.PI*2); c.fill();
+  // Countdown
+  if(S.phase==='countdown'){
+    const n=Math.ceil(S.countdown/0.8);
+    c.fillStyle='rgba(255,255,255,.85)'; rundRect(c,W/2-150,110,300,110,16); c.fill();
+    c.fillStyle='#217346'; c.font='bold 54px system-ui, sans-serif'; c.fillText(n>0?String(n):'Los!',W/2,152);
+    c.font='bold 18px system-ui, sans-serif'; c.fillStyle='#1d2433'; c.fillText('Oben richtig → springen!',W/2,198);
+  }
+  if(S.phase==='ende'){
+    c.fillStyle='rgba(255,255,255,.88)'; rundRect(c,W/2-150,120,300,80,16); c.fill();
+    c.fillStyle='#217346'; c.font='bold 40px system-ui, sans-serif'; c.fillText('Geschafft!',W/2,160);
+  }
+}
+
+/* ---------- Levelende ---------- */
+function levelGeschafft(){
+  const s=S, li=s.li, l=s.l;
+  const sterne=Math.max(1,s.herzen);
+  sterneLevel[li]=Math.max(sterneLevel[li],sterne);
+  stoppeSpiel();
+  const f=loesung(l);
+  let plan='';
+  if(notizen[li]){
+    const ok=norm(notizen[li])===norm(f);
+    plan=`<div class="vergleich ${ok?'ok':'nok'}">${ok?'✅ <b>Dein Plan war genau richtig!</b>':'📝 <b>Dein Plan:</b> <code>'+esc(notizen[li])+'</code><br>Vergleiche ihn mit der Lösung oben. Wo ist der Unterschied?'}</div>`;
+  }
+  const naechstes=li+1<LEVELS.length;
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Level ${li+1} geschafft</div>
+    <h2 style="text-align:center">Super, WiKi ist im Ziel! 🎉</h2>
+    <div class="sterne">${sterneText(sterne)}</div>
+    <p style="text-align:center">${s.fehler===0?'Alle Bausteine richtig!':s.fehler+' falsche'+(s.fehler===1?'r':'')+' Baustein'+(s.fehler===1?'':'e')}${s.treffer?' · '+s.treffer+'× gegen eine Fehler-Zelle':''}</p>
+    <p>Deine fertige Formel:</p>
+    <div class="loesung">${esc(f)}</div>
+    ${plan}
+    ${naechstes?`<button class="btn" onclick="levelIntro(${li+1})">Weiter zu Level ${li+2}</button>`:`<button class="btn" onclick="gesamtErgebnis()">Zum Gesamtergebnis</button>`}
+    <button class="btn zweit" onclick="levelIntro(${li})">Level wiederholen</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function levelVerloren(){
+  const li=S.li; stoppeSpiel();
+  app.innerHTML=`
+  <div class="karte" style="text-align:center">
+    <h2>Oh nein, keine Herzen mehr!</h2>
+    <p>Kein Problem, WiKi probiert es gerne noch einmal. Schau dir das Ziel vorher noch einmal genau an.</p>
+    <button class="btn" onclick="levelIntro(${li})">Nochmal versuchen</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function gesamtErgebnis(){
+  const summe=sterneLevel.reduce((a,b)=>a+b,0), max=LEVELS.length*3;
+  app.innerHTML=`
+  <div class="karte">
+    <h2 style="text-align:center">Alle Level geschafft! 🏆</h2>
+    <p style="text-align:center;font-size:1.3rem"><b>${summe} von ${max} Sternen</b></p>
+    <div class="levelliste">
+      ${LEVELS.map((l,i)=>`<button class="levelknopf" onclick="levelIntro(${i})"><span class="nr">${i+1}</span><span><b>${l.titel}</b><br><code style="font-size:.8rem;word-break:break-all;white-space:normal">${esc(loesung(l))}</code></span><span class="st">${sterneText(sterneLevel[i])}</span></button>`).join('')}
+    </div>
+    <p class="klein">Tippe auf ein Level, um es zu wiederholen und mehr Sterne zu sammeln.</p>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+startseite();
+</script>
+</body>
+</html>
