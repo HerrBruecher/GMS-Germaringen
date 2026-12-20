@@ -42,33 +42,33 @@ spiel:{
   ueberschrift:'WiKi-Asteroids: Formeln & Zellbezüge',
   intro:'<p>WiKi steckt mitten im Asteroidenfeld! Auf jedem Asteroiden steht eine Antwort. <b>Schieß den Asteroiden mit der richtigen Antwort ab</b> und pass auf, dass WiKi nicht mit einem zusammenstößt.</p>',
   levels:[
-    {titel:'Rechenzeichen', tempo:170, ziel:'Mit welchen Zeichen rechnet Excel, und was kommt heraus?', schritte:[
-      {frage:'Welches Zeichen bedeutet „mal“?', r:'*', f:['x','·'], t:'In Excel multipliziert man mit *.'},
-      {frage:'Welches Zeichen bedeutet „geteilt“?', r:'/', f:[':','÷'], t:'In Excel teilt man mit /.'},
-      {frage:'Womit beginnt jede Formel?', r:'=', f:['+','#'], t:'Jede Formel beginnt mit =.'},
-      {frage:'A2 = 6, B2 = 3. Ergebnis von =A2/B2?', r:'2', f:['18','3'], t:'6 geteilt durch 3 ist 2.'},
-      {frage:'A2 = 6, B2 = 3. Ergebnis von =A2-B2*2?', r:'0', f:['6','12'], t:'Punkt vor Strich: 3·2 = 6, dann 6 − 6 = 0.'}
+    {titel:'Formeln & Rechenzeichen', tempo:110, ziel:'Womit beginnt eine Formel, und mit welchen Zeichen rechnet Excel?', schritte:[
+      {frage:'Womit beginnt jede Formel?', r:'=', f:['+','#'], t:'Jede Formel beginnt mit dem Gleichheitszeichen =.'},
+      {frage:'Welches Zeichen steht für plus (Addition)?', r:'+', f:['&','*'], t:'Addiert wird mit +.'},
+      {frage:'Welches Zeichen steht für minus (Subtraktion)?', r:'-', f:['/','_'], t:'Subtrahiert wird mit -.'},
+      {frage:'Welches Zeichen steht für mal (Multiplikation)?', r:'*', f:['x','·'], t:'In Excel multipliziert man mit dem Sternchen *.'},
+      {frage:'Welches Zeichen steht für geteilt (Division)?', r:'/', f:[':','÷'], t:'In Excel teilt man mit dem Schrägstrich /.'}
     ]},
-    {titel:'Relativ kopieren', tempo:190, ziel:'Was passiert mit einer Formel, wenn man sie nach unten oder rechts kopiert?', schritte:[
-      {frage:'=A2+B2 von C2 nach C3 kopiert ergibt …', r:'=A3+B3', f:['=A2+B2','=B2+C2'], t:'Eine Zeile tiefer: aus 2 wird 3.'},
-      {frage:'=B5*2 von C5 nach C6 kopiert ergibt …', r:'=B6*2', f:['=B5*2','=C6*2'], t:'Der Bezug wandert eine Zeile mit, die Zahl 2 bleibt.'},
-      {frage:'=A1 von B1 nach C1 (rechts) kopiert ergibt …', r:'=B1', f:['=A1','=A2'], t:'Eine Spalte nach rechts: aus A wird B.'},
-      {frage:'=C3-D3 nach Zeile 4 kopiert ergibt …', r:'=C4-D4', f:['=C3-D3','=D3-E3'], t:'Nach unten ändert sich nur die Zeilennummer.'},
-      {frage:'Welcher Bezug ist relativ?', r:'A1', f:['$A$1','A$1'], t:'Ohne $ ist der Bezug ganz relativ.'}
-    ]},
-    {titel:'Absolute Bezüge', tempo:205, ziel:'Mit $ wird ein Bezug beim Kopieren festgehalten.', schritte:[
-      {frage:'Welcher Bezug ist ganz absolut?', r:'$A$1', f:['A1','A$1'], t:'$ vor Spalte und Zeile: ganz fest.'},
-      {frage:'=B2*$E$1 von C2 nach C3 kopiert ergibt …', r:'=B3*$E$1', f:['=B3*$E$2','=B2*$E$1'], t:'B2 wandert mit, $E$1 bleibt fest.'},
-      {frage:'Mit welcher Taste setzt man die $?', r:'F4', f:['F2','F9'], t:'F4 schaltet zwischen den Bezugsarten um.'},
-      {frage:'Nur die Zeile 1 soll fest bleiben:', r:'A$1', f:['$A1','$A$1'], t:'Das $ steht vor dem, was fest bleiben soll: vor der 1.'},
-      {frage:'Nur die Spalte A soll fest bleiben:', r:'$A1', f:['A$1','A1'], t:'Das $ steht vor dem A.'}
-    ]},
-    {titel:'Profi-Mix', tempo:220, ziel:'Gemischte Bezüge und typische Formeln aus dem Alltag.', schritte:[
-      {frage:'=$A2*B$1 nach unten (Zeile 3) kopiert …', r:'=$A3*B$1', f:['=$A2*B$2','=$A3*B$2'], t:'Nach unten ändern sich nur Zeilen ohne $: aus $A2 wird $A3, B$1 bleibt.'},
-      {frage:'=$A2*B$1 nach rechts (Spalte C) kopiert …', r:'=$A2*C$1', f:['=$B2*C$1','=$A2*B$1'], t:'Nach rechts ändern sich nur Spalten ohne $: $A bleibt, B wird C.'},
-      {frage:'Bruttopreis: Netto in B2, 19 % in E1', r:'=B2*(1+$E$1)', f:['=B2*$E$1','=B2+19'], t:'Netto · (1 + Steuersatz), E1 absolut zum Kopieren.'},
-      {frage:'Preis nach Rabatt: Preis B2, Rabatt in F1', r:'=B2*(1-$F$1)', f:['=B2-F1','=B2*$F$1'], t:'Preis · (1 − Rabatt). B2*$F$1 wäre nur der Rabattbetrag.'},
+    {titel:'Fachbegriffe', tempo:115, ziel:'Die wichtigsten Fachbegriffe rund um Tabelle und Formeln.', schritte:[
+      {frage:'Wie heißt ein einzelnes Kästchen?', r:'Zelle', f:['Spalte','Zeile'], t:'Ein einzelnes Kästchen ist eine Zelle.'},
+      {frage:'Wie heißt eine senkrechte Reihe (A, B, C …)?', r:'Spalte', f:['Zeile','Zelle'], t:'Senkrecht = Spalte.'},
+      {frage:'Wie heißt eine waagrechte Reihe (1, 2, 3 …)?', r:'Zeile', f:['Spalte','Blatt'], t:'Waagrecht = Zeile.'},
+      {frage:'Wie nennt man „A1“ in einer Formel?', r:'Zellbezug', f:['Funktion','Ergebnis'], t:'A1 verweist auf eine Zelle: ein Zellbezug.'},
       {frage:'Wo sieht man die Formel einer Zelle?', r:'fx-Leiste', f:['Namenfeld','Menüband'], t:'Die Bearbeitungsleiste mit fx zeigt die Formel.'}
+    ]},
+    {titel:'Bezüge', tempo:120, ziel:'Relative und absolute Bezüge: die Fachbegriffe.', schritte:[
+      {frage:'Wie heißt ein Bezug wie A1 (ohne $)?', r:'relativ', f:['absolut','fest'], t:'Ohne $ ist ein Bezug relativ: Er passt sich beim Kopieren an.'},
+      {frage:'Wie heißt ein Bezug wie $A$1?', r:'absolut', f:['relativ','leer'], t:'Mit $ vor Spalte und Zeile ist er absolut.'},
+      {frage:'Welches Zeichen hält einen Bezug fest?', r:'$', f:['€','#'], t:'Das Dollarzeichen $ hält fest.'},
+      {frage:'Mit welcher Taste setzt man schnell die $?', r:'F4', f:['F1','Entf'], t:'F4 schaltet zwischen den Bezugsarten um.'},
+      {frage:'Wie nennt man B2:B6?', r:'Bereich', f:['Formel','Zeile'], t:'Mehrere Zellen von … bis … sind ein Bereich.'}
+    ]},
+    {titel:'Kleine Rechnungen', tempo:125, ziel:'Einfache Formeln im Kopf ausrechnen.', schritte:[
+      {frage:'Was ergibt =2+3?', r:'5', f:['23','6'], t:'2 plus 3 ist 5.'},
+      {frage:'Was ergibt =4*2?', r:'8', f:['6','42'], t:'4 mal 2 ist 8.'},
+      {frage:'Was ergibt =10/2?', r:'5', f:['8','12'], t:'10 geteilt durch 2 ist 5.'},
+      {frage:'Was ergibt =9-4?', r:'5', f:['13','94'], t:'9 minus 4 ist 5.'},
+      {frage:'Mit welcher Taste schließt man die Eingabe ab?', r:'Enter', f:['Leertaste','Entf'], t:'Mit Enter wird die Formel in die Zelle übernommen.'}
     ]}
   ]
 }
