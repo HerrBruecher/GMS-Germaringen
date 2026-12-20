@@ -37,32 +37,32 @@ quiz:{
 },
 spiel:{
   titel:'WiKi Jump – TEXTKETTE',
-  engine:'jump', modus:'formel', halt:3,
+  engine:'jump', modus:'formel',
   ueberschrift:'WiKi Jump: Texte verbinden',
-  intro:'<p>WiKi läuft von allein. Auf dem Weg liegen Formel-Bausteine: <b>einer oben, einer unten</b>. Ist der richtige Baustein oben, <b>spring</b>. Ist er unten, <b>lauf einfach weiter</b>.</p><p>⏸️ Vor jedem Baustein-Paar hält WiKi an. Überleg in Ruhe, welcher Baustein richtig ist. Nach 3 Sekunden geht es mit <b>Leertaste</b> oder <b>Tippen</b> weiter.</p><p>🟥 Rote Fehler-Zellen wie <code>#WERT!</code> sind Hindernisse: drüberspringen!</p>',
+  intro:'<p>WiKi läuft von allein. Auf dem Weg liegen Formel-Bausteine: <b>einer oben, einer unten</b>. Ist der richtige Baustein oben, <b>spring</b>. Ist er unten, <b>lauf einfach weiter</b>.</p><p>🟥 Rote Fehler-Zellen wie <code>#WERT!</code> sind Hindernisse: drüberspringen!</p>',
   levels:[
-    {titel:'Mit & verbinden', tempo:165, hindernisse:1, ziel:'In <b>A2</b> steht der Vorname, in <b>B2</b> der Nachname. In C2 soll z. B. <b>„Lena Huber“</b> stehen. Verbinde mit dem <b>&amp;-Zeichen</b>.', kurz:'Vorname (A2) + Leerzeichen + Nachname (B2) mit &', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Name'],['Lena','Huber','?']]}, schritte:[
+    {titel:'Mit & verbinden', tempo:200, hindernisse:1, ziel:'In <b>A2</b> steht der Vorname, in <b>B2</b> der Nachname. In C2 soll z. B. <b>„Lena Huber“</b> stehen. Verbinde mit dem <b>&amp;-Zeichen</b>.', kurz:'Vorname (A2) + Leerzeichen + Nachname (B2) mit &', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Name'],['Lena','Huber','?']]}, schritte:[
       {r:'=A2', f:['A2'], t:'Jede Formel beginnt mit =.'},
       {r:'&', f:['+'], t:'Texte verbindet man mit &. Mit + würde Excel rechnen wollen.'},
       {r:'" "', f:['""'], t:'Zwischen den Anführungszeichen muss ein Leerzeichen stehen, sonst steht da „LenaHuber“.'},
       {r:'&', f:[';'], t:'Auch der nächste Teil wird mit & angehängt.'},
       {r:'B2', f:['"B2"'], t:'Zellbezüge stehen ohne Anführungszeichen, sonst steht da wirklich „B2“.'}
     ]},
-    {titel:'Mit TEXTKETTE', tempo:175, hindernisse:2, ziel:'Gleiche Aufgabe, aber diesmal mit der Funktion <b>TEXTKETTE</b>: In C2 soll <b>„Lena Huber“</b> stehen.', kurz:'TEXTKETTE aus A2, Leerzeichen und B2', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Name'],['Lena','Huber','?']]}, schritte:[
+    {titel:'Mit TEXTKETTE', tempo:215, hindernisse:2, ziel:'Gleiche Aufgabe, aber diesmal mit der Funktion <b>TEXTKETTE</b>: In C2 soll <b>„Lena Huber“</b> stehen.', kurz:'TEXTKETTE aus A2, Leerzeichen und B2', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Name'],['Lena','Huber','?']]}, schritte:[
       {r:'=TEXTKETTE(', f:['=TEXT('], t:'Die Funktion heißt TEXTKETTE.'},
       {r:'A2', f:['"A2"'], t:'Zellbezüge stehen ohne Anführungszeichen.'},
       {r:';" "', f:[';""'], t:'Das Leerzeichen muss zwischen die Anführungszeichen.'},
       {r:';B2', f:[',B2'], t:'Im deutschen Excel trennt das Semikolon ; die Teile.'},
       {r:')', f:['('], t:'Am Ende wird die Klammer geschlossen.'}
     ]},
-    {titel:'Nachname, Vorname', tempo:185, hindernisse:2, ziel:'Für die Klassenliste soll in C2 <b>„Huber, Lena“</b> stehen: Nachname (B2), Komma mit Leerzeichen, Vorname (A2).', kurz:'Nachname (B2) + ", " + Vorname (A2)', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Liste'],['Lena','Huber','?']]}, schritte:[
+    {titel:'Nachname, Vorname', tempo:230, hindernisse:2, ziel:'Für die Klassenliste soll in C2 <b>„Huber, Lena“</b> stehen: Nachname (B2), Komma mit Leerzeichen, Vorname (A2).', kurz:'Nachname (B2) + ", " + Vorname (A2)', tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Liste'],['Lena','Huber','?']]}, schritte:[
       {r:'=TEXTKETTE(', f:['=VERBINDEN('], t:'Die Funktion heißt TEXTKETTE (oder früher VERKETTEN).'},
       {r:'B2', f:['A2'], t:'Zuerst kommt der Nachname, und der steht in B2.'},
       {r:';", "', f:[';","'], t:'Nach dem Komma braucht es noch ein Leerzeichen: ", ".'},
       {r:';A2', f:[';A2;'], t:'Nach dem letzten Teil kommt kein Semikolon mehr.'},
       {r:')', f:['))'], t:'Es gibt nur eine Klammer, die geschlossen werden muss.'}
     ]},
-    {titel:'Ganzer Satz', tempo:195, hindernisse:3, ziel:'Name in <b>A2</b>, Alter in <b>C2</b>. In D2 soll ein ganzer Satz stehen, z. B. <b>„Lena ist 14 Jahre alt“</b>.', kurz:'A2 + " ist " + C2 + " Jahre alt"', tabelle:{kopf:['A','B','C','D'],zeilen:[['Name','','Alter','Satz'],['Lena','','14','?']]}, schritte:[
+    {titel:'Ganzer Satz', tempo:245, hindernisse:3, ziel:'Name in <b>A2</b>, Alter in <b>C2</b>. In D2 soll ein ganzer Satz stehen, z. B. <b>„Lena ist 14 Jahre alt“</b>.', kurz:'A2 + " ist " + C2 + " Jahre alt"', tabelle:{kopf:['A','B','C','D'],zeilen:[['Name','','Alter','Satz'],['Lena','','14','?']]}, schritte:[
       {r:'=A2', f:['="A2"'], t:'Der Name kommt aus der Zelle A2, also ohne Anführungszeichen.'},
       {r:'&" ist "', f:['&"ist"'], t:'Vor und nach „ist“ braucht es Leerzeichen, sonst steht da „Lenaist14“.'},
       {r:'&C2', f:['+C2'], t:'Auch die Zahl wird mit & angehängt.'},

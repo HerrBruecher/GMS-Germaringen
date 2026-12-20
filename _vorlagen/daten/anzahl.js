@@ -46,32 +46,32 @@ quiz:{
 },
 spiel:{
   titel:'Flappy WiKi – Anzahl-Formeln',
-  engine:'flappy', modus:'frage',
+  engine:'flappy', modus:'frage', halt:3,
   ueberschrift:'Flappy WiKi: Zählen mit Excel',
-  intro:'<p>WiKi hat Flügel bekommen! In jeder Wand gibt es drei Lücken mit Antworten. <b>Flieg durch die Lücke mit der richtigen Antwort</b> auf die Frage über dem Spielfeld.</p><p>Tippe, um zu flattern. Wer gegen die Wand oder auf den Boden fliegt, verliert ein Herz.</p>',
+  intro:'<p>WiKi hat Flügel bekommen! In jeder Wand gibt es drei Lücken mit Antworten. <b>Flieg durch die Lücke mit der richtigen Antwort</b> auf die Frage über dem Spielfeld.</p><p>⏸️ Bei jeder neuen Frage hält das Spiel an. Lies die Frage und die Antworten in Ruhe. Nach 3 Sekunden geht es mit <b>Leertaste</b> oder <b>Tippen</b> weiter.</p><p>Tippe, um zu flattern. Wer gegen die Wand oder auf den Boden fliegt, verliert ein Herz.</p>',
   levels:[
-    {titel:'Welche Funktion?', tempo:130, ziel:'Welche Funktion zählt was?', schritte:[
+    {titel:'Welche Funktion?', tempo:105, ziel:'Welche Funktion zählt was?', schritte:[
       {frage:'Welche Funktion zählt Zellen mit Zahlen?', r:'ANZAHL', f:['ANZAHL2','SUMME'], t:'ANZAHL zählt nur Zahlen.'},
       {frage:'Welche Funktion zählt alle gefüllten Zellen?', r:'ANZAHL2', f:['ANZAHL','ZÄHLENWENN'], t:'ANZAHL2 zählt alles, was nicht leer ist.'},
       {frage:'Welche Funktion zählt leere Zellen?', r:'ANZAHLLEEREZELLEN', f:['ANZAHL','ANZAHL2'], t:'ANZAHLLEEREZELLEN zählt die leeren Zellen.'},
       {frage:'Welche Funktion zählt nur die „Ja“-Einträge?', r:'ZÄHLENWENN', f:['ANZAHL2','SUMME'], t:'ZÄHLENWENN zählt Zellen, die eine Bedingung erfüllen.'},
       {frage:'Welche Funktion addiert Zahlen?', r:'SUMME', f:['ANZAHL','ZÄHLENWENN'], t:'SUMME addiert, ANZAHL zählt.'}
     ]},
-    {titel:'Was kommt heraus?', tempo:140, ziel:'Bereiche anschauen und das Ergebnis der Zählfunktion bestimmen.', schritte:[
+    {titel:'Was kommt heraus?', tempo:110, ziel:'Bereiche anschauen und das Ergebnis der Zählfunktion bestimmen.', schritte:[
       {frage:'5 | Tom | 8 | (leer) | 3 → ANZAHL?', r:'3', f:['4','5'], t:'Zahlen: 5, 8 und 3. Tom ist Text.'},
       {frage:'5 | Tom | 8 | (leer) | 3 → ANZAHL2?', r:'4', f:['3','5'], t:'Gefüllt sind 5, Tom, 8 und 3.'},
       {frage:'5 | Tom | 8 | (leer) | 3 → ANZAHLLEEREZELLEN?', r:'1', f:['0','2'], t:'Nur eine Zelle ist leer.'},
       {frage:'ja | nein | ja | ja → ZÄHLENWENN(…;"ja")?', r:'3', f:['1','4'], t:'„ja“ steht dreimal da.'},
       {frage:'7 | 12 | 3 | 20 → ZÄHLENWENN(…;">5")?', r:'3', f:['2','4'], t:'Größer als 5 sind 7, 12 und 20.'}
     ]},
-    {titel:'Richtig schreiben', tempo:150, ziel:'Die richtige Schreibweise der Zählformeln.', schritte:[
+    {titel:'Richtig schreiben', tempo:115, ziel:'Die richtige Schreibweise der Zählformeln.', schritte:[
       {frage:'Zahlen in B2 bis B9 zählen:', r:'=ANZAHL(B2:B9)', f:['=ANZAHL(B2;B9)','=ANZAHL B2:B9'], t:'Bereich mit Doppelpunkt, alles in Klammern.'},
       {frage:'Wie oft steht „Ja“ in C2:C9?', r:'=ZÄHLENWENN(C2:C9;"Ja")', f:['=ZÄHLENWENN(C2:C9;Ja)','=ZÄHLENWENN("Ja";C2:C9)'], t:'Erst der Bereich, dann das Kriterium in Anführungszeichen.'},
       {frage:'Kriterium für „größer als 5“:', r:'">5"', f:['>5','"5>"'], t:'Vergleiche als Kriterium stehen in Anführungszeichen: ">5".'},
       {frage:'Gefüllte Zellen in A2:A30 zählen:', r:'=ANZAHL2(A2:A30)', f:['=ANZAHL(A2:A30)','=SUMME(A2:A30)'], t:'ANZAHL2 zählt alle gefüllten Zellen, auch Text.'},
       {frage:'Leere Zellen in D2:D20 zählen:', r:'=ANZAHLLEEREZELLEN(D2:D20)', f:['=ANZAHL(D2:D20)','=ANZAHL2(D2:D20)'], t:'Für leere Zellen gibt es ANZAHLLEEREZELLEN.'}
     ]},
-    {titel:'Aus dem Schulalltag', tempo:160, ziel:'Welche Funktion passt zur Situation?', schritte:[
+    {titel:'Aus dem Schulalltag', tempo:120, ziel:'Welche Funktion passt zur Situation?', schritte:[
       {frage:'Wie viele Schüler haben eine Note (Zahl) bekommen?', r:'ANZAHL', f:['SUMME','ANZAHLLEEREZELLEN'], t:'Noten sind Zahlen: ANZAHL.'},
       {frage:'Wie viele haben die Hausaufgabe vergessen (Zelle leer)?', r:'ANZAHLLEEREZELLEN', f:['ANZAHL','ANZAHL2'], t:'Leere Zellen zählt ANZAHLLEEREZELLEN.'},
       {frage:'Wie viele Namen stehen in der Liste?', r:'ANZAHL2', f:['ANZAHL','SUMME'], t:'Namen sind Text: ANZAHL2 zählt sie mit.'},

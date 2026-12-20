@@ -17,7 +17,7 @@ const ENGINE={
     let x=api.W+40;
     c.font='bold 22px '+MONO;
     api.schritte.forEach((b,i)=>{
-      if(hindNach.has(i)){ this.hind.push({x,w:46,h:26,txt:fw[Math.floor(Math.random()*fw.length)],getroffen:false}); x+=46+l.tempo*1.9; }
+      if(hindNach.has(i)){ this.hind.push({x,w:62,h:32,txt:fw[Math.floor(Math.random()*fw.length)],getroffen:false}); x+=62+l.tempo*1.9; }
       const oben=Math.random()<0.5, falsch=(b.f&&b.f[0])||'?';
       const bw=Math.max(80,Math.max(c.measureText(b.r).width,c.measureText(falsch).width)+30);
       this.gates.push({x,w:bw,obenRichtig:oben,oben:oben?b.r:falsch,unten:oben?falsch:b.r,entschieden:false,wahl:null,t:0});
@@ -26,21 +26,6 @@ const ENGINE={
   },
   update(dt,api){
     const l=api.level;
-    // Optional: vor jedem Baustein-Paar anhalten (SPIEL.halt = Mindestsekunden)
-    const haltSek=(typeof SPIEL!=='undefined'&&SPIEL.halt)||0;
-    if(this.halt){
-      this.halt.t+=dt;
-      const gedrueckt=api.nimm('up');
-      if(this.halt.t>=haltSek&&gedrueckt){ this.halt=null; api._druck.clear(); }
-      return;
-    }
-    if(haltSek&&this.wy===0){
-      const g=this.gates.find(g=>!g.entschieden);
-      if(g&&!g.angehalten){
-        const d=g.x+8-(this.welt+this.X+WW/2);
-        if(d<=l.tempo*1.6&&d>l.tempo*0.7){ g.angehalten=true; this.halt={t:0}; api._druck.clear(); return; }
-      }
-    }
     this.welt+=l.tempo*dt;
     if(api.nimm('up')){ if(this.wy<=0.5){this.vy=this.V;this.wy=0.6;} else this.puffer=0.12; }
     if(this.wy>0||this.vy>0){ this.wy+=this.vy*dt; this.vy-=this.GRAV*dt; if(this.wy<=0){this.wy=0;this.vy=0; if(this.puffer>0){this.vy=this.V;this.wy=0.6;this.puffer=0;}} }
@@ -97,7 +82,7 @@ const ENGINE={
       if(h.getroffen)c.globalAlpha=.3;
       c.fillStyle='#fdecea'; c.fillRect(hx,B-h.h,h.w,h.h);
       c.lineWidth=3; c.strokeStyle='#c62828'; c.strokeRect(hx+1.5,B-h.h+1.5,h.w-3,h.h-3);
-      c.fillStyle='#c62828'; passText(c,h.txt,h.w-8,12,8); c.textAlign='center'; c.textBaseline='middle'; c.fillText(h.txt,hx+h.w/2,B-h.h/2+1);
+      c.fillStyle='#c62828'; c.font='bold 13px '+MONO; c.textAlign='center'; c.textBaseline='middle'; c.fillText(h.txt,hx+h.w/2,B-h.h/2+1);
       c.globalAlpha=1;
     }
     const sch=Math.max(0.3,1-this.wy/200);
@@ -106,23 +91,5 @@ const ENGINE={
     pose=api.pose(pose);
     const hupf=pose.startsWith('lauf')?(Math.floor(api.animT*10)%2)*2:0;
     api.wiki(c,pose,this.X,B-WH-this.wy-hupf);
-    if(this.halt){
-      const haltSek=SPIEL.halt, rest=Math.max(0,haltSek-this.halt.t), bereit=rest<=0;
-      const bw=Math.min(W-30,520), bx=(W-bw)/2, by=24;
-      c.fillStyle='rgba(255,255,255,.94)'; rundRect(c,bx,by,bw,bereit?150:126,14); c.fill();
-      c.lineWidth=3; c.strokeStyle='#217346'; c.stroke();
-      c.textAlign='center'; c.textBaseline='middle'; c.fillStyle='#1d2433';
-      c.font='bold 21px system-ui,sans-serif'; c.fillText('🤔 Welcher Baustein kommt als Nächstes?',W/2,by+30);
-      c.font='17px system-ui,sans-serif'; c.fillStyle='#5b6577';
-      c.fillText('Oben richtig → springen  ·  Unten richtig → weiterlaufen',W/2,by+62);
-      if(!bereit){
-        c.fillStyle='#e8f3ec'; rundRect(c,bx+40,by+90,bw-80,16,8); c.fill();
-        c.fillStyle='#22b8a8'; rundRect(c,bx+40,by+90,(bw-80)*(1-rest/haltSek),16,8); c.fill();
-      } else {
-        const puls=0.75+0.25*Math.sin(api.animT*6);
-        c.globalAlpha=puls; c.fillStyle='#217346'; rundRect(c,bx+50,by+88,bw-100,46,10); c.fill(); c.globalAlpha=1;
-        c.fillStyle='#ffffff'; c.font='bold 19px system-ui,sans-serif'; c.fillText('▶ Leertaste oder Tippen: weiter',W/2,by+112);
-      }
-    }
   }
 };
