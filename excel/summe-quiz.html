@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SUMME – Quiz</title>
+<style>
+  :root{
+    --gruen:#217346; --gruen-hell:#e8f3ec; --gruen-mittel:#c6e2cf;
+    --rot:#c62828; --rot-hell:#fdecea; --gelb:#fff7d6;
+    --text:#1d2433; --muted:#5b6577; --rand:#d5dbe3; --bg:#f3f5f8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+  header{background:var(--gruen);color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{background:#fff;color:var(--gruen);font-weight:800;border-radius:6px;width:34px;height:34px;display:grid;place-items:center;font-size:1.1rem;flex:none}
+  header h1{font-size:1.1rem;margin:0}
+  header .punkte{margin-left:auto;background:rgba(255,255,255,.18);padding:4px 10px;border-radius:20px;font-weight:600;white-space:nowrap}
+  .fortschritt{height:6px;background:var(--gruen-mittel)}
+  .fortschritt div{height:100%;background:#0e4d2a;width:0;transition:width .4s}
+  main{max-width:720px;margin:0 auto;padding:18px 14px 40px}
+  .karte{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+  .station{display:inline-block;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+  h2{margin:0 0 10px;font-size:1.25rem}
+  p{margin:0 0 10px}
+  code,.formel{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid var(--rand);border-radius:5px;padding:1px 6px;white-space:nowrap}
+  .btn{appearance:none;border:none;background:var(--gruen);color:#fff;font-size:1rem;font-weight:600;padding:12px 20px;border-radius:10px;cursor:pointer;width:100%;margin-top:8px;font-family:inherit}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.zweit{background:#fff;color:var(--gruen);border:2px solid var(--gruen)}
+  .optionen{display:grid;gap:10px;margin-top:12px}
+  .option{text-align:left;background:#fff;border:2px solid var(--rand);border-radius:10px;padding:12px 14px;font-size:1rem;cursor:pointer;color:var(--text);font-family:inherit}
+  .option:hover:not(:disabled){border-color:var(--gruen)}
+  .option.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+  .option.falsch{border-color:var(--rot);background:var(--rot-hell)}
+  .option:disabled{cursor:default}
+  .feedback{margin-top:12px;padding:12px 14px;border-radius:10px;display:none}
+  .feedback.ok{display:block;background:var(--gruen-hell);border-left:5px solid var(--gruen)}
+  .feedback.nok{display:block;background:var(--rot-hell);border-left:5px solid var(--rot)}
+  .feedback.tipp{display:block;background:var(--gelb);border-left:5px solid #d4a400}
+  .zuordnung{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .spalte{display:grid;gap:8px;align-content:start}
+  .kachel{background:#fff;border:2px solid var(--rand);border-radius:10px;padding:10px;font-size:.95rem;cursor:pointer;text-align:center;font-family:inherit;color:var(--text);min-height:48px;word-break:break-word}
+  .kachel.links{font-family:Consolas,"Courier New",monospace;font-weight:600}
+  .kachel.aktiv{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-mittel)}
+  .kachel.fertig{background:var(--gruen-hell);border-color:var(--gruen);cursor:default;opacity:.85}
+  .kachel.wackeln{animation:wackeln .35s;border-color:var(--rot);background:var(--rot-hell)}
+  @keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+  .tabwrap{overflow-x:auto}
+  .tabelle{border-collapse:collapse;margin:10px 0;font-size:.92rem}
+  .tabelle th,.tabelle td{border:1px solid #c8ced6;padding:4px 10px;text-align:left;white-space:nowrap}
+  .tabelle th{background:#eef1f4;color:var(--muted);font-weight:600;text-align:center}
+  .tabelle td.aktiv{outline:2px solid var(--gruen);outline-offset:-2px;background:#fff}
+  .fx{display:flex;align-items:center;border:1px solid #c8ced6;border-radius:6px;background:#fff;overflow:hidden;margin-top:6px}
+  .fx span{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif}
+  .fx input{flex:1;border:none;padding:11px 10px;font-size:1rem;font-family:Consolas,"Courier New",monospace;outline:none;min-width:0}
+  .fx:focus-within{border-color:var(--gruen);box-shadow:0 0 0 3px var(--gruen-mittel)}
+  .test{width:100%;border-collapse:collapse;margin-top:8px;font-size:.9rem}
+  .test th,.test td{border-bottom:1px solid var(--rand);padding:5px 6px;text-align:left}
+  .test td.ok{color:var(--gruen);font-weight:700}
+  .test td.nok{color:var(--rot);font-weight:700}
+  .ergebnis-zahl{font-size:3rem;font-weight:800;color:var(--gruen);text-align:center;margin:6px 0}
+  .sterne{text-align:center;font-size:2.2rem;letter-spacing:6px}
+  .uebersicht{display:grid;gap:8px;margin:14px 0}
+  .uebersicht div{display:flex;justify-content:space-between;background:var(--gruen-hell);padding:8px 12px;border-radius:8px}
+  .klein{font-size:.85rem;color:var(--muted)}
+  ul.start{padding-left:20px;margin:6px 0 10px}
+  ul.start li{margin-bottom:4px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">X</div>
+  <h1 id="kopftitel"></h1>
+  <div class="punkte" id="punkte">0 Punkte</div>
+</header>
+<div class="fortschritt"><div id="balken"></div></div>
+<main id="app"></main>
+<script>
+/* =====================================================================
+   Mini-Excel-Formelrechner (deutsches Excel)
+   Versteht: Zahlen, "Text", Zellbezüge (auch mit $), Bereiche A1:B3,
+   + - * / ^ &, Vergleiche, WENN, SUMME, ANZAHL, ANZAHL2,
+   ANZAHLLEEREZELLEN, ZÄHLENWENN, TEXTKETTE, VERKETTEN, SVERWEIS,
+   MITTELWERT, MAX, MIN, RUNDEN, WAHR, FALSCH
+   ===================================================================== */
+class FormelFehler extends Error {}
+class ExcelFehler extends Error { constructor(code){ super(code); this.code=code; } }
+class FehlerWert { constructor(code){ this.code=code; } }
+class Bereich { constructor(zeilen){ this.zeilen=zeilen; } werte(){ return this.zeilen.flat(); } }
+
+function normalisiere(s){
+  return String(s).replace(/[„“”″«»]/g,'"').replace(/[‚‘’]/g,"'").replace(/\u00A0/g,' ').trim();
+}
+function spalteNr(b){ let n=0; for(const c of b) n=n*26+(c.charCodeAt(0)-64); return n; }
+function spalteBuchst(n){ let s=''; while(n>0){ const r=(n-1)%26; s=String.fromCharCode(65+r)+s; n=Math.floor((n-1)/26);} return s; }
+
+const ENGLISCH={IF:'WENN',SUM:'SUMME',COUNT:'ANZAHL',COUNTA:'ANZAHL2',COUNTBLANK:'ANZAHLLEEREZELLEN',COUNTIF:'ZÄHLENWENN',
+  CONCAT:'TEXTKETTE',CONCATENATE:'VERKETTEN',VLOOKUP:'SVERWEIS',AVERAGE:'MITTELWERT',ROUND:'RUNDEN',TRUE:'WAHR',FALSE:'FALSCH'};
+
+function zerlege(s){
+  const t=[]; let i=0;
+  while(i<s.length){
+    const c=s[i];
+    if(/\s/.test(c)){i++;continue;}
+    if(c==='"'){
+      let j=i+1, txt='';
+      while(j<s.length){ if(s[j]==='"'){ if(s[j+1]==='"'){txt+='"';j+=2;continue;} break;} txt+=s[j];j++; }
+      if(j>=s.length) throw new FormelFehler('Ein Anführungszeichen wird nicht geschlossen. Text braucht vorne und hinten ein ".');
+      t.push({t:'text',v:txt}); i=j+1; continue;
+    }
+    const rest=s.slice(i);
+    let m=rest.match(/^\$?([A-Za-z]{1,3})\$?([0-9]+)(?![A-Za-z0-9_(])/);
+    if(m){ t.push({t:'zelle',v:m[1].toUpperCase()+m[2], roh:m[0]}); i+=m[0].length; continue; }
+    if(/[0-9]/.test(c)){
+      m=rest.match(/^[0-9]+([,][0-9]+)?/);
+      t.push({t:'zahl',v:parseFloat(m[0].replace(',','.'))}); i+=m[0].length; continue;
+    }
+    m=rest.match(/^[A-Za-zÄÖÜäöüß_][A-Za-zÄÖÜäöüß_0-9.]*/);
+    if(m){ t.push({t:'name',v:m[0].toUpperCase().replace('AE','Ä')==='ZÄHLENWENN'?'ZÄHLENWENN':m[0].toUpperCase()}); i+=m[0].length; continue; }
+    const zwei=s.substr(i,2);
+    if(['>=','<=','<>'].includes(zwei)){t.push({t:'op',v:zwei});i+=2;continue;}
+    if(c===':'){t.push({t:':'});i++;continue;}
+    if(c===';'||c===','){t.push({t:'trenn',v:c});i++;continue;}
+    if(c==='('||c===')'){t.push({t:c});i++;continue;}
+    if('=<>+-*/&^%'.includes(c)){t.push({t:'op',v:c});i++;continue;}
+    throw new FormelFehler('Das Zeichen „'+c+'“ kennt Excel hier nicht.');
+  }
+  return t;
+}
+
+function berechne(formel, zellen){
+  formel=normalisiere(formel);
+  if(!formel.startsWith('=')) throw new FormelFehler('Eine Formel muss mit = beginnen.');
+  const tk=zerlege(formel.slice(1));
+  if(tk.length===0) throw new FormelFehler('Nach dem = fehlt noch die Formel.');
+  if(tk.some(x=>x.t==='trenn'&&x.v===',')) throw new FormelFehler('Im deutschen Excel trennt man die Teile mit einem Semikolon ; und nicht mit einem Komma.');
+  let p=0;
+  const sieh=()=>tk[p], nimm=()=>tk[p++];
+  const istOp=(...v)=>sieh()&&sieh().t==='op'&&v.includes(sieh().v);
+  const zelle=(a)=>{ const w=zellen[a]; return (w===undefined||w===null)?'':w; };
+
+  function bereich(a,b){
+    const [,s1,z1]=a.match(/([A-Z]+)(\d+)/), [,s2,z2]=b.match(/([A-Z]+)(\d+)/);
+    const c1=Math.min(spalteNr(s1),spalteNr(s2)), c2=Math.max(spalteNr(s1),spalteNr(s2));
+    const r1=Math.min(+z1,+z2), r2=Math.max(+z1,+z2);
+    const rows=[];
+    for(let r=r1;r<=r2;r++){ const row=[]; for(let c=c1;c<=c2;c++) row.push(zelle(spalteBuchst(c)+r)); rows.push(row); }
+    return new Bereich(rows);
+  }
+  function vergleich(){
+    let a=verkettung();
+    while(istOp('=','<','>','>=','<=','<>')){ const o=nimm().v; const b=verkettung(); a=vergleiche(a,o,b); }
+    return a;
+  }
+  function verkettung(){
+    let a=summe();
+    while(istOp('&')){ nimm(); a=alsText(einzelwert(a))+alsText(einzelwert(summe())); }
+    return a;
+  }
+  function summe(){
+    let a=produkt();
+    while(istOp('+','-')){ const o=nimm().v, b=produkt(); a= o==='+'? zahl(a)+zahl(b) : zahl(a)-zahl(b); }
+    return a;
+  }
+  function produkt(){
+    let a=potenz();
+    while(istOp('*','/')){
+      const o=nimm().v, b=potenz();
+      if(o==='/'&&zahl(b)===0) throw new ExcelFehler('#DIV/0!');
+      a= o==='*'? zahl(a)*zahl(b) : zahl(a)/zahl(b);
+    }
+    return a;
+  }
+  function potenz(){
+    let a=vorzeichen();
+    while(istOp('^')){ nimm(); a=Math.pow(zahl(a),zahl(vorzeichen())); }
+    return a;
+  }
+  function vorzeichen(){
+    if(istOp('-')){nimm(); return -zahl(vorzeichen());}
+    if(istOp('+')){nimm(); return vorzeichen();}
+    let w=einzel();
+    if(istOp('%')){nimm(); w=zahl(w)/100;}
+    return w;
+  }
+  function argumente(){
+    const args=[];
+    if(sieh()&&sieh().t===')'){ nimm(); return args; }
+    while(true){
+      if(sieh()&&(sieh().t==='trenn'||sieh().t===')')) args.push(undefined); else args.push(vergleich());
+      const x=nimm();
+      if(!x) throw new FormelFehler('Da fehlt eine schließende Klammer ).');
+      if(x.t===')') return args;
+      if(x.t!=='trenn') throw new FormelFehler('In der Funktion fehlt ein Semikolon ; zwischen den Teilen.');
+    }
+  }
+  function einzel(){
+    const x=nimm();
+    if(!x) throw new FormelFehler('Die Formel hört zu früh auf. Fehlt noch etwas?');
+    if(x.t==='zahl'||x.t==='text') return x.v;
+    if(x.t==='zelle'){
+      if(sieh()&&sieh().t===':'){
+        nimm(); const y=nimm();
+        if(!y||y.t!=='zelle') throw new FormelFehler('Nach dem Doppelpunkt : muss wieder eine Zelle kommen, z. B. B2:B8.');
+        return bereich(x.v,y.v);
+      }
+      return zelle(x.v);
+    }
+    if(x.t==='('){ const w=vergleich(); const y=nimm(); if(!y||y.t!==')') throw new FormelFehler('Da fehlt eine schließende Klammer ).'); return w; }
+    if(x.t==='name'){
+      const n=x.v;
+      if(n==='WAHR'&&!(sieh()&&sieh().t==='(')) return true;
+      if(n==='FALSCH'&&!(sieh()&&sieh().t==='(')) return false;
+      if(ENGLISCH[n]) throw new FormelFehler('Im deutschen Excel heißt das '+ENGLISCH[n]+', nicht '+n+'.');
+      if(!(sieh()&&sieh().t==='(')){
+        if(FUNKTIONEN[n]) throw new FormelFehler('Nach '+n+' muss eine Klammer ( folgen.');
+        throw new FormelFehler('„'+x.v.toLowerCase()+'“ versteht Excel nicht. Text muss in Anführungszeichen stehen, z. B. "'+x.v.toLowerCase()+'".');
+      }
+      if(!FUNKTIONEN[n]) throw new FormelFehler('Eine Funktion „'+n+'“ kennt Excel nicht. Prüfe die Schreibweise.');
+      nimm();
+      if(n==='WENN'){
+        const pr=vergleich();
+        if(!sieh()||sieh().t!=='trenn') throw new FormelFehler('Nach der Prüfung fehlt ein Semikolon ;');
+        nimm(); const dann=vergleich(); let sonst=false;
+        if(sieh()&&sieh().t==='trenn'){ nimm(); sonst=vergleich(); }
+        const y=nimm(); if(!y||y.t!==')') throw new FormelFehler('Da fehlt eine schließende Klammer ).');
+        return wahr(einzelwert(pr))? dann : sonst;
+      }
+      return FUNKTIONEN[n](argumente());
+    }
+    if(x.t==='trenn') throw new FormelFehler('Da steht ein Semikolon an einer falschen Stelle oder ein Teil fehlt.');
+    if(x.t===')') throw new FormelFehler('Da ist eine Klammer ) zu viel oder an der falschen Stelle.');
+    if(x.t===':') throw new FormelFehler('Ein Doppelpunkt steht nur zwischen zwei Zellen, z. B. B2:B8.');
+    throw new FormelFehler('Das Zeichen „'+x.v+'“ steht an einer falschen Stelle.');
+  }
+  try{
+    let w=vergleich();
+    if(p<tk.length){
+      const r=tk[p];
+      if(r.t===')') throw new FormelFehler('Da ist eine Klammer ) zu viel.');
+      throw new FormelFehler('Nach dem Ende der Formel steht noch etwas. Prüfe Klammern und Semikolons.');
+    }
+    if(w instanceof Bereich) w=w.zeilen.length===1&&w.zeilen[0].length===1?w.zeilen[0][0]:new FehlerWert('#WERT!');
+    return w;
+  }catch(e){
+    if(e instanceof ExcelFehler) return new FehlerWert(e.code);
+    throw e;
+  }
+}
+function einzelwert(v){ if(v instanceof Bereich){ const w=v.werte(); if(w.length===1)return w[0]; throw new ExcelFehler('#WERT!'); } return v; }
+function flach(args){ const r=[]; for(const a of args){ if(a instanceof Bereich) r.push(...a.werte().map(v=>({v,ausBereich:true}))); else if(a!==undefined) r.push({v:a,ausBereich:false}); } return r; }
+function istZahl(v){ return typeof v==='number'; }
+function kriterium(k){
+  k=einzelwert(k);
+  if(typeof k==='number') return v=>typeof v==='number'?v===k:String(v).toLowerCase()===String(k);
+  const m=String(k).match(/^(>=|<=|<>|=|<|>)(.*)$/);
+  if(m){
+    const op=m[1], rest=m[2], n=parseFloat(rest.replace(',','.'));
+    const vgl=(!isNaN(n)&&/^\s*-?[0-9]+([.,][0-9]+)?\s*$/.test(rest))?n:rest.toLowerCase();
+    return v=>{
+      if(v===''&&op!=='<>') return false;
+      if(typeof vgl==='number'){ if(typeof v!=='number') return op==='<>'; return vergleiche(v,op,vgl); }
+      return vergleiche(String(v).toLowerCase(),op,vgl);
+    };
+  }
+  const t=String(k).toLowerCase();
+  return v=>String(v).toLowerCase()===t&&v!=='';
+}
+const FUNKTIONEN={
+  WENN:true,
+  SUMME:a=>flach(a).reduce((s,x)=>s+(x.ausBereich?(istZahl(x.v)?x.v:0):zahl(x.v)),0),
+  ANZAHL:a=>flach(a).filter(x=>istZahl(x.v)).length,
+  ANZAHL2:a=>flach(a).filter(x=>x.v!=='').length,
+  ANZAHLLEEREZELLEN:a=>flach(a).filter(x=>x.v==='').length,
+  'ZÄHLENWENN':a=>{ if(a.length!==2) throw new FormelFehler('ZÄHLENWENN braucht genau zwei Teile: (Bereich;Kriterium).'); if(!(a[0] instanceof Bereich)) throw new FormelFehler('Der erste Teil von ZÄHLENWENN muss ein Bereich sein, z. B. C2:C20.'); const f=kriterium(a[1]); return a[0].werte().filter(f).length; },
+  TEXTKETTE:a=>flach(a).map(x=>alsText(x.v)).join(''),
+  VERKETTEN:a=>flach(a).map(x=>alsText(x.v)).join(''),
+  MITTELWERT:a=>{ const z=flach(a).filter(x=>istZahl(x.v)||!x.ausBereich).map(x=>zahl(x.v)); if(!z.length) throw new ExcelFehler('#DIV/0!'); return z.reduce((s,v)=>s+v,0)/z.length; },
+  MAX:a=>{ const z=flach(a).filter(x=>istZahl(x.v)||!x.ausBereich).map(x=>zahl(x.v)); return z.length?Math.max(...z):0; },
+  MIN:a=>{ const z=flach(a).filter(x=>istZahl(x.v)||!x.ausBereich).map(x=>zahl(x.v)); return z.length?Math.min(...z):0; },
+  RUNDEN:a=>{ const f=Math.pow(10,zahl(einzelwert(a[1]??0))); return Math.round(zahl(einzelwert(a[0]))*f)/f; },
+  SVERWEIS:a=>{
+    if(a.length<3) throw new FormelFehler('SVERWEIS braucht mindestens drei Teile: (Suchkriterium;Matrix;Spaltenindex;…).');
+    const such=einzelwert(a[0]), m=a[1];
+    if(!(m instanceof Bereich)) throw new FormelFehler('Der zweite Teil von SVERWEIS muss ein Bereich sein, z. B. E2:G10.');
+    const sp=Math.floor(zahl(einzelwert(a[2])));
+    if(sp<1) throw new ExcelFehler('#WERT!');
+    if(sp>m.zeilen[0].length) throw new ExcelFehler('#BEZUG!');
+    const genau = a.length>=4 && a[3]!==undefined ? !wahr(einzelwert(a[3])) : false;
+    if(genau){
+      const z=m.zeilen.find(r=>r[0]!==''&&vergleiche(r[0],'=',such));
+      if(!z) throw new ExcelFehler('#NV');
+      return z[sp-1];
+    }
+    let treffer=null;
+    for(const r of m.zeilen){ if(r[0]==='')continue; if(vergleiche(r[0],'<=',such)) treffer=r; else break; }
+    if(!treffer) throw new ExcelFehler('#NV');
+    return treffer[sp-1];
+  }
+};
+function zahl(v){
+  v=einzelwert(v);
+  if(v instanceof FehlerWert) throw new ExcelFehler(v.code);
+  if(typeof v==='number')return v; if(typeof v==='boolean')return v?1:0; if(v==='')return 0;
+  const n=Number(String(v).replace(',','.'));
+  if(isNaN(n)) throw new ExcelFehler('#WERT!');
+  return n;
+}
+function alsText(v){
+  if(v instanceof FehlerWert) return v.code;
+  if(typeof v==='boolean')return v?'WAHR':'FALSCH';
+  if(typeof v==='number')return String(+v.toFixed(10)).replace('.',',');
+  return String(v);
+}
+function wahr(v){ if(typeof v==='boolean')return v; if(typeof v==='number')return v!==0; if(v instanceof FehlerWert) throw new ExcelFehler(v.code); throw new ExcelFehler('#WERT!'); }
+function vergleiche(a,op,b){
+  a=einzelwert(a); b=einzelwert(b);
+  let x,y;
+  if(a==='') a=(typeof b==='number')?0:''; if(b==='') b=(typeof a==='number')?0:'';
+  if(typeof a==='number'&&typeof b==='number'){x=a;y=b;}
+  else if(typeof a==='string'&&typeof b==='string'){x=a.toLowerCase();y=b.toLowerCase();}
+  else if(typeof a==='boolean'&&typeof b==='boolean'){x=+a;y=+b;}
+  else { const r=t=>typeof t==='number'?0:(typeof t==='string'?1:2); x=r(a);y=r(b); }
+  switch(op){case '=':return x===y;case '<>':return x!==y;case '<':return x<y;case '>':return x>y;case '<=':return x<=y;case '>=':return x>=y;}
+}
+function gleich(ist,soll){ return alsText(ist).trim().toLowerCase()===alsText(soll).trim().toLowerCase(); }
+
+const QUIZ = {"titel":"SUMME – Quiz","ueberschrift":"Alles rund um die SUMME-Funktion","intro":"<p>Mit <code>=SUMME(B2:B8)</code> addiert Excel viele Zahlen auf einmal. Hier übst du die Schreibweise, Bereiche und typische Fehler.</p>","mc":[{"f":"Was macht die Funktion SUMME?","o":["Sie addiert Zahlen","Sie zählt Zellen","Sie berechnet den Durchschnitt","Sie sucht die größte Zahl"],"e":"SUMME <b>addiert</b> alle Zahlen im angegebenen Bereich."},{"f":"Welche Schreibweise ist richtig?","o":["=SUMME(B2:B6)","=SUMME(B2-B6)","=SUMME B2:B6","=SUM(B2:B6)"],"e":"Funktionsname, Klammer auf, Bereich mit Doppelpunkt, Klammer zu: <code>=SUMME(B2:B6)</code>."},{"f":"Was bedeutet der Doppelpunkt in <code>B2:B6</code>?","o":["„bis“: alle Zellen von B2 bis B6","nur B2 und B6","geteilt durch","eine Uhrzeit"],"e":"Der Doppelpunkt bedeutet „bis“. B2:B6 sind 5 Zellen."},{"f":"Was addiert <code>=SUMME(B2;B6)</code>?","o":["Nur B2 und B6","B2 bis B6","Gar nichts, das ist ein Fehler","B2 bis B6 und dann noch einmal B6"],"e":"Das Semikolon trennt einzelne Teile. Es werden also <b>nur B2 und B6</b> addiert."},{"f":"Mit welcher Schaltfläche fügt man schnell eine Summe ein?","o":["AutoSumme (Σ)","Rückgängig","Format übertragen","Sortieren"],"e":"Die Schaltfläche <b>AutoSumme Σ</b> schlägt den Bereich automatisch vor."},{"f":"In B2 bis B4 stehen 3, 5 und „Hallo“. Was ergibt <code>=SUMME(B2:B4)</code>?","o":["8","#WERT!","3","0"],"e":"SUMME <b>überspringt Text</b> im Bereich einfach: 3 + 5 = 8."},{"f":"Wie viele Zellen addiert <code>=SUMME(A1:B2)</code>?","o":["4","2","3","1"],"e":"A1:B2 ist ein Block aus 2 Spalten und 2 Zeilen, also <b>4</b> Zellen."}],"zuordnung":[{"titel":"Was wird addiert?","text":"Ordne jeder Formel zu, was sie macht.","paare":[["=SUMME(B2:B5)","B2 bis B5 addieren"],["=SUMME(B2;B5)","nur B2 und B5 addieren"],["=SUMME(B2:D2)","B2 bis D2 in einer Zeile"],["=SUMME(B2:C3)","4 Zellen im Block"],["=SUMME(B2:B5)+10","Summe plus 10"]]},{"titel":"Formel und Ergebnis","text":"In B2 bis B5 stehen die Zahlen <b>2, 4, 6 und 8</b>. Welches Ergebnis gehört zu welcher Formel?","tabelle":{"kopf":["A","B"],"zeilen":[["","2"],["","4"],["","6"],["","8"]],"start":2},"paare":[["=SUMME(B2:B5)","20"],["=SUMME(B2;B5)","10"],["=SUMME(B2:B3)","6"],["=SUMME(B4:B5)*2","28"],["=SUMME(B2:B5)/4","5"]]}],"frei":[{"typ":"ergebnis","titel":"Was kommt heraus?","text":"Welches Ergebnis zeigt B5 an?","tabelle":{"kopf":["A","B"],"zeilen":[["Mo","5"],["Di","7"],["Mi","8"],["Summe","?"]],"start":2},"ziel":"B5","formel":"=SUMME(B2:B4)","loesung":["20"],"e":"5 + 7 + 8 = <b>20</b>."},{"typ":"ergebnis","titel":"Genau hinschauen!","text":"Gleiche Tabelle, aber diesmal steht ein Semikolon in der Formel. Welches Ergebnis zeigt B5?","tabelle":{"kopf":["A","B"],"zeilen":[["Mo","5"],["Di","7"],["Mi","8"],["Summe","?"]],"start":2},"ziel":"B5","formel":"=SUMME(B2;B4)","loesung":["13"],"e":"Mit Semikolon werden nur B2 und B4 addiert: 5 + 8 = <b>13</b>."},{"typ":"formel","titel":"Ausgaben addieren","text":"In <b>B2</b> bis <b>B8</b> stehen die Ausgaben einer Woche. Schreibe in <b>B9</b> eine Formel für die Gesamtausgaben.","tabelle":{"kopf":["A","B"],"zeilen":[["Tag","Ausgaben"],["Mo","4"],["Di","2,5"],["…","…"],["So","6"],["Summe","?"]]},"testkopf":"Werte in B2:B8","tests":[{"label":"4; 2,5; 3; 0; 7; 1; 6","zellen":{"B2":4,"B3":2.5,"B4":3,"B5":0,"B6":7,"B7":1,"B8":6},"soll":23.5},{"label":"alle 10","zellen":{"B2":10,"B3":10,"B4":10,"B5":10,"B6":10,"B7":10,"B8":10},"soll":70},{"label":"nur B8 = 5","zellen":{"B8":5},"soll":5}],"pflicht":[{"re":"SUMME\\(","hinweis":"Das Ergebnis stimmt, aber benutze bitte die Funktion <code>SUMME</code>, das ist kürzer und sicherer."}],"tipp":"Prüfe, ob dein Bereich wirklich von B2 bis B8 geht.","muster":"=SUMME(B2:B8)"},{"typ":"formel","titel":"Punkte zusammenzählen","text":"In <b>B2</b>, <b>C2</b> und <b>D2</b> stehen die Punkte aus drei Tests. Schreibe in <b>E2</b> eine Formel für die Gesamtpunktzahl.","tabelle":{"kopf":["A","B","C","D","E"],"zeilen":[["Name","Test 1","Test 2","Test 3","Gesamt"],["Ali","18","22","15","?"]]},"testkopf":"Test 1 / 2 / 3","tests":[{"label":"18 / 22 / 15","zellen":{"B2":18,"C2":22,"D2":15},"soll":55},{"label":"10 / 0 / 30","zellen":{"B2":10,"C2":0,"D2":30},"soll":40},{"label":"5 / 5 / 5","zellen":{"B2":5,"C2":5,"D2":5},"soll":15}],"pflicht":[{"re":"SUMME\\(","hinweis":"Das Ergebnis stimmt, aber benutze bitte die Funktion <code>SUMME</code>."}],"tipp":"Die Werte stehen nebeneinander in einer Zeile: von B2 bis D2.","muster":"=SUMME(B2:D2)"},{"typ":"formel","titel":"Bestellung mit Versand","text":"In <b>B2</b> bis <b>B5</b> stehen die Preise der bestellten Artikel, in <b>E1</b> die Versandkosten. Schreibe in <b>B6</b> eine Formel für den Gesamtbetrag inklusive Versand.","tabelle":{"kopf":["A","B","C","D","E"],"zeilen":[["Artikel","Preis","","Versand:","4,9"],["Heft","3,5","","",""],["Buch","12","","",""],["Stifte","8","","",""],["Mappe","6,5","","",""],["Gesamt","?","","",""]]},"testkopf":"Preise + Versand","tests":[{"label":"30 + 4,90","zellen":{"B2":3.5,"B3":12,"B4":8,"B5":6.5,"E1":4.9},"soll":34.9},{"label":"30 + 0","zellen":{"B2":3.5,"B3":12,"B4":8,"B5":6.5,"E1":0},"soll":30},{"label":"4×10 + 5","zellen":{"B2":10,"B3":10,"B4":10,"B5":10,"E1":5},"soll":45}],"pflicht":[{"re":"SUMME\\(","hinweis":"Das Ergebnis stimmt, aber benutze bitte die Funktion <code>SUMME</code> für die Preise."}],"tipp":"Erst die Summe der Preise, dann den Versand aus E1 dazuzählen.","muster":"=SUMME(B2:B5)+E1"}],"spiel":{"href":"summe-snake.html","name":"WiKi-Snake"}};
+const MC=QUIZ.mc, ZUORDNUNG=QUIZ.zuordnung, FREI=QUIZ.frei;
+document.getElementById('kopftitel').textContent=QUIZ.titel;
+
+const app=document.getElementById('app');
+const GESAMT = MC.length + ZUORDNUNG.reduce((s,z)=>s+z.paare.length,0) + FREI.length;
+let stand;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function mische(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function punkte(n,teil){stand.punkte+=n;stand.teil[teil]+=n;zeigePunkte();}
+function f1(n){return String(Math.round(n*10)/10).replace('.',',');}
+function zeigePunkte(){
+  const p=Math.round(stand.punkte*10)/10;
+  document.getElementById('punkte').textContent=f1(p)+' '+(p===1?'Punkt':'Punkte');
+  document.getElementById('balken').style.width=(stand.erledigt/GESAMT*100)+'%';
+}
+function oben(){window.scrollTo({top:0,behavior:'smooth'});}
+function tabelleHTML(t){
+  if(!t) return '';
+  const start=t.start||1;
+  return `<div class="tabwrap"><table class="tabelle"><tr><th></th>${t.kopf.map(k=>`<th>${k}</th>`).join('')}</tr>
+    ${t.zeilen.map((z,i)=>`<tr><th>${start+i}</th>${z.map((v,j)=>{const adr=t.kopf[j]+(start+i);const akt=(t.aktiv===adr)||v==='?';return `<td class="${akt?'aktiv':''}">${v==='?'?'':esc(v)}</td>`;}).join('')}</tr>`).join('')}</table></div>`;
+}
+function vergleichsform(s){ return normalisiere(s).replace(/\s+/g,'').toUpperCase(); }
+
+function start(){
+  stand={punkte:0, erledigt:0, teil:{mc:0,zu:0,frei:0}}; zeigePunkte();
+  app.innerHTML=`
+  <div class="karte">
+    <h2>${QUIZ.ueberschrift}</h2>
+    ${QUIZ.intro}
+    <p>Dich erwarten drei Stationen:</p>
+    <ul class="start">
+      <li><b>Station 1:</b> ${MC.length} Multiple-Choice-Fragen</li>
+      <li><b>Station 2:</b> ${ZUORDNUNG.length} Zuordnungsrunden</li>
+      <li><b>Station 3:</b> ${FREI.length} Aufgaben zum Selbsteintippen</li>
+    </ul>
+    <p class="klein">Insgesamt kannst du ${GESAMT} Punkte erreichen. Es werden keine Daten gespeichert.</p>
+    <button class="btn" onclick="mcStart()">Los geht's!</button>
+    <a href="./" class="btn zweit" style="display:block;text-align:center;text-decoration:none">Zur Excel-Übersicht</a>
+  </div>`;
+}
+
+/* ---------- Station 1 ---------- */
+let mcReihe, mcI;
+function mcStart(){ mcReihe=mische(MC); mcI=0; mcZeige(); }
+function mcZeige(){
+  const q=mcReihe[mcI];
+  const opts=mische(q.o.map((t,i)=>({t,ok:i===(q.r||0)})));
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Station 1 · Frage ${mcI+1} von ${mcReihe.length}</div>
+    <h2>${q.f}</h2>
+    ${tabelleHTML(q.tabelle)}
+    <div class="optionen">${opts.map(o=>`<button class="option" data-ok="${o.ok}" onclick="mcWahl(this)">${esc(o.t)}</button>`).join('')}</div>
+    <div class="feedback" id="fb"></div>
+    <button class="btn" id="weiter" style="display:none" onclick="mcWeiter()">Weiter</button>
+  </div>`;
+  oben();
+}
+function mcWahl(b){
+  document.querySelectorAll('.option').forEach(x=>{x.disabled=true; if(x.dataset.ok==='true')x.classList.add('richtig');});
+  const ok=b.dataset.ok==='true';
+  if(!ok)b.classList.add('falsch');
+  const fb=document.getElementById('fb');
+  fb.className='feedback '+(ok?'ok':'nok');
+  fb.innerHTML=(ok?'<b>Richtig!</b> ':'<b>Leider falsch.</b> ')+mcReihe[mcI].e;
+  if(ok)punkte(1,'mc');
+  stand.erledigt++; zeigePunkte();
+  document.getElementById('weiter').style.display='block';
+}
+function mcWeiter(){ mcI++; if(mcI<mcReihe.length)mcZeige(); else zuStart(); }
+
+/* ---------- Station 2 ---------- */
+let zuI, zuAuswahl, zuFehler, zuFertig;
+function zuStart(){ zuI=0; zuZeige(); }
+function zuZeige(){
+  const r=ZUORDNUNG[zuI];
+  zuAuswahl=null; zuFehler=new Set(); zuFertig=0;
+  const links=mische(r.paare.map((p,i)=>({t:p[0],i}))), rechts=mische(r.paare.map((p,i)=>({t:p[1],i})));
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Station 2 · Runde ${zuI+1} von ${ZUORDNUNG.length}</div>
+    <h2>${r.titel}</h2>
+    <p>${r.text}</p>
+    ${tabelleHTML(r.tabelle)}
+    <div class="zuordnung">
+      <div class="spalte">${links.map(x=>`<button class="kachel links" data-i="${x.i}" data-seite="l" onclick="zuKlick(this)">${esc(x.t)}</button>`).join('')}</div>
+      <div class="spalte">${rechts.map(x=>`<button class="kachel" data-i="${x.i}" data-seite="r" onclick="zuKlick(this)">${esc(x.t)}</button>`).join('')}</div>
+    </div>
+    <div class="feedback" id="fb"></div>
+    <button class="btn" id="weiter" style="display:none" onclick="zuWeiter()">Weiter</button>
+  </div>`;
+  oben();
+}
+function zuKlick(b){
+  if(b.classList.contains('fertig'))return;
+  if(!zuAuswahl||zuAuswahl.dataset.seite===b.dataset.seite){
+    document.querySelectorAll('.kachel.aktiv').forEach(x=>x.classList.remove('aktiv'));
+    zuAuswahl=b; b.classList.add('aktiv'); return;
+  }
+  const a=zuAuswahl; zuAuswahl=null; a.classList.remove('aktiv');
+  const links=a.dataset.seite==='l'?a:b;
+  if(a.dataset.i===b.dataset.i){
+    a.classList.add('fertig'); b.classList.add('fertig'); a.disabled=b.disabled=true;
+    if(!zuFehler.has(links.dataset.i))punkte(1,'zu');
+    stand.erledigt++; zeigePunkte(); zuFertig++;
+    if(zuFertig===ZUORDNUNG[zuI].paare.length){
+      const fb=document.getElementById('fb'); const f=zuFehler.size;
+      fb.className='feedback ok';
+      fb.innerHTML= f===0?'<b>Perfekt!</b> Alles auf Anhieb richtig zugeordnet.':`<b>Geschafft!</b> ${f} ${f===1?'Paar hat':'Paare haben'} nicht auf Anhieb geklappt.`;
+      document.getElementById('weiter').style.display='block';
+    }
+  } else {
+    zuFehler.add(links.dataset.i);
+    [a,b].forEach(x=>{x.classList.remove('wackeln');void x.offsetWidth;x.classList.add('wackeln');});
+  }
+}
+function zuWeiter(){ zuI++; if(zuI<ZUORDNUNG.length)zuZeige(); else freiStart(); }
+
+/* ---------- Station 3 ---------- */
+let frI, frVersuch;
+function freiStart(){ frI=0; freiZeige(); }
+function freiZeige(){
+  const a=FREI[frI]; frVersuch=0;
+  let html=`<div class="karte"><div class="station">Station 3 · Aufgabe ${frI+1} von ${FREI.length}</div><h2>${a.titel}</h2><p>${a.text}</p>`;
+  html+=tabelleHTML(a.tabelle);
+  if(a.typ==='ergebnis') html+=`<p>Formel in ${a.ziel}: <span class="formel">${esc(a.formel)}</span></p>`;
+  const ph=a.typ==='formel'?'=…':(a.platzhalter||'Antwort eintippen');
+  html+=`<div class="fx"><span>${a.typ==='formel'?'fx':(a.ziel||'?')}</span><input id="eingabe" placeholder="${esc(ph)}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>`;
+  if(a.typ==='formel') html+=`<p class="klein" style="margin-top:6px">Deine Formel wird mit verschiedenen Werten getestet, so wie in echtem Excel.</p>`;
+  html+=`<div class="feedback" id="fb"></div>
+    <button class="btn" id="pruefen" onclick="freiPruefe()">Prüfen</button>
+    <button class="btn" id="weiter" style="display:none" onclick="freiWeiter()">Weiter</button></div>`;
+  app.innerHTML=html; oben();
+  document.getElementById('eingabe').addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault(); if(document.getElementById('pruefen').style.display!=='none')freiPruefe();}});
+}
+function freiPruefe(){
+  const a=FREI[frI], e=document.getElementById('eingabe'), fb=document.getElementById('fb');
+  const wert=normalisiere(e.value);
+  if(!wert){fb.className='feedback tipp';fb.innerHTML='Bitte zuerst etwas eintippen.';return;}
+  let richtig=false, info='', zeigeInfoBeiFehler=false;
+  if(a.typ==='ergebnis'||a.typ==='text'){
+    const loes=[].concat(a.loesung);
+    const ein=vergleichsform(wert.replace(/^"(.*)"$/,'$1'));
+    richtig=loes.some(l=>vergleichsform(l)===ein || vergleichsform(l).replace(',','.')===ein.replace(',','.'));
+    info=a.e;
+  } else {
+    zeigeInfoBeiFehler=true;
+    try{
+      const zeilen=a.tests.map(tst=>{const ist=berechne(wert,{...(a.zellen||{}),...tst.zellen});return {label:tst.label,soll:tst.soll,ist,ok:gleich(ist,tst.soll)};});
+      richtig=zeilen.every(r=>r.ok);
+      info=`<table class="test"><tr><th>${a.testkopf||'Test'}</th><th>soll</th><th>deine Formel</th><th></th></tr>
+        ${zeilen.map(r=>`<tr><td>${esc(r.label)}</td><td>${esc(alsText(r.soll))}</td><td>${esc(alsText(r.ist))}</td><td class="${r.ok?'ok':'nok'}">${r.ok?'✓':'✗'}</td></tr>`).join('')}</table>`;
+      if(richtig&&a.pflicht){
+        for(const p of a.pflicht){ if(!new RegExp(p.re,'i').test(wert.replace(/\s/g,''))){ richtig=false; info+=`<p style="margin-top:8px">💡 ${p.hinweis}</p>`; break; } }
+      }
+      if(!richtig&&!a.pflicht?.some(p=>info.includes(p.hinweis))){
+        const falsch=zeilen.filter(r=>!r.ok);
+        if(falsch.some(r=>typeof r.soll==='number'&&typeof r.ist==='string'&&gleich(r.ist,r.soll))) info+='<p style="margin-top:8px">💡 Zahlen brauchen keine Anführungszeichen.</p>';
+        else if(a.tipp) info+=`<p style="margin-top:8px">💡 ${a.tipp}</p>`;
+      }
+    }catch(err){
+      if(!(err instanceof FormelFehler)) throw err;
+      richtig=false; info='<b>Excel meldet einen Fehler:</b> '+err.message;
+    }
+  }
+  frVersuch++;
+  if(richtig){
+    punkte(frVersuch===1?1:0.5,'frei');
+    fb.className='feedback ok';
+    fb.innerHTML=`<b>Richtig!</b> ${frVersuch===1?'':'(im 2. Versuch: ½ Punkt) '}${info||''}`;
+    abschliessen();
+  } else if(frVersuch<2){
+    fb.className='feedback nok';
+    fb.innerHTML='<b>Noch nicht ganz.</b> Du hast noch einen Versuch.'+(zeigeInfoBeiFehler?'<br>'+info:(a.tipp?`<br>💡 ${a.tipp}`:''));
+  } else {
+    fb.className='feedback nok';
+    fb.innerHTML= a.typ==='formel'
+      ? `<b>Leider falsch.</b> ${info}<p style="margin-top:8px">Eine richtige Lösung: <span class="formel">${esc(a.muster)}</span></p>`
+      : `<b>Leider falsch.</b> Richtig wäre: <b>${esc([].concat(a.loesung)[0])}</b>. ${info||''}`;
+    abschliessen();
+  }
+}
+function abschliessen(){
+  document.getElementById('eingabe').disabled=true;
+  document.getElementById('pruefen').style.display='none';
+  document.getElementById('weiter').style.display='block';
+  stand.erledigt++; zeigePunkte();
+}
+function freiWeiter(){ frI++; if(frI<FREI.length)freiZeige(); else ende(); }
+
+function ende(){
+  const p=Math.round(stand.punkte*10)/10, proz=Math.round(p/GESAMT*100);
+  const sterne= proz>=90?3:proz>=70?2:proz>=50?1:0;
+  const text= sterne===3?'Super! Das sitzt!':sterne===2?'Gut gemacht! Mit etwas Übung klappt bald alles.':sterne===1?'Ein guter Anfang! Schau dir die Erklärungen noch einmal an.':'Übung macht den Meister. Probier es gleich noch einmal!';
+  const zuMax=ZUORDNUNG.reduce((s,z)=>s+z.paare.length,0);
+  app.innerHTML=`
+  <div class="karte">
+    <h2 style="text-align:center">Geschafft!</h2>
+    <div class="sterne">${'⭐'.repeat(sterne)}${'☆'.repeat(3-sterne)}</div>
+    <div class="ergebnis-zahl">${proz} %</div>
+    <p style="text-align:center"><b>${f1(p)} von ${GESAMT} Punkten</b></p>
+    <p style="text-align:center">${text}</p>
+    <div class="uebersicht">
+      <div><span>Station 1 · Multiple Choice</span><b>${f1(stand.teil.mc)} / ${MC.length}</b></div>
+      <div><span>Station 2 · Zuordnung</span><b>${f1(stand.teil.zu)} / ${zuMax}</b></div>
+      <div><span>Station 3 · Freie Eingabe</span><b>${f1(stand.teil.frei)} / ${FREI.length}</b></div>
+    </div>
+    <button class="btn" onclick="start()">Noch einmal spielen</button>
+    ${QUIZ.spiel?`<a href="${QUIZ.spiel.href}" class="btn" style="display:block;text-align:center;text-decoration:none;background:#0e4d2a">🎮 Weiter zum Spiel: ${QUIZ.spiel.name}</a>`:''}
+    <a href="./" class="btn zweit" style="display:block;text-align:center;text-decoration:none">Zur Excel-Übersicht</a>
+  </div>`;
+  oben();
+}
+start();
+</script>
+</body>
+</html>

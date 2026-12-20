@@ -5,19 +5,24 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Excel – Lernspiele</title>
 <style>
-  :root { --bg:#f4f6fb; --card:#fff; --text:#1d2433; --muted:#5b6577; --accent:#16a34a; }
+  :root { --bg:#f4f6fb; --card:#fff; --text:#1d2433; --muted:#5b6577; --accent:#16a34a; --gruen:#217346; }
   * { box-sizing:border-box; }
   body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); }
   header { background:var(--accent); color:#fff; padding:24px 20px; text-align:center; }
   header h1 { margin:0; font-size:1.5rem; }
   header a { color:#fff; opacity:.9; font-size:.9rem; }
   main { max-width:760px; margin:0 auto; padding:20px; }
-  .spiel { display:block; background:var(--card); border-radius:14px; padding:16px 20px; margin-bottom:12px;
-           text-decoration:none; color:inherit; box-shadow:0 2px 6px rgba(0,0,0,.06); }
+  section { margin-bottom:22px; }
+  section h2 { font-size:1.1rem; margin:0 0 8px; color:var(--gruen); display:flex; align-items:center; gap:8px; }
+  section h2 .nr { background:var(--gruen); color:#fff; border-radius:6px; width:26px; height:26px; display:grid; place-items:center; font-size:.85rem; }
+  .paar { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:520px){ .paar { grid-template-columns:1fr; } }
+  .spiel { display:block; background:var(--card); border-radius:14px; padding:14px 16px;
+           text-decoration:none; color:inherit; box-shadow:0 2px 6px rgba(0,0,0,.06); border-left:5px solid #c6e2cf; }
+  .spiel.game { border-left-color:#22b8a8; }
   .spiel:hover, .spiel:focus { box-shadow:0 4px 12px rgba(0,0,0,.1); }
-  .spiel h2 { margin:0 0 4px; font-size:1.1rem; }
-  .spiel p { margin:0; color:var(--muted); }
-  .leer { text-align:center; color:var(--muted); padding:30px 10px; }
+  .spiel h3 { margin:0 0 3px; font-size:1rem; }
+  .spiel p { margin:0; color:var(--muted); font-size:.9rem; }
 </style>
 </head>
 <body>
@@ -27,14 +32,55 @@
 </header>
 <main>
   <!-- SPIELE-START (neue Spiele hier einfügen) -->
-  <a class="spiel" href="wenn-funktion.html">
-    <h2>WENN-Funktion</h2>
-    <p>Multiple Choice, Zuordnen und eigene Formeln schreiben · 22 Punkte</p>
-  </a>
-  <a class="spiel" href="wiki-jump-wenn.html">
-    <h2>WiKi Jump · WENN-Formeln bauen</h2>
-    <p>Jump-and-Run: Mit WiKi die richtigen Formel-Bausteine sammeln · 5 Level</p>
-  </a>
+  <section>
+    <h2><span class="nr">1</span>Grundlagen in Excel</h2>
+    <div class="paar">
+      <a class="spiel" href="grundlagen-quiz.html"><h3>📝 Quiz: Grundlagen</h3><p>Zellen, Spalten, Bereiche, Excel-Fenster · 22 Punkte</p></a>
+      <a class="spiel game" href="grundlagen-invaders.html"><h3>🎮 WiKi-Invaders</h3><p>Space Invaders: richtige Antwort abschießen · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">2</span>Formeleingabe &amp; Zellbezug</h2>
+    <div class="paar">
+      <a class="spiel" href="zellbezug-quiz.html"><h3>📝 Quiz: Zellbezüge</h3><p>Rechenzeichen, relativ &amp; absolut ($) · 22 Punkte</p></a>
+      <a class="spiel game" href="zellbezug-asteroids.html"><h3>🎮 WiKi-Asteroids</h3><p>Asteroids: richtigen Asteroiden treffen · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">3</span>SUMME</h2>
+    <div class="paar">
+      <a class="spiel" href="summe-quiz.html"><h3>📝 Quiz: SUMME</h3><p>Bereiche, Doppelpunkt &amp; Semikolon · 22 Punkte</p></a>
+      <a class="spiel game" href="summe-snake.html"><h3>🎮 WiKi-Snake</h3><p>Snake: Formel-Bausteine fressen · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">4</span>Anzahl-Formeln</h2>
+    <div class="paar">
+      <a class="spiel" href="anzahl-quiz.html"><h3>📝 Quiz: ANZAHL &amp; Co.</h3><p>ANZAHL, ANZAHL2, LEERE ZELLEN, ZÄHLENWENN · 22 Punkte</p></a>
+      <a class="spiel game" href="anzahl-flappy.html"><h3>🎮 Flappy WiKi</h3><p>Flappy Bird: durch die richtige Lücke fliegen · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">5</span>TEXTKETTE</h2>
+    <div class="paar">
+      <a class="spiel" href="textkette-quiz.html"><h3>📝 Quiz: TEXTKETTE</h3><p>Texte verbinden mit &amp; und TEXTKETTE · 22 Punkte</p></a>
+      <a class="spiel game" href="textkette-jump.html"><h3>🎮 WiKi Jump</h3><p>Jump and Run: Formel-Bausteine sammeln · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">6</span>SVERWEIS</h2>
+    <div class="paar">
+      <a class="spiel" href="sverweis-quiz.html"><h3>📝 Quiz: SVERWEIS</h3><p>Nachschlagen in Tabellen, #NV, $-Bezüge · 22 Punkte</p></a>
+      <a class="spiel game" href="sverweis-catcher.html"><h3>🎮 WiKi-Catcher</h3><p>Fangspiel: richtige Bausteine auffangen · 4 Level</p></a>
+    </div>
+  </section>
+  <section>
+    <h2><span class="nr">7</span>WENN-Funktion</h2>
+    <div class="paar">
+      <a class="spiel" href="wenn-funktion.html"><h3>📝 Quiz: WENN-Funktion</h3><p>Multiple Choice, Zuordnen, Formeln schreiben · 22 Punkte</p></a>
+      <a class="spiel game" href="wiki-jump-wenn.html"><h3>🎮 WiKi Jump · WENN</h3><p>Jump and Run: WENN-Formeln bauen · 5 Level</p></a>
+    </div>
+  </section>
   <!-- SPIELE-ENDE -->
 </main>
 </body>
