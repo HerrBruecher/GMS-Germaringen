@@ -56,27 +56,31 @@ function schliesseOverlay(){ document.getElementById('overlay').classList.remove
 
 /* ---------- Spielstand ---------- */
 let SP=null; // Spieler-Zustand (bleibt über Level)
-function neuerSpielstand(level=0){ return {level, leben:3, maxHp:6, hp:6, waffe:0, coins:0, rollen:0, tokens:[], code:SP?SP.code:null, kills:0, start:Date.now()}; }
+function neuerSpielstand(level=0){ return {level, leben:3, maxHp:6, hp:6, waffe:0, coins:0, rollen:0, tokens:[], code:SP?SP.code:null, kills:0, start:Date.now(), ruestung:0, schuhe:0, schadenRest:0}; }
+function schadenNehmen(d,mitRuestung=true){ const sch=mitRuestung?RUESTUNG[SP.ruestung].schutz:0; SP.schadenRest=(SP.schadenRest||0)+d*(1-sch); const voll=Math.floor(SP.schadenRest+1e-9); SP.schadenRest-=voll; SP.hp-=voll; return voll; }
 
 /* ---------- Codes ---------- */
-const CODE_MOD=36**5, CODE_MUL=7919;
+const CODE_MOD=36**5, CODE_MOD6=36**6, CODE_MUL=7919;
 function modInv(a,m){ let [r0,r1]=[a,m],[s0,s1]=[1,0]; while(r1){ const q=Math.floor(r0/r1); [r0,r1]=[r1,r0-q*r1]; [s0,s1]=[s1,s0-q*s1]; } return ((s0%m)+m)%m; }
 function mulMod(a,b,m){ return Number((BigInt(a)*BigInt(b))%BigInt(m)); }
 function pruef(n){ let s=0, k=n; for(let i=1;i<=7;i++){ s+=(k%36)*(i*7+3); k=Math.floor(k/36); } return (s*37+11)%1296; }
 function codeErzeugen(st){
-  const n=(((((st.level*10+Math.min(9,st.leben))*6+Math.min(5,Math.max(0,st.maxHp/2-3)))*4+st.waffe)*1000+Math.min(999,st.coins))*10+Math.min(9,st.rollen));
-  const v=(mulMod(n,CODE_MUL,CODE_MOD)+123457)%CODE_MOD;
-  return 'WQ-'+v.toString(36).toUpperCase().padStart(5,'0')+'-'+pruef(v).toString(36).toUpperCase().padStart(2,'0');
+  let n=(((((st.level*10+Math.min(9,st.leben))*6+Math.min(5,Math.max(0,st.maxHp/2-3)))*4+st.waffe)*1000+Math.min(999,st.coins))*10+Math.min(9,st.rollen));
+  n=n*12+(st.ruestung||0)*3+(st.schuhe||0);
+  const v=(mulMod(n,CODE_MUL,CODE_MOD6)+1234567)%CODE_MOD6;
+  return 'WQ-'+v.toString(36).toUpperCase().padStart(6,'0')+'-'+pruef(v).toString(36).toUpperCase().padStart(2,'0');
 }
 function codeLesen(code){
-  const m=String(code).toUpperCase().replace(/\s/g,'').match(/^WQ-?([0-9A-Z]{5})-?([0-9A-Z]{2})$/);
+  const m=String(code).toUpperCase().replace(/\s/g,'').match(/^WQ-?([0-9A-Z]{5,6})-?([0-9A-Z]{2})$/);
   if(!m) return null;
   const v=parseInt(m[1],36); if(pruef(v)!==parseInt(m[2],36)) return null;
-  let n=mulMod((v-123457+CODE_MOD)%CODE_MOD,modInv(CODE_MUL,CODE_MOD),CODE_MOD);
+  let n, ruestung=0, schuhe=0;
+  if(m[1].length===6){ n=mulMod((v-1234567+CODE_MOD6)%CODE_MOD6,modInv(CODE_MUL,CODE_MOD6),CODE_MOD6); const rs=n%12; n=Math.floor(n/12); ruestung=Math.floor(rs/3); schuhe=rs%3; if(ruestung>3) return null; }
+  else n=mulMod((v-123457+CODE_MOD)%CODE_MOD,modInv(CODE_MUL,CODE_MOD),CODE_MOD);
   const rollen=n%10; n=Math.floor(n/10); const coins=n%1000; n=Math.floor(n/1000); const waffe=n%4; n=Math.floor(n/4);
   const herz=n%6; n=Math.floor(n/6); const leben=n%10; n=Math.floor(n/10); const level=n;
   if(level<0||level>=WELTEN.length||leben<1) return null;
-  return {level, leben, maxHp:(herz+3)*2, waffe, coins, rollen};
+  return {level, leben, maxHp:(herz+3)*2, waffe, coins, rollen, ruestung, schuhe};
 }
 
 /* =====================================================================
@@ -84,18 +88,20 @@ function codeLesen(code){
    ===================================================================== */
 let laufend=null; // aktuelle Welt-Instanz
 function stoppeAlles(){ if(laufend){ laufend.stopp(); laufend=null; } if(kampfRaf){cancelAnimationFrame(kampfRaf);kampfRaf=null;} document.onkeydown=null; document.onkeyup=null; schliesseOverlay(); }
+function tonZeile(){ return `<div style="text-align:right;margin-bottom:6px">${tonKnopf()}</div>`; }
 
 function titel(){
-  stoppeAlles();
+  stoppeAlles(); musik('titel');
   app.innerHTML=`
   <div class="karte titel">
+    <div style="text-align:right">${tonKnopf()}</div>
     <canvas id="titelwiki" width="54" height="63"></canvas>
     <h2>WiKi Quest</h2>
     <div class="unter">Das Reich der Formeln</div>
     <p style="max-width:520px;margin:0 auto 14px">Fehlerteufel haben die sieben Zauberformeln gestohlen! Kämpfe dich mit WiKi durch fantastische Welten, sammle Magiebausteine und besiege die Bosse mit echter Excel-Magie.</p>
     <button class="btn" id="neu">⚔️ Neues Spiel</button>
     <button class="btn zweit" id="tut">📖 Tutorial ansehen</button>
-    <div class="codezeile"><input id="codein" placeholder="WQ-XXXXX-XX" maxlength="12" autocomplete="off" spellcheck="false"><button class="btn gold" id="codeok">Code laden</button></div>
+    <div class="codezeile"><input id="codein" placeholder="WQ-XXXXXX-XX" maxlength="13" autocomplete="off" spellcheck="false"><button class="btn gold" id="codeok">Code laden</button></div>
     <div id="codemeld" class="klein" style="color:#ffd9d9;min-height:20px;margin-top:6px"></div>
     <p class="klein" style="color:#cfe;margin-top:8px">Es wird nichts gespeichert. Merk dir nach jedem Level deinen Code!</p>
   </div>`;
@@ -113,14 +119,14 @@ function titel(){
 
 const TUTORIAL=[
   {bild:'👋', titel:'Hallo, ich bin WiKi!', text:'<p>Im Reich der Formeln ist etwas Schlimmes passiert: Sieben fiese Bosse haben die Zauberformeln gestohlen und sie in einzelne <b>Magiebausteine</b> zerlegt. Die Monster tragen sie jetzt mit sich herum.</p><p>Hilf mir, die Bausteine einzusammeln und die Bosse mit Excel-Magie zu besiegen!</p>'},
-  {bild:'🕹️', titel:'Laufen und kämpfen', text:'<p><b>Am Computer:</b> Laufen mit den Pfeiltasten oder <b>W A S D</b>. Zuschlagen mit der <b>Leertaste</b>. Inventar mit <b>I</b>.</p><p><b>Am Handy:</b> Mit dem Finger auf dem Spielfeld ziehen, dann läuft WiKi in diese Richtung. Darunter gibt es die Knöpfe <b>⚔️ Schwert</b> und <b>🎒 Inventar</b>.</p>'},
-  {bild:'🎁', titel:'Loot!', text:'<p>Besiegte Monster lassen manchmal etwas fallen:</p><p>✨ <b>Magiebausteine</b>: Teile der Zauberformel<br>🪙 <b>Münzen</b>: für den Shop<br>❤️ <b>Herzen</b>: heilen dich<br>⚔️ <b>Waffen</b>: ein stärkeres Schwert<br>💚 <b>Extraleben</b>: ganz selten!</p><p>Es tauchen so lange Monster auf, bis alle Bausteine eines Levels gefunden sind.</p>'},
+  {bild:'🕹️', titel:'Laufen und kämpfen', text:'<p><b>Am Computer:</b> Laufen mit den Pfeiltasten oder <b>W A S D</b>. Schwert: <b>Leertaste</b>. Feuerball: <b>F</b>. Große Karte: <b>M</b>. Inventar: <b>I</b>.</p><p><b>Am Handy:</b> Mit dem Finger auf dem Spielfeld ziehen, dann läuft WiKi in diese Richtung. Darunter gibt es Knöpfe für <b>⚔️ Schwert</b>, <b>🔥 Feuerball</b>, <b>🗺️ Karte</b> und <b>🎒 Inventar</b>.</p><p>🔥 Der <b>Feuerball</b> fliegt dreimal so weit wie dein Schwert reicht, macht aber nur 2 Schaden und muss kurz nachladen. 🗺️ Die <b>Karte</b> oben rechts deckt sich auf, während du die Welt erkundest, und zeigt dir dort auch die Monster.</p>'},
+  {bild:'🎁', titel:'Loot!', text:'<p>Besiegte Monster lassen manchmal etwas fallen:</p><p>✨ <b>Magiebausteine</b>: Teile der Zauberformel<br>🪙 <b>Münzen</b>: für den Shop<br>❤️ <b>Herzen</b>: heilen dich<br>⚔️ <b>Waffen</b>: ein stärkeres Schwert<br>⛑️ <b>Rüstung</b>: WiKi zieht sie sofort an und nimmt weniger Schaden<br>👟 <b>Schnelle Schuhe</b>: WiKi läuft schneller<br>💚 <b>Extraleben</b>: ganz selten!</p><p>Es tauchen so lange Monster auf, bis alle Bausteine eines Levels gefunden sind.</p>'},
   {bild:'❗', titel:'Bewohner mit Fragen', text:'<p>Bewohner mit einem <b>!</b> über dem Kopf stellen dir eine Excel-Frage. Geh zu ihnen hin und drück die Leertaste (Handy: ⚔️).</p><p>Nur bei der <b>richtigen Antwort</b> bekommst du eine Belohnung, oft sogar einen Magiebaustein. Du hast nur <b>einen Versuch</b>!</p>'},
   {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Im Bosskampf wirkst du Magie: Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an, so dass die Excel-Formel entsteht. <b>Je schneller, desto mehr Schaden!</b> Ein Baustein in der falschen Reihenfolge kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
   {bild:'🔑', titel:'Leben, Shop und Codes', text:'<p>Du hast <b>3 Leben</b> (plus Extraleben). Sind alle weg, geht es zurück zu Level 1.</p><p>Nach jedem Boss kannst du im <b>Shop</b> Münzen ausgeben: Extraleben, Herzen, Waffen und <b>Hinweis-Schriftrollen</b> für den nächsten Bosskampf.</p><p>Danach bekommst du einen <b>Code</b>. Mit ihm kommst du jederzeit mit deiner Ausrüstung zu diesem Level zurück. Schreib ihn dir auf!</p>'}
 ];
 function tutorial(i,danachSpiel){
-  stoppeAlles();
+  stoppeAlles(); musik('titel');
   const s=TUTORIAL[i], letzte=i===TUTORIAL.length-1;
   app.innerHTML=`
   <div class="karte">
@@ -139,9 +145,10 @@ function tutorial(i,danachSpiel){
 function levelIntro(){
   stoppeAlles();
   const L=WELTEN[SP.level];
-  SP.hp=SP.maxHp; SP.tokens=[];
+  SP.hp=SP.maxHp; SP.tokens=[]; SP.schadenRest=0; musik(SP.level);
   app.innerHTML=`
   <div class="karte">
+    ${tonZeile()}
     <div class="klein">Level ${SP.level+1} von ${WELTEN.length} · Thema: ${L.thema}</div>
     <h2>${L.name}</h2>
     <p>${L.story}</p>
@@ -149,6 +156,7 @@ function levelIntro(){
     <div class="inv">
       <div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>
       <div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>🪙 Münzen: <b>${SP.coins}</b></div>
+      ${SP.ruestung?`<div>⛑️ ${RUESTUNG[SP.ruestung].name}</div>`:''}${SP.schuhe?`<div>👟 ${SCHUHE[SP.schuhe].name}</div>`:''}
       ${SP.rollen?`<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>`:''}
     </div>
     ${SP.code?`<p class="klein">Dein Code für dieses Level: <code>${SP.code}</code></p>`:''}
@@ -206,8 +214,9 @@ function welt(){
   const schmal=(app.clientWidth||900)<600; VW=schmal?384:640; VH=schmal?432:400;
   app.innerHTML=`
     <div class="buehne" id="buehne"><canvas id="cv" width="${VW}" height="${VH}"></canvas></div>
-    <div class="knoepfe"><button id="kAngriff">⚔️ Schwert</button><button id="kInv">🎒 Inventar</button></div>
-    <div class="steuerung">Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Inventar: I</div>`;
+    <div class="knoepfe"><button id="kAngriff">⚔️<span class="lang"> Schwert</span></button><button id="kFeuer">🔥<span class="lang"> Feuer</span></button><button id="kKarte">🗺️<span class="lang"> Karte</span></button><button id="kInv">🎒<span class="lang"> Inventar</span></button>${tonKnopf()}</div>
+    <div class="steuerung">Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Feuerball: F · Karte: M · Inventar: I</div>`;
+  musik(SP.level);
   document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${VW/VH})`;
   const cv=document.getElementById('cv'), c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
   const M=genWelt();
@@ -216,11 +225,26 @@ function welt(){
   const bewege=(e,dx,dy)=>{ if(frei(e.x+dx,e.y,e.hw,e.hh)) e.x+=dx; else if(dx) e.stoss=true; if(frei(e.x,e.y+dy,e.hw,e.hh)) e.y+=dy; else if(dy) e.stoss=true; };
   const mitte=(tx,ty)=>({x:(tx+.5)*T,y:(ty+.5)*T});
 
-  const pl={...mitte(M.spawn.x,M.spawn.y),hw:9,hh:10,dir:{x:1,y:0},schlag:0,cool:0,inv:1.2,knock:null,anim:0};
+  const pl={...mitte(M.spawn.x,M.spawn.y),hw:9,hh:10,dir:{x:1,y:0},schlag:0,cool:0,feuerCool:0,inv:1.2,knock:null,anim:0,schrittT:0};
   const npcs=M.npcs.map((p,i)=>({...mitte(p.x,p.y),...L.npcs[i],fertig:false}));
   const portal={...mitte(M.portal.x,M.portal.y)};
   let gegner=[], items=[], partikel=[], texte=[], meldung=null, spawnT=1.5, killsSeitToken=0, zeit=0, pause=false, portalHinweisT=0, ende=false;
-  const keys={}; let joy=null;
+  const keys={}; let joy=null, geschosse=[], grosseKarte=false;
+  // Erkundungskarte
+  const erkundet=new Uint8Array(M.W*M.H); const kartenCv=document.createElement('canvas'); kartenCv.width=M.W; kartenCv.height=M.H; const kc=kartenCv.getContext('2d');
+  const KFARBE={wasser:'#3aa0e0',tiefwasser:'#2d5290',sumpf:'#3f5a30',lava:'#e8590c',himmel:'#a5d8ff'};
+  function aufdecken(){
+    const tx=Math.floor(pl.x/T), ty=Math.floor(pl.y/T), R=6;
+    for(let dy=-R;dy<=R;dy++)for(let dx=-R;dx<=R;dx++){
+      if(dx*dx+dy*dy>R*R) continue; const x=tx+dx, y=ty+dy; if(x<0||y<0||x>=M.W||y>=M.H) continue;
+      const i=y*M.W+x; if(erkundet[i]) continue; erkundet[i]=1;
+      const v=M.t[i]; kc.fillStyle=v===0?L.farben.boden:(v===2?KFARBE[L.farben.fluessig]:'rgba(0,0,0,.55)'); if(v===1){ kc.fillStyle=L.farben.boden; kc.fillRect(x,y,1,1); kc.fillStyle='rgba(0,0,0,.5)'; } kc.fillRect(x,y,1,1);
+    }
+  }
+  const istErkundet=(x,y)=>erkundet[Math.floor(y/T)*M.W+Math.floor(x/T)]===1;
+  // Stimmungs-Partikel je Welt
+  const ambient=[...Array(26)].map(()=>neuesAmbient(true));
+  function neuesAmbient(irgendwo){ return {x:zufall(-40,VW+40),y:irgendwo?zufall(HUDH,VH):(L.farben.hind==='basalt'?VH+10:zufall(HUDH,VH)),p:zufall(0,6.3),s:zufall(.6,1.4),l:zufall(4,9)}; }
 
   const fehlende=()=>{ const unterwegs=new Set(items.filter(i=>i.art==='token').map(i=>i.idx)); const habe=new Set(SP.tokens.map(t=>t.idx)); return L.formel.tokens.map((_,i)=>i).filter(i=>!habe.has(i)&&!unterwegs.has(i)); };
   const alleDa=()=>SP.tokens.length>=L.formel.tokens.length;
@@ -244,23 +268,28 @@ function welt(){
     SP.kills++; killsSeitToken++;
     const f=fehlende();
     if(f.length&&(Math.random()<0.13||killsSeitToken>=7)){ const idx=wahl(f); items.push({art:'token',idx,text:L.formel.tokens[idx],x,y,t:0}); killsSeitToken=0; return; }
-    const r=Math.random(), cap=Math.min(3,1+Math.floor(SP.level/2));
+    const r=Math.random(), cap=Math.min(3,1+Math.floor(SP.level/2)), schuhCap=Math.min(2,1+Math.floor(SP.level/3));
     if(r<0.015) items.push({art:'leben',x,y,t:0});
-    else if(r<0.05&&SP.waffe<cap) items.push({art:'waffe',x,y,t:0});
-    else if(r<0.22&&SP.hp<SP.maxHp) items.push({art:'herz',x,y,t:0});
+    else if(r<0.045&&SP.waffe<cap) items.push({art:'waffe',x,y,t:0});
+    else if(r<0.075&&SP.ruestung<cap) items.push({art:'ruestung',x,y,t:0});
+    else if(r<0.095&&SP.schuhe<schuhCap) items.push({art:'schuhe',x,y,t:0});
+    else if(r<0.25&&SP.hp<SP.maxHp) items.push({art:'herz',x,y,t:0});
     else if(r<0.78) items.push({art:'coin',wert:Math.random()<0.15?5:1,x,y,t:0});
   }
   function aufheben(it){
-    if(it.art==='token'){ SP.tokens.push({idx:it.idx,text:it.text}); flt(it.x,it.y-10,'✨ '+it.text,'#e7d6ff'); puff(it.x,it.y,['#b48cff','#fff','#ffd23f'],16);
+    if(it.art==='token'){ sfx('baustein'); SP.tokens.push({idx:it.idx,text:it.text}); flt(it.x,it.y-10,'✨ '+it.text,'#e7d6ff'); puff(it.x,it.y,['#b48cff','#fff','#ffd23f'],16);
       if(alleDa()) toast('✨ Alle Magiebausteine gefunden! Das Portal hat sich geöffnet!',4); else toast(`Magiebaustein „${it.text}“ gefunden! (${SP.tokens.length}/${L.formel.tokens.length})`); }
-    else if(it.art==='coin'){ SP.coins+=it.wert; flt(it.x,it.y-10,'+'+it.wert+' 🪙','#ffd23f'); }
-    else if(it.art==='herz'){ SP.hp=Math.min(SP.maxHp,SP.hp+2); flt(it.x,it.y-10,'+❤️','#ff8a9a'); }
-    else if(it.art==='leben'){ SP.leben++; flt(it.x,it.y-10,'+1 Leben!','#7dff9a'); toast('💚 Extraleben gefunden!'); }
-    else if(it.art==='waffe'){ SP.waffe=Math.min(3,SP.waffe+1); toast('⚔️ Neue Waffe: '+WAFFEN[SP.waffe].name+'!',3); puff(it.x,it.y,['#fff','#ffd23f'],18); }
+    else if(it.art==='coin'){ sfx('muenze'); SP.coins+=it.wert; flt(it.x,it.y-10,'+'+it.wert+' 🪙','#ffd23f'); }
+    else if(it.art==='herz'){ sfx('herz'); SP.hp=Math.min(SP.maxHp,SP.hp+2); flt(it.x,it.y-10,'+❤️','#ff8a9a'); }
+    else if(it.art==='leben'){ sfx('leben'); SP.leben++; flt(it.x,it.y-10,'+1 Leben!','#7dff9a'); toast('💚 Extraleben gefunden!'); }
+    else if(it.art==='waffe'){ sfx('item'); SP.waffe=Math.min(3,SP.waffe+1); toast('⚔️ Neue Waffe: '+WAFFEN[SP.waffe].name+'!',3); puff(it.x,it.y,['#fff','#ffd23f'],18); }
+    else if(it.art==='ruestung'){ sfx('item'); SP.ruestung=Math.min(3,SP.ruestung+1); const R_=RUESTUNG[SP.ruestung]; toast('⛑️ '+R_.name+' angelegt! Du nimmst '+Math.round(R_.schutz*100)+' % weniger Schaden.',3.5); puff(it.x,it.y,['#fff',R_.hell],18); }
+    else if(it.art==='schuhe'){ sfx('item'); SP.schuhe=Math.min(2,SP.schuhe+1); const S_=SCHUHE[SP.schuhe]; toast('👟 '+S_.name+' angezogen! WiKi ist '+Math.round(S_.tempo*100)+' % schneller.',3.5); puff(it.x,it.y,['#fff',S_.farbe],18); }
   }
   function spielerTreffer(schaden,vonX,vonY){
     if(pl.inv>0||pause||ende) return;
-    SP.hp-=schaden; pl.inv=1.1; pl.autsch=.5;
+    const voll=schadenNehmen(schaden); pl.inv=1.1; pl.autsch=voll?.5:0;
+    if(voll) sfx('autsch'); else { sfx('block'); flt(pl.x,pl.y-22,'🛡️ geblockt','#dbe4f0'); }
     const a=Math.atan2(pl.y-vonY,pl.x-vonX); pl.knock={x:Math.cos(a)*220,y:Math.sin(a)*220,t:.18};
     puff(pl.x,pl.y,['#ff5f5f','#fff'],8);
     if(SP.hp<=0) spielerBesiegt();
@@ -276,27 +305,37 @@ function welt(){
     const n=npcs.find(n=>!n.fertig&&Math.hypot(n.x-pl.x,n.y-pl.y)<46);
     if(n){ sprechen(n); return; }
     if(pl.cool>0) return;
-    pl.schlag=.22; pl.cool=.32;
+    pl.schlag=.22; pl.cool=.32; sfx('schwert');
     const w=WAFFEN[SP.waffe], hx=pl.x+pl.dir.x*(w.reichweite/2+8), hy=pl.y+pl.dir.y*(w.reichweite/2+8);
     const bw=pl.dir.x?w.reichweite:30, bh=pl.dir.y?w.reichweite:30;
     for(const g of gegner){
       if(g.inv>0) continue;
       if(Math.abs(g.x-hx)<bw/2+g.hw&&Math.abs(g.y-hy)<bh/2+g.hh){
-        g.hp-=w.schaden; g.inv=.3; g.knock={x:pl.dir.x*260,y:pl.dir.y*260,t:.15};
-        flt(g.x,g.y-14,'-'+w.schaden,'#fff'); puff(g.x,g.y,[g.g.farbe,'#fff'],6);
-        if(g.hp<=0){ g.tot=true; puff(g.x,g.y,[g.g.farbe,g.g.dunkel,'#fff'],16); droppe(g.x,g.y); }
+        gegnerTreffen(g,w.schaden,pl.dir.x*260,pl.dir.y*260);
       }
     }
     gegner=gegner.filter(g=>!g.tot);
   }
+  function gegnerTreffen(g,schaden,kx,ky){
+    g.hp-=schaden; g.inv=.3; g.knock={x:kx,y:ky,t:.15};
+    flt(g.x,g.y-14,'-'+schaden,'#fff'); puff(g.x,g.y,[g.g.farbe,'#fff'],6);
+    if(g.hp<=0){ g.tot=true; sfx('gegnerTot'); puff(g.x,g.y,[g.g.farbe,g.g.dunkel,'#fff'],16); droppe(g.x,g.y); } else sfx('treffer');
+  }
+  function feuerball(){
+    if(pause||ende||pl.feuerCool>0) return;
+    pl.feuerCool=1.1; sfx('feuer');
+    const reichweite=WAFFEN[SP.waffe].reichweite*3+12;
+    geschosse.push({x:pl.x+pl.dir.x*14,y:pl.y+pl.dir.y*10,vx:pl.dir.x*300,vy:pl.dir.y*300,rest:reichweite,t:0});
+  }
+  function explodiere(gs){ gs.weg=true; sfx('explosion'); for(let k=0;k<16;k++) partikel.push({x:gs.x,y:gs.y,vx:zufall(-120,120),vy:zufall(-120,80),l:zufall(.3,.6),c:wahl(['#ff9f1c','#ffd23f','#e8394a','#fff3bf'])}); }
   function sprechen(n){
-    pause=true;
+    pause=true; sfx('npc');
     const opts=mische(n.o.map((t,i)=>({t,ok:i===0})));
     zeigeOverlay(`<h3>💬 ${esc(n.name)}</h3><p>„Hallo, kleiner WiKi! Wenn du mir diese Frage richtig beantwortest, bekommst du eine Belohnung. Aber du hast nur einen Versuch!“</p><p><b>${esc(n.frage)}</b></p>
       ${opts.map(o=>`<button class="antwort" data-ok="${o.ok}">${esc(o.t)}</button>`).join('')}<div id="npcfb"></div>`);
     document.querySelectorAll('.antwort').forEach(b=>b.onclick=()=>{
       document.querySelectorAll('.antwort').forEach(x=>{x.disabled=true; if(x.dataset.ok==='true')x.classList.add('richtig');});
-      const ok=b.dataset.ok==='true'; if(!ok) b.classList.add('falsch');
+      const ok=b.dataset.ok==='true'; if(!ok) b.classList.add('falsch'); sfx(ok?'item':'falsch');
       n.fertig=true;
       let lohn='';
       if(ok){
@@ -316,6 +355,7 @@ function welt(){
     zeigeOverlay(`<h3>🎒 Inventar</h3>
       <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${(SP.hp/2).toString().replace('.',',')} / ${SP.maxHp/2}</b></div>
       <div>⚔️ ${WAFFEN[SP.waffe].name} <span class="klein">(Schaden ${WAFFEN[SP.waffe].schaden})</span></div><div>🪙 Münzen: <b>${SP.coins}</b></div>
+      <div>⛑️ ${SP.ruestung?RUESTUNG[SP.ruestung].name+' <span class="klein">(−'+Math.round(RUESTUNG[SP.ruestung].schutz*100)+' % Schaden)</span>':'keine Rüstung'}</div><div>👟 ${SP.schuhe?SCHUHE[SP.schuhe].name+' <span class="klein">(+'+Math.round(SCHUHE[SP.schuhe].tempo*100)+' % Tempo)</span>':'normale Füße'}</div>
       <div>📜 Schriftrollen: <b>${SP.rollen}</b></div><div>👾 Besiegt: <b>${SP.kills}</b></div></div>
       <p><b>✨ Magiebausteine (${SP.tokens.length}/${n})</b><br><span class="klein">Zauber gegen ${esc(L.boss.name)}: ${esc(L.formel.aufgabe)}</span></p>
       <div class="slots">${SP.tokens.map(t=>`<span class="slot voll">${esc(t.text)}</span>`).join('')}${Array(n-SP.tokens.length).fill('<span class="slot">?</span>').join('')}</div>
@@ -333,6 +373,8 @@ function welt(){
     if(KEYMAP[e.code]){ keys[KEYMAP[e.code]]=true; e.preventDefault(); }
     if((e.code==='Space'||e.code==='KeyJ'||e.code==='KeyE')&&!e.repeat){ e.preventDefault(); angriff(); }
     if(e.code==='KeyI'||e.code==='Escape'){ e.preventDefault(); inventar(); }
+    if((e.code==='KeyF'||e.code==='KeyK')&&!e.repeat){ e.preventDefault(); feuerball(); }
+    if(e.code==='KeyM'&&!e.repeat){ e.preventDefault(); grosseKarte=!grosseKarte; }
   };
   document.onkeyup=e=>{ if(KEYMAP[e.code]) keys[KEYMAP[e.code]]=false; };
   const logisch=e=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*VW,y:(e.clientY-r.top)/r.height*VH}; };
@@ -345,6 +387,10 @@ function welt(){
   kA.addEventListener('pointerdown',e=>{e.preventDefault(); kA.classList.add('an'); angriff();});
   ['pointerup','pointerleave','pointercancel'].forEach(ev=>kA.addEventListener(ev,()=>kA.classList.remove('an')));
   kI.addEventListener('click',()=>inventar());
+  const kF=document.getElementById('kFeuer'), kK=document.getElementById('kKarte');
+  kF.addEventListener('pointerdown',e=>{e.preventDefault(); kF.classList.add('an'); feuerball();});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>kF.addEventListener(ev,()=>kF.classList.remove('an')));
+  kK.addEventListener('click',()=>{ grosseKarte=!grosseKarte; });
 
   /* --- Update --- */
   function update(dt){
@@ -354,10 +400,29 @@ function welt(){
     if(joy){ const dx=joy.x-joy.ox, dy=joy.y-joy.oy, d=Math.hypot(dx,dy); if(d>8){ mx=dx/d; my=dy/d; } }
     const ml=Math.hypot(mx,my);
     if(ml>0){ mx/=ml; my/=ml; pl.anim+=dt; if(pl.schlag<=0){ if(Math.abs(mx)>Math.abs(my)) pl.dir={x:Math.sign(mx),y:0}; else pl.dir={x:0,y:Math.sign(my)}; } }
-    const tempo=pl.schlag>0?60:118;
+    const tempo=(pl.schlag>0?60:118)*(1+SCHUHE[SP.schuhe].tempo);
+    if(ml>0&&!pl.knock){ pl.schrittT-=dt; if(pl.schrittT<=0){ pl.schrittT=SP.schuhe?0.14:0.2; partikel.push({x:pl.x+zufall(-4,4),y:pl.y+11,vx:-mx*20+zufall(-10,10),vy:zufall(-20,-5),l:.35,c:SP.schuhe===2?'#bff5ec':'rgba(255,255,255,.7)'}); if(SP.schuhe===2) partikel.push({x:pl.x,y:pl.y+8,vx:zufall(-20,20),vy:-30,l:.4,c:'#8ff0e2'}); } }
     if(pl.knock){ bewege(pl,pl.knock.x*dt,pl.knock.y*dt); pl.knock.t-=dt; if(pl.knock.t<=0)pl.knock=null; }
     else bewege(pl,mx*tempo*dt,my*tempo*dt);
-    pl.schlag-=dt; pl.cool-=dt; pl.inv-=dt; if(pl.autsch>0)pl.autsch-=dt;
+    pl.schlag-=dt; pl.cool-=dt; pl.feuerCool-=dt; pl.inv-=dt; if(pl.autsch>0)pl.autsch-=dt;
+    aufdecken();
+    // Feuerbälle
+    for(const gs of geschosse){
+      const sx_=gs.vx*dt, sy_=gs.vy*dt; gs.x+=sx_; gs.y+=sy_; gs.rest-=Math.hypot(sx_,sy_); gs.t+=dt;
+      partikel.push({x:gs.x+zufall(-3,3),y:gs.y+zufall(-3,3),vx:-gs.vx*.1+zufall(-15,15),vy:-gs.vy*.1+zufall(-25,5),l:.3,c:wahl(['#ff9f1c','#ffd23f','#e8394a'])});
+      if(blockiert(Math.floor(gs.x/T),Math.floor(gs.y/T))||gs.rest<=0){ explodiere(gs); continue; }
+      for(const g of gegner){ if(!g.tot&&Math.abs(g.x-gs.x)<g.hw+7&&Math.abs(g.y-gs.y)<g.hh+7){ explodiere(gs); gegnerTreffen(g,2,Math.sign(gs.vx)*220,Math.sign(gs.vy)*220); break; } }
+    }
+    geschosse=geschosse.filter(g=>!g.weg); gegner=gegner.filter(g=>!g.tot);
+    // Stimmungs-Partikel
+    for(const a of ambient){ a.p+=dt; a.l-=dt; const art=L.farben.hind;
+      if(art==='basalt'){ a.y-=22*a.s*dt; a.x+=Math.sin(a.p*2)*10*dt; }
+      else if(art==='kaktus'){ a.x+=50*a.s*dt; a.y+=Math.sin(a.p)*6*dt; }
+      else if(art==='saeule'){ a.x+=12*a.s*dt; }
+      else if(art==='schilf'){ a.x+=8*a.s*dt; }
+      else { a.x+=Math.cos(a.p*1.3)*18*dt; a.y+=Math.sin(a.p*1.7)*14*dt; }
+      if(a.l<=0||a.x<-50||a.x>VW+50||a.y<HUDH-20||a.y>VH+20) Object.assign(a,neuesAmbient(false));
+    }
     // Gegner erzeugen, solange Bausteine fehlen
     spawnT-=dt;
     if(spawnT<=0){ spawnT=2.2; if(fehlende().length&&gegner.length<L.maxGegner) spawneGegner(); }
@@ -383,8 +448,8 @@ function welt(){
     items=items.filter(it=>!it.weg&&(it.art==='token'||it.t<25));
     // Portal
     if(Math.hypot(portal.x-pl.x,portal.y-pl.y)<24){
-      if(alleDa()){ ende=true; puff(portal.x,portal.y,['#b48cff','#fff'],30); setTimeout(()=>bossKampf(),500); }
-      else if(portalHinweisT<=0){ toast(`🔒 Das Portal ist versiegelt. Es fehlen noch ${L.formel.tokens.length-SP.tokens.length} Magiebausteine.`,3); portalHinweisT=3.5; }
+      if(alleDa()){ ende=true; sfx('portal'); puff(portal.x,portal.y,['#b48cff','#fff'],30); setTimeout(()=>bossKampf(),700); }
+      else if(portalHinweisT<=0){ sfx('gesperrt'); toast(`🔒 Das Portal ist versiegelt. Es fehlen noch ${L.formel.tokens.length-SP.tokens.length} Magiebausteine.`,3); portalHinweisT=3.5; }
     }
     portalHinweisT-=dt;
     // Effekte
@@ -398,13 +463,22 @@ function welt(){
   function kachel(tx,ty,sx,sy){
     const i=ty*M.W+tx, v=M.t[i], var_=M.varianten[i];
     c.fillStyle=(tx+ty)%2?F.boden:F.boden2; c.fillRect(sx,sy,T,T);
+    // feine Bodenstruktur
+    c.fillStyle='rgba(255,255,255,.07)'; c.fillRect(sx+((var_*7+tx*3)%24)+2,sy+((var_*5+ty*7)%24)+3,3,2);
+    c.fillStyle='rgba(0,0,0,.06)'; c.fillRect(sx+((var_*11+ty*5)%22)+4,sy+((var_*3+tx*9)%22)+5,2,3);
     c.strokeStyle=F.raster; c.lineWidth=1; c.strokeRect(sx+.5,sy+.5,T,T);
     if(v===0){
       const d=M.deko[i];
       if(d){ deko(sx,sy,d,var_); }
+      // Uferkante an Flüssigkeiten
+      if(M.t[i-M.W]===2){ c.fillStyle='rgba(255,255,255,.25)'; c.fillRect(sx,sy,T,2); }
+      // Schatten von Hindernissen darüber/links
+      if(M.t[i-M.W]===1){ c.fillStyle='rgba(0,0,0,.16)'; c.fillRect(sx,sy,T,6); }
+      if(M.t[i-1]===1){ c.fillStyle='rgba(0,0,0,.10)'; c.fillRect(sx,sy,5,T); }
       return;
     }
     if(v===2){ fluessig(sx,sy,tx,ty); return; }
+    c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(sx+17,sy+28,13,4,0,0,Math.PI*2); c.fill();
     hindernis(sx,sy,var_);
   }
   function deko(sx,sy,d,v){
@@ -446,10 +520,14 @@ function welt(){
     const farben={wasser:['#3aa0e0','#5ab8f0'],tiefwasser:['#1f3a66','#2d5290'],sumpf:['#3f5a30','#506e3c'],lava:['#e8590c','#ffa94d'],himmel:['#a5d8ff','#d0ebff']}[art];
     c.fillStyle=farben[0]; c.fillRect(sx,sy,T,T);
     c.fillStyle=farben[1]; c.fillRect(sx+6+w*3,sy+10,10,3); c.fillRect(sx+16-w*3,sy+22,9,3);
+    if((tx*7+ty*13+Math.floor(zeit*1.5))%17===0){ c.fillStyle='rgba(255,255,255,.55)'; c.fillRect(sx+12,sy+14,3,3); }
+    // Rand zum Ufer
+    const i=ty*M.W+tx; if(M.t[i-M.W]===0){ c.fillStyle='rgba(0,0,0,.18)'; c.fillRect(sx,sy,T,4); }
     if(art==='lava'&&Math.random()<.02) puff(sx+16,sy+10,['#ffa94d','#ffd43b'],2);
   }
   function zeichneGegner(g,sx,sy){
     const G=g.g, bl=g.inv>0&&Math.floor(zeit*20)%2;
+    c.fillStyle='rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(sx,sy+(G.art==='flattern'||G.art==='schweben'?16:11),11,3.5,0,0,Math.PI*2); c.fill();
     c.save(); c.translate(sx,sy);
     if(bl) c.globalAlpha=.5;
     if(G.art==='hopsen'){ const h=Math.max(0,Math.sin(g.t*7))*6; c.fillStyle=G.farbe; c.beginPath(); c.ellipse(0,6-h,13,10+h*.3,0,Math.PI,0); c.lineTo(13,9-h); c.lineTo(-13,9-h); c.fill(); c.fillStyle=G.dunkel; c.fillRect(-13,8-h,26,3); augen(-5,-1-h,5,-1-h); }
@@ -486,6 +564,8 @@ function welt(){
     } else if(it.art==='coin'){ c.fillStyle='#d4a400'; c.beginPath(); c.ellipse(sx,sy-2+h,6*Math.abs(Math.cos(it.t*3))+1,7,0,0,Math.PI*2); c.fill(); c.fillStyle='#ffd23f'; c.beginPath(); c.ellipse(sx,sy-2+h,4*Math.abs(Math.cos(it.t*3))+.5,5,0,0,Math.PI*2); c.fill(); if(it.wert>1){ c.fillStyle='#fff'; c.font='bold 8px system-ui'; c.fillText('5',sx+8,sy-10+h);} }
     else if(it.art==='herz') herzZeichnen(c,sx-7,sy-9+h,1);
     else if(it.art==='leben'){ c.drawImage(SPRITES.froh,sx-11,sy-14+h,22,26); c.fillStyle='#7dff9a'; c.font='bold 10px system-ui'; c.textAlign='center'; c.fillText('+1',sx,sy-18+h); }
+    else if(it.art==='ruestung'){ const R_=RUESTUNG[Math.min(3,SP.ruestung+1)]; c.fillStyle=R_.farbe; c.beginPath(); c.arc(sx,sy-2+h,9,Math.PI,0); c.fill(); c.fillRect(sx-11,sy-3+h,22,4); c.fillStyle=R_.hell; c.fillRect(sx-5,sy-9+h,3,5); c.fillStyle='rgba(0,0,0,.35)'; c.fillRect(sx-1,sy-5+h,2,6); c.strokeStyle='rgba(255,255,255,'+(.5+.5*Math.sin(zeit*6))+')'; c.lineWidth=2; c.beginPath(); c.arc(sx,sy-3+h,15,0,Math.PI*2); c.stroke(); }
+    else if(it.art==='schuhe'){ const S_=SCHUHE[Math.min(2,SP.schuhe+1)]; c.fillStyle=S_.farbe; rundRect(c,sx-9,sy-8+h,8,10,2); c.fill(); rundRect(c,sx-9,sy-1+h,13,5,2); c.fill(); c.fillStyle='#fff'; c.fillRect(sx-9,sy+3+h,13,2); if(SP.schuhe+1===2){ c.fillStyle='#fff'; c.beginPath(); c.moveTo(sx-9,sy-6+h); c.lineTo(sx-17,sy-11+h); c.lineTo(sx-14,sy-3+h); c.fill(); } c.strokeStyle='rgba(255,255,255,'+(.5+.5*Math.sin(zeit*6))+')'; c.lineWidth=2; c.beginPath(); c.arc(sx-2,sy-3+h,15,0,Math.PI*2); c.stroke(); }
     else if(it.art==='waffe'){ c.save(); c.translate(sx,sy-3+h); c.rotate(-0.8); c.fillStyle=WAFFEN[Math.min(3,SP.waffe+1)].farbe; c.fillRect(-2,-14,4,20); c.fillStyle='#6b4423'; c.fillRect(-6,5,12,3); c.fillRect(-1.5,8,3,6); c.restore(); c.strokeStyle='rgba(255,255,255,'+(.5+.5*Math.sin(zeit*6))+')'; c.lineWidth=2; c.beginPath(); c.arc(sx,sy-3+h,15,0,Math.PI*2); c.stroke(); }
   }
   function zeichnePortal(sx,sy){
@@ -511,10 +591,56 @@ function welt(){
       let pose=pl.autsch>0?'autsch':(pl.dir.y<0?'hinten':((Math.hypot((keys.r?1:0)-(keys.l?1:0),(keys.d?1:0)-(keys.u?1:0))>0||joy)?(Math.floor(pl.anim*8)%2?'lauf1':'lauf2'):'steh'));
       if(pose==='hinten'&&(keys.l||keys.r||keys.u||keys.d||joy)&&Math.floor(pl.anim*8)%2) pose='hinten';
       c.save(); if(pl.dir.x<0){ c.translate(sx,0); c.scale(-1,1); c.translate(-sx,0); }
-      c.drawImage(SPRITES[pose],sx-18,sy-26,36,42); c.restore();
+      c.drawImage(SPRITES[pose],sx-18,sy-26,36,42);
+      // Schuhe
+      if(SP.schuhe){ const S_=SCHUHE[SP.schuhe], lauf=pose==='lauf1'?1:(pose==='lauf2'?-1:0);
+        c.fillStyle=S_.farbe; c.fillRect(sx-11,sy+11-(lauf>0?0:1),9,5); c.fillRect(sx+3,sy+11-(lauf<0?0:1),9,5); c.fillStyle='#fff'; c.fillRect(sx-11,sy+15,9,1); c.fillRect(sx+3,sy+15,9,1);
+        if(SP.schuhe===2){ const f=Math.sin(zeit*20)*2; c.fillStyle='#fff'; c.beginPath(); c.moveTo(sx-11,sy+12); c.lineTo(sx-17,sy+8+f); c.lineTo(sx-14,sy+14); c.fill(); c.beginPath(); c.moveTo(sx+12,sy+12); c.lineTo(sx+18,sy+8-f); c.lineTo(sx+15,sy+14); c.fill(); } }
+      // Rüstung
+      if(SP.ruestung){ const R_=RUESTUNG[SP.ruestung];
+        if(SP.ruestung===3){ c.fillStyle=R_.farbe; rundRect(c,sx-9,sy+1,18,9,4); c.fill(); c.fillStyle=R_.hell; c.fillRect(sx-6,sy+2,4,2); c.fillStyle='#b23a2e'; c.fillRect(sx-1,sy+1,2,9); }
+        c.fillStyle=R_.farbe; c.beginPath(); c.arc(sx-1,sy-7,13.5,Math.PI*1.02,Math.PI*1.98); c.lineTo(sx+13,sy-5); c.lineTo(sx-15,sy-5); c.closePath(); c.fill();
+        c.fillStyle=R_.hell; c.fillRect(sx-9,sy-17,4,5);
+        c.fillStyle='rgba(0,0,0,.25)'; c.fillRect(sx-15,sy-7,28,2);
+        if(SP.ruestung>=2&&pose!=='hinten'){ c.fillStyle=R_.farbe; c.fillRect(sx-2,sy-6,3,6); }
+        if(SP.ruestung===3){ c.fillStyle='#e8394a'; c.beginPath(); c.moveTo(sx-1,sy-20); c.quadraticCurveTo(sx+10,sy-30,sx+14,sy-20); c.quadraticCurveTo(sx+6,sy-24,sx-1,sy-18); c.fill(); }
+      }
+      c.restore();
     }
     if(pl.schlag<=0&&!blink){ // Schwert an der Seite
       c.fillStyle=w.farbe; const seite=pl.dir.x<0?-1:1; c.fillRect(sx+seite*15-1,sy-6,3,14); c.fillStyle='#6b4423'; c.fillRect(sx+seite*15-3,sy+6,7,2);
+    }
+  }
+  function zeichneAmbient(){
+    const art=L.farben.hind;
+    for(const a of ambient){
+      const alpha=Math.min(1,a.l)*0.9; c.globalAlpha=alpha;
+      if(art==='baum'){ const f=Math.abs(Math.sin(a.p*12)); c.fillStyle=['#ffd23f','#ff8fab','#ffffff','#8fd3ff'][Math.floor(a.s*3)%4]; c.fillRect(a.x-3*f-1,a.y-2,3*f+1,3); c.fillRect(a.x+1,a.y-2,3*f+1,3); c.fillStyle='#333'; c.fillRect(a.x,a.y-2,1,4); }
+      else if(art==='tanne'){ const g=0.5+0.5*Math.sin(a.p*4); c.globalAlpha=alpha*g; c.fillStyle='#fff7a8'; c.beginPath(); c.arc(a.x,a.y,2.5,0,Math.PI*2); c.fill(); c.globalAlpha=alpha*g*.3; c.beginPath(); c.arc(a.x,a.y,7,0,Math.PI*2); c.fill(); }
+      else if(art==='kaktus'){ c.fillStyle='rgba(255,245,210,.6)'; c.fillRect(a.x,a.y,10*a.s,1.5); }
+      else if(art==='kristall'){ const g=Math.max(0,Math.sin(a.p*3)); c.globalAlpha=alpha*g; c.fillStyle=['#b48cff','#6fd3ff','#ff8fd8'][Math.floor(a.s*3)%3]; c.fillRect(a.x-1,a.y-4,2,8); c.fillRect(a.x-4,a.y-1,8,2); }
+      else if(art==='schilf'){ c.globalAlpha=alpha*.18; c.fillStyle='#e8f0e0'; c.beginPath(); c.ellipse(a.x,a.y,40*a.s,10*a.s,0,0,Math.PI*2); c.fill(); }
+      else if(art==='basalt'){ c.fillStyle=Math.sin(a.p*8)>0?'#ffd43b':'#ff922b'; c.fillRect(a.x,a.y,2.5,2.5); }
+      else if(art==='saeule'){ c.globalAlpha=alpha*.5; c.fillStyle='#ffffff'; c.beginPath(); c.ellipse(a.x,a.y,16*a.s,6*a.s,0,0,Math.PI*2); c.ellipse(a.x+8*a.s,a.y-4,10*a.s,6*a.s,0,0,Math.PI*2); c.fill(); }
+    }
+    c.globalAlpha=1;
+  }
+  function zeichneKarte(gross){
+    const s=gross?Math.min((VW-40)/M.W,(VH-HUDH-40)/M.H):2, w=M.W*s, h=M.H*s;
+    const x0=gross?(VW-w)/2:VW-w-8, y0=gross?HUDH+(VH-HUDH-h)/2:HUDH+6;
+    c.fillStyle=gross?'rgba(10,16,28,.92)':'rgba(10,16,28,.7)'; rundRect(c,x0-4,y0-4,w+8,h+8,6); c.fill();
+    c.imageSmoothingEnabled=false; c.drawImage(kartenCv,x0,y0,w,h);
+    const punkt=(x,y,farbe,r)=>{ c.fillStyle=farbe; c.fillRect(x0+x/T*s-r/2,y0+y/T*s-r/2,r,r); };
+    const pr=gross?Math.max(4,s*1.1):3;
+    for(const g of gegner) if(istErkundet(g.x,g.y)) punkt(g.x,g.y,'#ff4d4d',pr);
+    for(const n of npcs) if(istErkundet(n.x,n.y)) punkt(n.x,n.y,n.fertig?'#9aa7b8':'#ffd23f',pr+1);
+    if(istErkundet(portal.x,portal.y)||alleDa()) punkt(portal.x,portal.y,alleDa()?(Math.floor(zeit*4)%2?'#b48cff':'#ffffff'):'#8a8fa0',pr+2);
+    if(Math.floor(zeit*5)%2) punkt(pl.x,pl.y,'#ffffff',pr+1); else punkt(pl.x,pl.y,'#22b8a8',pr+1);
+    c.strokeStyle='rgba(255,255,255,.5)'; c.lineWidth=1; c.strokeRect(x0-.5,y0-.5,w+1,h+1);
+    if(gross){
+      c.fillStyle='#fff'; c.font='bold 14px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText('🗺️ '+L.name+'  ·  erkundet: '+Math.round(erkundet.reduce((a,b)=>a+b,0)/M.frei.length*100)+' %',VW/2,y0-14);
+      c.font='11px system-ui'; c.fillStyle='#cfd8e6'; c.fillText('⚪ WiKi   🔴 Monster   🟡 Bewohner   🟣 Portal   ·   M / 🗺️ schließt die Karte',VW/2,y0+h+14);
     }
   }
   function zeichneHUD(){
@@ -527,6 +653,9 @@ function welt(){
     feld('🪙 '+SP.coins,'#ffd23f');
     feld(VW<500?'⚔️'+(SP.waffe+1):'⚔️ '+WAFFEN[SP.waffe].name,'#dbe4f0');
     feld('✨ '+SP.tokens.length+'/'+L.formel.tokens.length,alleDa()?'#7dff9a':'#d7c4ff');
+    if(VW>=500){ if(SP.ruestung) feld('⛑️','#fff'); if(SP.schuhe) feld('👟','#fff'); }
+    // Feuerball-Ladeanzeige
+    const fb=Math.max(0,pl.feuerCool)/1.1; c.fillStyle='#ff9f1c'; c.beginPath(); c.arc(x+8,15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.lineTo(x+8,15); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText('🔥',x+8,16); c.textAlign='left'; x+=24;
     c.textAlign='right'; c.fillStyle='#9fb0c8'; c.font='bold 11px system-ui'; if(x<VW-150) c.fillText('Level '+(SP.level+1)+': '+L.name,VW-8,15);
   }
 
@@ -543,7 +672,15 @@ function welt(){
     for(const it of items){ p=S(it); zeichneItem(it,p.x,p.y); }
     const sortiert=[...gegner.map(g=>({y:g.y,f:()=>{const q=S(g);zeichneGegner(g,q.x,q.y);}})),...npcs.map(n=>({y:n.y,f:()=>{const q=S(n);zeichneNPC(n,q.x,q.y);}})),{y:pl.y,f:()=>{const q=S(pl);zeichneSpieler(q.x,q.y);}}].sort((a,b)=>a.y-b.y);
     sortiert.forEach(o=>o.f());
+    for(const gs of geschosse){ const x=gs.x-kamX, y=gs.y-kamY, r=6+Math.sin(gs.t*30);
+      const gr=c.createRadialGradient(x,y,1,x,y,r*2.4); gr.addColorStop(0,'rgba(255,240,180,.95)'); gr.addColorStop(.4,'rgba(255,159,28,.8)'); gr.addColorStop(1,'rgba(232,57,74,0)'); c.fillStyle=gr; c.beginPath(); c.arc(x,y,r*2.4,0,Math.PI*2); c.fill(); }
     for(const q of partikel){ c.globalAlpha=Math.min(1,q.l*2); c.fillStyle=q.c; c.fillRect(q.x-kamX-2,q.y-kamY-2,4,4); } c.globalAlpha=1;
+    zeichneAmbient();
+    if(L.farben.hind==='kristall'){ // Höhle: dunkel mit Lichtkreis um WiKi
+      const px=pl.x-kamX, py=pl.y-kamY, gr=c.createRadialGradient(px,py,60,px,py,Math.max(VW,VH)*0.75);
+      gr.addColorStop(0,'rgba(10,6,25,0)'); gr.addColorStop(1,'rgba(10,6,25,.72)'); c.fillStyle=gr; c.fillRect(0,0,VW,VH);
+    } else if(L.farben.hind==='basalt'){ c.fillStyle='rgba(255,80,0,.06)'; c.fillRect(0,0,VW,VH); }
+    else { const gr=c.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.45,VW/2,VH/2,Math.max(VW,VH)*0.75); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.22)'); c.fillStyle=gr; c.fillRect(0,0,VW,VH); }
     c.textAlign='center'; c.textBaseline='middle';
     for(const t of texte){ c.globalAlpha=Math.min(1,t.t*1.5); c.font='bold 12px system-ui'; c.strokeStyle='rgba(0,0,0,.7)'; c.lineWidth=3; c.strokeText(t.text,t.x-kamX,t.y-kamY); c.fillStyle=t.farbe; c.fillText(t.text,t.x-kamX,t.y-kamY); } c.globalAlpha=1;
     // Pfeil zum Portal
@@ -559,6 +696,7 @@ function welt(){
     // Joystick
     if(joy){ c.strokeStyle='rgba(255,255,255,.6)'; c.lineWidth=3; c.beginPath(); c.arc(joy.ox,joy.oy,30,0,Math.PI*2); c.stroke(); const d=Math.min(30,Math.hypot(joy.x-joy.ox,joy.y-joy.oy)), a=Math.atan2(joy.y-joy.oy,joy.x-joy.ox); c.fillStyle='rgba(255,255,255,.7)'; c.beginPath(); c.arc(joy.ox+Math.cos(a)*d,joy.oy+Math.sin(a)*d,12,0,Math.PI*2); c.fill(); }
     zeichneHUD();
+    zeichneKarte(grosseKarte);
     if(meldung){
       c.font='bold 14px system-ui'; const w=Math.min(VW-20,c.measureText(meldung.t).width+30);
       c.globalAlpha=Math.min(1,meldung.d*2); c.fillStyle='rgba(255,255,255,.95)'; rundRect(c,VW/2-w/2,HUDH+10,w,30,10); c.fill();
@@ -571,12 +709,13 @@ function welt(){
     if(!aktiv) return;
     const dt=Math.min(0.05,(t-letzte)/1000); letzte=t;
     if(!pause&&!ende) update(dt);
+    else if(!ende){ /* Pause: Stimmung weiterzeichnen */ }
     zeichne();
     raf=requestAnimationFrame(schleife);
   }
   toast(`✨ Sammle ${L.formel.tokens.length} Magiebausteine! Monster und Bewohner mit „!“ haben sie.`,5);
   raf=requestAnimationFrame(schleife);
-  laufend={ stopp(){ aktiv=false; cancelAnimationFrame(raf); }, intern:{pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
+  laufend={ stopp(){ aktiv=false; cancelAnimationFrame(raf); }, intern:{feuerball,get grosseKarte(){return grosseKarte;},erkundet,pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
   document.getElementById('buehne').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
@@ -632,11 +771,11 @@ function bossZeichnen(c,b,t,treffer,lacht){
 function bossKampf(){
   stoppeAlles();
   const L=WELTEN[SP.level], B={...WELTEN[SP.level].boss}, n=L.formel.tokens.length;
-  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp;
+  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp; SP.schadenRest=0; musik('boss');
   const K={hp:B.hp,phase:'intro',gebaut:[],start:0,zeit:0,treffer:0,lacht:0,t:0,fehlerRunde:0};
   app.innerHTML=`
   <div class="kampf" id="kampf">
-    <div class="kopf"><b>${esc(B.name)}</b><span class="klein" style="color:#cbb8ff">${esc(B.titel)}</span><div class="hpbar"><div id="bosshp" style="width:100%"></div></div><span id="bosshpz" class="timer"></span></div>
+    <div class="kopf">${tonKnopf()}<b>${esc(B.name)}</b><span class="klein" style="color:#cbb8ff">${esc(B.titel)}</span><div class="hpbar"><div id="bosshp" style="width:100%"></div></div><span id="bosshpz" class="timer"></span></div>
     <div class="arena"><canvas id="bcv" width="360" height="230"></canvas></div>
     <div class="blase" id="blase"></div>
     <div class="status" id="status"></div>
@@ -676,13 +815,13 @@ function bossKampf(){
     if(K.phase!=='spieler'||b.disabled) return;
     const soll=L.formel.tokens[K.gebaut.length];
     if(b.dataset.t===soll){
-      b.disabled=true; K.gebaut.push(soll);
+      sfx('richtig'); b.disabled=true; K.gebaut.push(soll);
       const g=document.getElementById('gebaut'), s=document.createElement('span'); s.textContent=soll; g.insertBefore(s,g.querySelector('.cur'));
       document.getElementById('schritt').textContent=Math.min(n,K.gebaut.length+1);
       if(K.gebaut.length===n) zauberFertig();
     } else {
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
-      SP.hp-=1; K.fehlerRunde++; status(); K.lacht=1;
+      sfx('falsch'); schadenNehmen(1,false); K.fehlerRunde++; status(); K.lacht=1;
       document.getElementById('kmeld').innerHTML=`<span style="color:#ffb3b3">❌ Falsche Reihenfolge! −½ ❤️</span>`;
       sag(wahl(['Hahaha! Falsche Reihenfolge! Das gibt #WERT!','Ups! Hast du das in einem Taschenrechner gelernt?','Fehler! Ich liebe Fehler! Mach noch einen!']));
       document.getElementById('kampf').classList.remove('schuetteln'); void document.getElementById('kampf').offsetWidth; document.getElementById('kampf').classList.add('schuetteln');
@@ -694,7 +833,7 @@ function bossKampf(){
     const sek=(performance.now()-K.start)/1000;
     const faktor=Math.max(0.5,Math.min(1.6,2.0-sek/(n*1.8)));
     const dmg=Math.round((14+3*n)*faktor);
-    K.hp-=dmg; K.treffer=0.5; status();
+    K.hp-=dmg; K.treffer=0.5; status(); sfx('zauber'); if(K.hp<=0){ musikStopp(); setTimeout(()=>sfx('sieg'),700); }
     const bewertung=faktor>=1.4?'⚡ Blitzschnell!':faktor>=1?'✨ Stark!':faktor>=0.7?'👍 Gut!':'🐢 Etwas langsam …';
     sag(K.hp<=0?B.sieg:wahl(B.treffer));
     zauber.innerHTML=`<div class="fxl"><div class="fx">fx</div><div class="in">${esc(L.formel.tokens.join(''))}</div></div>
@@ -705,18 +844,18 @@ function bossKampf(){
   function bossZug(){
     K.phase='boss'; K.lacht=1.5;
     sag(wahl(B.angriff));
-    SP.hp-=B.schaden; status();
+    const voll=schadenNehmen(B.schaden); status(); sfx('bossAngriff');
     const k=document.getElementById('kampf'); k.classList.remove('schuetteln'); void k.offsetWidth; k.classList.add('schuetteln');
     if(SP.hp<=0){ setTimeout(niederlage,900); zauber.innerHTML='<p style="text-align:center">💥 Der Boss greift an …</p>'; return; }
-    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! Du verlierst ${B.schaden/2} ${B.schaden===2?'Herz':'Herzen'}.</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
+    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! ${voll?`Du verlierst ${({1:'½ Herz',2:'1 Herz',3:'1½ Herzen',4:'2 Herzen'})[voll]||voll/2+' Herzen'}.`:'Deine Rüstung blockt den ganzen Schaden!'}${SP.ruestung&&voll<B.schaden?' ⛑️':''}</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
     document.getElementById('kweiter').onclick=spielerZug;
   }
   function niederlage(){
-    K.phase='niederlage'; SP.leben--; status();
+    K.phase='niederlage'; SP.leben--; status(); musikStopp(); sfx('autsch');
     if(SP.leben<=0){ gameOver(); return; }
     sag('Hahaha! Siehst du? WENN du kämpfst, DANN verlierst du! Komm ruhig wieder … ich hab Zeit!');
     zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">😵 WiKi ist k.o.! Du verlierst ein Leben. Noch <b>${SP.leben}</b> übrig.</p><p class="klein" style="color:#ddd;text-align:center">Deine Magiebausteine behältst du. Der Boss heilt sich allerdings auch …</p><button class="btn" id="kweiter">Nochmal kämpfen!</button>`;
-    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; K.hp=B.hp; status(); spielerZug(); };
+    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; SP.schadenRest=0; K.hp=B.hp; status(); musik('boss'); spielerZug(); };
   }
   function sieg(){
     cancelAnimationFrame(kampfRaf); kampfRaf=null;
@@ -733,6 +872,7 @@ function shop(belohnung){
   stoppeAlles();
   const L=WELTEN[SP.level], letztes=SP.level===WELTEN.length-1;
   if(letztes){ ende(); return; }
+  musik('shop');
   const preis=(w)=>w.id==='waffe'?w.preis+SP.waffe*25:w.preis;
   const zeichne=()=>{
     app.innerHTML=`
@@ -744,12 +884,12 @@ function shop(belohnung){
         const max=(w.id==='waffe'&&SP.waffe>=3)||(w.id==='herz'&&SP.maxHp>=16)||(w.id==='leben'&&SP.leben>=9)||(w.id==='rolle'&&SP.rollen>=Math.min(9,WELTEN[SP.level+1].formel.tokens.length));
         const p=preis(w);
         return `<div class="ware"><span class="ic">${w.icon}</span><div><b>${w.name}</b><br><span class="klein">${w.id==='waffe'&&SP.waffe<3?WAFFEN[SP.waffe+1].name:w.text}</span></div><button class="btn" data-id="${w.id}" ${max||SP.coins<p?'disabled':''}>${max?'Maximum':p+' 🪙'}</button></div>`; }).join('')}</div>
-      <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div><div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>📜 Schriftrollen: <b>${SP.rollen}</b></div></div>
+      <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div><div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>📜 Schriftrollen: <b>${SP.rollen}</b></div>${SP.ruestung?`<div>⛑️ ${RUESTUNG[SP.ruestung].name}</div>`:''}${SP.schuhe?`<div>👟 ${SCHUHE[SP.schuhe].name}</div>`:''}</div>
       <button class="btn gold" id="fertig">Einkauf beenden ▶</button>
     </div>`;
     document.querySelectorAll('.shop .btn').forEach(b=>b.onclick=()=>{
       const w=SHOP.find(x=>x.id===b.dataset.id), p=preis(w); if(SP.coins<p) return;
-      SP.coins-=p;
+      SP.coins-=p; sfx('kaufen');
       if(w.id==='leben') SP.leben++; if(w.id==='herz') SP.maxHp+=2; if(w.id==='waffe') SP.waffe++; if(w.id==='rolle') SP.rollen++;
       zeichne();
     });
@@ -763,7 +903,7 @@ function codeSeite(){
   app.innerHTML=`
   <div class="karte">
     <h2>🔑 Dein Level-Code</h2>
-    <p>Mit diesem Code kannst du jederzeit bei <b>Level ${SP.level+1}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Münzen und Schriftrollen, die du jetzt hast.</p>
+    <p>Mit diesem Code kannst du jederzeit bei <b>Level ${SP.level+1}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Rüstungen, Schuhen, Münzen und Schriftrollen, die du jetzt hast.</p>
     <div class="codebox">${SP.code}</div>
     <p class="klein">Schreib ihn dir auf oder mach ein Foto! Eingeben kannst du ihn auf dem Startbildschirm.</p>
     <button class="btn" id="weiter">Weiter zu Level ${SP.level+1} ▶</button>
@@ -772,7 +912,7 @@ function codeSeite(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function gameOver(){
-  stoppeAlles();
+  stoppeAlles(); musikStopp(); sfx('falsch');
   const code=SP.code, lv=code?codeLesen(code):null;
   app.innerHTML=`
   <div class="karte" style="text-align:center">
@@ -789,6 +929,7 @@ function gameOver(){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function ende(){
+  musik('shop'); sfx('sieg');
   const min=Math.round((Date.now()-SP.start)/60000);
   app.innerHTML=`
   <div class="karte titel">

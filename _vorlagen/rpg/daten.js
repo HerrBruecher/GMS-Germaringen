@@ -129,3 +129,15 @@ const SHOP=[
   {id:'waffe', name:'Stärkere Waffe', icon:'⚔️', preis:50, text:'nächste Schwertstufe'},
   {id:'rolle', name:'Hinweis-Schriftrolle', icon:'📜', preis:15, text:'zeigt im nächsten Bosskampf die Position eines Bausteins'}
 ];
+
+const RUESTUNG=[
+  {name:'keine', schutz:0},
+  {name:'Lederkappe', schutz:0.2, farbe:'#8b5a2b', hell:'#b07a3c'},
+  {name:'Eisenhelm', schutz:0.35, farbe:'#9aa7b8', hell:'#dbe4f0'},
+  {name:'Ritterrüstung', schutz:0.5, farbe:'#d4a400', hell:'#ffe680'}
+];
+const SCHUHE=[
+  {name:'keine', tempo:0},
+  {name:'Laufschuhe', tempo:0.25, farbe:'#e8394a'},
+  {name:'Flügelschuhe', tempo:0.5, farbe:'#22b8a8'}
+];
