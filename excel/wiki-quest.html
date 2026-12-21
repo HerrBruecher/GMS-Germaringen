@@ -93,6 +93,30 @@
   @keyframes schuett{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
   .timer{font-family:Consolas,monospace;font-weight:800;font-size:1.1rem}
   .meldung{min-height:24px;font-weight:700;margin-top:8px;text-align:center}
+  .modi{display:grid;gap:8px}
+  .modus{display:flex;align-items:center;gap:12px;text-align:left;width:100%;padding:12px 14px;border-radius:12px;border:3px solid;background:rgba(255,255,255,.08);color:#fff;font-family:inherit;font-size:1rem;cursor:pointer}
+  .modus:hover{background:rgba(255,255,255,.18)}
+  .modus .mi{font-size:1.5rem}
+  .modus .ml{margin-left:auto;font-weight:800;white-space:nowrap}
+  .kantwort{color:#1d2433}
+  .btab{overflow-x:auto;margin:6px 0}
+  .btab table{border-collapse:collapse;background:#fff;color:#1d2433;font-size:.85rem;border-radius:6px;overflow:hidden}
+  .btab th,.btab td{border:1px solid #c8ced6;padding:3px 9px;white-space:nowrap}
+  .btab th{background:#eef1f4;color:#5b6577}
+  .btab td.ziel{outline:2px solid #217346;outline-offset:-2px;color:#217346;font-weight:800;text-align:center}
+  .fxl .in .vorgabe{color:#5b6577;background:#e8f3ec;border-radius:4px;padding:0 2px}
+  .fxl .in .luecke{color:#c8ced6;margin:0 2px}
+  .fxl .in .luecke.jetzt{color:#217346;animation:blink 1s steps(1) infinite}
+  .manga{background:#f4f1ea;border-radius:16px;padding:12px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .mangakopf{display:flex;justify-content:space-between;align-items:center;font-size:1.1rem;margin-bottom:8px;font-family:"Comic Sans MS","Comic Neue","Chalkboard SE",system-ui}
+  .mangakopf .tonknopf{background:#fff;color:#1d2433;border-color:#c8ced6}
+  .panelrahmen{background:#111;padding:0;border-radius:4px;box-shadow:6px 6px 0 rgba(0,0,0,.35);transition:transform .3s}
+  .panelrahmen canvas{display:block;width:100%;height:auto;cursor:pointer}
+  .panelrahmen.neu{animation:panelrein .45s ease-out}
+  @keyframes panelrein{from{opacity:0;transform:scale(.94) translateX(20px)}to{opacity:1}}
+  .mangafuss{display:flex;gap:8px;align-items:center;margin-top:10px}
+  .mangafuss span{font-weight:700;color:#5b6577;white-space:nowrap}
+  .mangafuss .btn{margin:0}
   .shop{display:grid;gap:8px;margin:10px 0}
   .shop .ware{display:flex;align-items:center;gap:12px;border:2px solid var(--rand);border-radius:12px;padding:10px 12px}
   .shop .ware .ic{font-size:1.8rem}
@@ -130,7 +154,7 @@ const WELTEN=[
 { name:'Die Dollar-Dünen', thema:'Formeleingabe & Zellbezug',
   story:'In den goldenen Dünen hält jedes Sandkorn seinen festen Platz – dank der $-Zeichen. Der Dollar-Desperado hat alle Bezüge festgenagelt, sogar die Oasen.',
   farben:{boden:'#ecd590',boden2:'#e3ca80',raster:'rgba(120,80,0,.07)',hind:'kaktus',fluessig:'wasser'},
-  formel:{aufgabe:'Bruttopreis: Netto in B2 mal (1 + Steuersatz in E1). E1 soll beim Kopieren fest bleiben.', tokens:['=','B2','*','(1+','$E$1',')'], ablenker:['E1','x','(1-']},
+  formel:{aufgabe:'Berechne in D2 den Gesamtpreis: Preis (B2) mal Menge (C2).', tokens:['=','B2','*','C2'], ablenker:['x','B3','C1']},
   gegner:['krabbe','schleim'], gegnerHP:2, tempo:58, maxGegner:5,
   npcs:[
     {name:'Karawanen-Karl', farbe:'#b5651d', frage:'Welches Zeichen hält einen Zellbezug beim Kopieren fest?', o:['$','€','#'], e:'Das Dollarzeichen $ hält fest, z. B. $E$1.'},
@@ -187,26 +211,11 @@ const WELTEN=[
     treffer:['Hey! Meine Kette hat ein Leerzeichen bekommen!','Autsch! Das war nicht verkettet!','Grrr … das reimt sich nicht!'],
     sieg:'Meine Kette … reißt … Ich bin … nur noch … ein … einzelner … Buchstabe …'} },
 
-{ name:'Der Verweis-Vulkan', thema:'SVERWEIS',
-  story:'Am Verweis-Vulkan brodelt die Lava in sauberen Spalten. Lord Nichtgefunden versteckt hier alles, was man sucht – und antwortet immer nur mit #NV.',
-  farben:{boden:'#5c4a45',boden2:'#56443f',raster:'rgba(255,120,0,.06)',hind:'basalt',fluessig:'lava'},
-  formel:{aufgabe:'Suche die Nummer aus A2 in der Liste E2:G5 und hole den Preis aus der 3. Spalte – genaue Suche!', tokens:['=SVERWEIS(','A2',';','E2:G5',';','3',';','FALSCH',')'], ablenker:['WAHR','2','E2;G5']},
-  gegner:['krabbe','fledermaus'], gegnerHP:4, tempo:70, maxGegner:7,
-  npcs:[
-    {name:'Lavagnom Lupo', farbe:'#d9541e', frage:'In welcher Spalte der Matrix sucht SVERWEIS?', o:['in der ersten','in der letzten','in jeder'], e:'SVERWEIS sucht immer in der ersten (linken) Spalte.'},
-    {name:'Archivarin Ada', farbe:'#a0522d', frage:'Was bedeutet FALSCH am Ende von SVERWEIS?', o:['genaue Übereinstimmung','ungefährer Wert','Fehler anzeigen'], e:'Mit FALSCH sucht Excel nur genaue Treffer.'}
-  ],
-  boss:{name:'Lord Nichtgefunden', titel:'Herrscher über #NV', farbe:'#b23a2e', hut:'zylinder', bauch:'#NV', extra:'umhang', schaden:2,
-    intro:'Du suchst den Sieg? Hab ich in meiner ersten Spalte nicht gefunden. #NV! Hohoho!',
-    angriff:['Spaltenindex 3: dreimal Pech!','Ungefähre Übereinstimmung? Ungefähr verloren!','Ich verweise dich … ins Abseits!','Suchkriterium: deine Schwäche. Gefunden!'],
-    treffer:['Waaas? Das war nicht in meiner Matrix!','Autsch! Exakte Übereinstimmung!','Nein, nein, nein: #NV! #NV!'],
-    sieg:'Suchkriterium … gefunden … oh nein … ICH bin der Fehler …'} },
-
 { name:'Das WENN-Wolkenschloss', thema:'WENN-Funktion',
-  story:'Hoch über den Wolken thront ein Schloss voller Entscheidungen. König WENN-Dann-Sonst hat beschlossen: WENN jemand kommt, DANN wird verloren – SONST auch.',
+  story:'Hoch über den Wolken thront ein Schloss voller Entscheidungen. König WENN-Dann-Sonst, ein Diener Kalkulons, hat beschlossen: WENN jemand kommt, DANN wird verloren – SONST auch.',
   farben:{boden:'#e8f0fb',boden2:'#dfe9f7',raster:'rgba(60,90,160,.07)',hind:'saeule',fluessig:'himmel'},
   formel:{aufgabe:'WENN in B2 mindestens 50 steht, DANN „bestanden“, SONST „nicht bestanden“.', tokens:['=WENN(','B2','>=','50',';','"bestanden"',';','"nicht bestanden"',')'], ablenker:['>','bestanden','IF(']},
-  gegner:['geist','fledermaus','kaefer'], gegnerHP:5, tempo:74, maxGegner:7,
+  gegner:['geist','fledermaus','kaefer'], gegnerHP:4, tempo:70, maxGegner:7,
   npcs:[
     {name:'Hofnarr Wendolin', farbe:'#e05d9c', frage:'Was steht bei =WENN(…) an erster Stelle?', o:['die Prüfung','der Dann_Wert','der Sonst_Wert'], e:'Zuerst die Prüfung, dann Dann_Wert, dann Sonst_Wert.'},
     {name:'Wolkenwächterin Wanda', farbe:'#5b8def', frage:'„Mindestens 50“ schreibt man in Excel als …', o:['>=50','>50','=>50'], e:'Mindestens heißt: 50 zählt mit, also >=50.'}
@@ -215,8 +224,97 @@ const WELTEN=[
     intro:'WENN du gewinnst, DANN … ach was. SONST verlierst du sowieso! Prüfung: Hast du eine Chance? FALSCH!',
     angriff:['Prüfung: Bist du stark? FALSCH!','Ich verschachtle dich in sieben WENNs!','Dann_Wert: Schaden! Sonst_Wert: NOCH mehr Schaden!','WENN ich lache, DANN zitterst du!'],
     treffer:['Das … das war in keiner Bedingung vorgesehen!','WAHR?! Wie kann das WAHR sein?!','Autsch! Sonst_Wert! Sonst_Wert!'],
-    sieg:'WENN ich verliere … DANN … das war nicht eingeplant! Na gut. Das Reich der Formeln gehört dir.'} }
+    sieg:'WENN ich verliere … DANN … das war nicht eingeplant! Na gut: Kalkulons Turm steht hinter dem Verweis-Vulkan. Aber da kommst du NIE an!'} },
+
+{ name:'Der Verweis-Vulkan', thema:'SVERWEIS',
+  story:'Am Verweis-Vulkan brodelt die Lava in sauberen Spalten. Lord Nichtgefunden bewacht den letzten Weg zu Kalkulons Rechenturm. Wer hier etwas sucht, bekommt nur eine Antwort: #NV.',
+  farben:{boden:'#5c4a45',boden2:'#56443f',raster:'rgba(255,120,0,.06)',hind:'basalt',fluessig:'lava'},
+  formel:{aufgabe:'Suche die Nummer aus A2 in der Liste E2:G5 und hole den Preis aus der 3. Spalte – genaue Suche!', tokens:['=SVERWEIS(','A2',';','E2:G5',';','3',';','FALSCH',')'], ablenker:['WAHR','2','E2;G5']},
+  gegner:['krabbe','fledermaus'], gegnerHP:5, tempo:74, maxGegner:7,
+  npcs:[
+    {name:'Lavagnom Lupo', farbe:'#d9541e', frage:'In welcher Spalte der Matrix sucht SVERWEIS?', o:['in der ersten','in der letzten','in jeder'], e:'SVERWEIS sucht immer in der ersten (linken) Spalte.'},
+    {name:'Archivarin Ada', farbe:'#a0522d', frage:'Was bedeutet FALSCH am Ende von SVERWEIS?', o:['genaue Übereinstimmung','ungefährer Wert','Fehler anzeigen'], e:'Mit FALSCH sucht Excel nur genaue Treffer.'}
+  ],
+  boss:{name:'Lord Nichtgefunden', titel:'Herrscher über #NV', farbe:'#b23a2e', hut:'zylinder', bauch:'#NV', extra:'umhang', schaden:2,
+    intro:'Du suchst den Sieg? Hab ich in meiner ersten Spalte nicht gefunden. #NV! Hohoho!',
+    angriff:['Spaltenindex 3: dreimal Pech!','Ungefähre Übereinstimmung? Ungefähr verloren!','Ich verweise dich … ins Abseits!','Suchkriterium: deine Schwäche. Gefunden!'],
+    treffer:['Waaas? Das war nicht in meiner Matrix!','Autsch! Exakte Übereinstimmung!','Nein, nein, nein: #NV! #NV!'],
+    sieg:'Suchkriterium … gefunden … oh nein … Der Weg zum Rechenturm … ist … frei …'} }
+
 ];
+const ANZ_WELTEN=WELTEN.length;
+WELTEN.push({ name:'Kalkulons Rechenturm', thema:'Alles zusammen', finale:true,
+  story:'Ganz oben im Rechenturm wartet Lord Kalkulon – und Info.',
+  farben:{boden:'#3d3b52',boden2:'#37354b',raster:'rgba(255,255,255,.05)',hind:'saeule',fluessig:'himmel'},
+  formel:{aufgabe:'WENN die Summe von B2 bis B4 mindestens 10 ist, DANN „gerettet“, SONST „verloren“.', tokens:['=WENN(','SUMME(','B2:B4',')','>=','10',';','"gerettet"',';','"verloren"',')'], ablenker:['SUM(','>','B2;B4']},
+  gegner:[], gegnerHP:5, tempo:74, maxGegner:0, npcs:[],
+  boss:{name:'Lord Kalkulon', titel:'Herrscher der Zahlenwelt', farbe:'#3d2b5a', hut:'krone', bauch:'÷', extra:'umhang', kalkulon:true, schaden:2,
+    intro:'Du bist also gekommen, WiKi. Wie rührend. Aber Gefühle kann man nicht berechnen – und was man nicht berechnen kann, das zählt nicht!',
+    angriff:['Ich habe alles berechnet: Deine Chancen liegen bei null Komma nichts!','Mut geteilt durch null? #DIV/0!','Info gehört jetzt MIR! Mein Erbe rechnet perfekt – ohne Gefühle!','Ich runde dich ab – auf NULL!'],
+    treffer:['Unmöglich! Das stand in keiner meiner Tabellen!','Was ist das für eine Formel?! Sie … hat Gefühl!','Ich … verrechne mich doch NIE!'],
+    sieg:'ERROR … ERROR … Diese Formel ist … größer als jede Zahl …'} });
+
+// Tabellen für den Bosskampf und Multiple-Choice-Fragen für den einfachen Modus
+const EXTRA={
+ 'Die Zellwiese':{tabelle:{kopf:['A','B','C','D'],zeilen:[['3','5','2','?']]}, mc:[
+  ['Wie heißt ein einzelnes Kästchen in Excel?','Zelle','Spalte','Blatt'],
+  ['Womit werden Spalten bezeichnet?','mit Buchstaben','mit Zahlen','mit Farben'],
+  ['Was bedeutet die Adresse C5?','Spalte C, Zeile 5','Zeile C, Spalte 5','5 Zellen in Spalte C'],
+  ['Womit beginnt jede Formel?','=','#','?'],
+  ['Wo sieht man die Formel einer Zelle?','in der Bearbeitungsleiste (fx)','in der Statusleiste','im Blattregister'],
+  ['Wie heißt eine Excel-Datei?','Arbeitsmappe','Rechenheft','Zellbuch']]},
+ 'Die Dollar-Dünen':{tabelle:{kopf:['A','B','C','D'],zeilen:[['Artikel','Preis','Menge','Gesamt'],['Kaktuswasser','2','3','?']]}, mc:[
+  ['Welches Zeichen steht in Excel für „mal“?','*','x','·'],
+  ['Welches Zeichen steht in Excel für „geteilt“?','/',':','÷'],
+  ['=A2+B2 wird von C2 nach C3 kopiert. Was steht dann in C3?','=A3+B3','=A2+B2','=B2+C2'],
+  ['Welches Zeichen hält einen Bezug beim Kopieren fest?','$','€','#'],
+  ['Mit welcher Taste setzt man schnell die $-Zeichen?','F4','F1','Entf'],
+  ['A2 = 6 und B2 = 3. Was ergibt =A2*B2?','18','9','63']]},
+ 'Der Summenwald':{tabelle:{kopf:['A','B'],zeilen:[['Tag','Nüsse'],['Mo','4'],['Di','6'],['…','…'],['So','5'],['Summe','?']]}, mc:[
+  ['Was macht die Funktion SUMME?','Zahlen addieren','Zellen zählen','den Durchschnitt bilden'],
+  ['Was bedeutet der Doppelpunkt in B2:B8?','„bis“','„und“','„geteilt durch“'],
+  ['Welche Schreibweise ist richtig?','=SUMME(B2:B6)','=SUMME B2:B6','=SUM(B2:B6)'],
+  ['Was addiert =SUMME(B2;B6)?','nur B2 und B6','B2 bis B6','gar nichts'],
+  ['Wie viele Zellen addiert =SUMME(A1:A4)?','4','2','5'],
+  ['Mit welcher Schaltfläche fügt man schnell eine Summe ein?','AutoSumme (Σ)','Sortieren','Rückgängig']]},
+ 'Die Zählhöhlen':{tabelle:{kopf:['A','B','C'],zeilen:[['Kristall','Farbe','Leuchtet?'],['K1','lila','Ja'],['K2','blau','Nein'],['…','…','…'],['K8','rosa','Ja'],['Anzahl „Ja“','','?']]}, mc:[
+  ['Was zählt die Funktion ANZAHL?','Zellen mit Zahlen','alle gefüllten Zellen','leere Zellen'],
+  ['Was zählt ANZAHL2?','alle gefüllten Zellen','nur Zahlen','nur leere Zellen'],
+  ['Welche Funktion zählt leere Zellen?','ANZAHLLEEREZELLEN','ANZAHL','SUMME'],
+  ['Welche Funktion zählt nur die „Ja“-Einträge?','ZÄHLENWENN','ANZAHL2','SUMME'],
+  ['Im Bereich stehen: 5 | Tom | 8 | (leer). Was ergibt ANZAHL?','2','3','4'],
+  ['Wie schreibt man das Kriterium „größer als 5“?','">5"','>5','"5>"']]},
+ 'Die Kettensümpfe':{tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Ganzer Name'],['Frosch','Ferdinand','?']]}, mc:[
+  ['Was macht die Funktion TEXTKETTE?','Texte verbinden','Buchstaben zählen','Texte trennen'],
+  ['Mit welchem Zeichen verbindet man Texte?','&','+','#'],
+  ['A2 = „Anna“, B2 = „Berg“. Was ergibt =A2&B2?','AnnaBerg','Anna Berg','Anna&Berg'],
+  ['Wofür steht " " in einer Formel?','für ein Leerzeichen','für eine leere Zelle','für einen Fehler'],
+  ['Womit trennt man die Teile in TEXTKETTE?','mit ;','mit &','mit :'],
+  ['Text in einer Formel steht immer …','in Anführungszeichen','in Klammern','in Großbuchstaben']]},
+ 'Das WENN-Wolkenschloss':{tabelle:{kopf:['A','B','C'],zeilen:[['Name','Punkte','Ergebnis'],['Wendolin','62','?']]}, mc:[
+  ['Was steht bei der WENN-Funktion an erster Stelle?','die Prüfung','der Dann_Wert','der Sonst_Wert'],
+  ['Wie schreibt man „mindestens 50“?','>=50','>50','=>50'],
+  ['In A2 steht 12. Was ergibt =WENN(A2>10;"hoch";"niedrig")?','hoch','niedrig','12'],
+  ['In B3 steht 18. Was ergibt =WENN(B3>18;"ja";"nein")?','nein','ja','18'],
+  ['Welches Zeichen bedeutet „ungleich“?','<>','!=','><'],
+  ['Warum steht "bestanden" in Anführungszeichen?','weil es Text ist','weil es eine Zahl ist','weil es eine Zelle ist']]},
+ 'Der Verweis-Vulkan':{tabelle:{kopf:['A','B','·','E','F','G'],zeilen:[['Nr','Preis','','Nr','Stein','Preis'],['102','?','','101','Basalt','3'],['','','','102','Obsidian','8'],['','','','103','Lavaglas','5'],['','','','104','Bimsstein','2']]}, mc:[
+  ['Wofür benutzt man SVERWEIS?','um Werte in einer Tabelle nachzuschlagen','um Zahlen zu addieren','um Zellen zu zählen'],
+  ['In welcher Spalte der Matrix sucht SVERWEIS?','in der ersten','in der letzten','in jeder'],
+  ['Was bedeutet FALSCH am Ende von SVERWEIS?','nur genaue Treffer','ein ungefährer Wert','Fehler anzeigen'],
+  ['Was bedeutet der Spaltenindex 3?','die 3. Spalte der Matrix','Spalte C','drei Treffer'],
+  ['SVERWEIS zeigt #NV. Was heißt das?','Der Wert wurde nicht gefunden.','Es wurde durch 0 geteilt.','Die Zelle ist zu schmal.'],
+  ['Warum schreibt man die Matrix oft mit $?','damit sie beim Kopieren nicht verrutscht','weil es Euro sind','damit Excel schneller rechnet']]},
+ 'Kalkulons Rechenturm':{tabelle:{kopf:['A','B','C'],zeilen:[['','Mut',''],['WiKi','4',''],['Info','3',''],['Freunde','5',''],['Ergebnis','','?']]}, mc:[
+  ['In B2 bis B4 stehen 4, 3 und 5. Was ergibt =SUMME(B2:B4)?','12','3','435'],
+  ['Mit welcher Funktion trifft Excel Entscheidungen?','WENN','SUMME','ANZAHL'],
+  ['Welches Zeichen hält einen Zellbezug fest?','$','&','#'],
+  ['Welche Funktion verbindet Texte?','TEXTKETTE','SVERWEIS','ANZAHL2'],
+  ['Was zählt ZÄHLENWENN?','Zellen, die eine Bedingung erfüllen','alle Zellen','nur leere Zellen'],
+  ['In welcher Spalte der Matrix sucht SVERWEIS?','in der ersten','in der letzten','in der mittleren'],
+  ['Womit beginnt jede Formel – auch die stärkste?','=','Mut','#']]}
+};
+WELTEN.forEach(w=>{ const e=EXTRA[w.name]; w.formel.tabelle=e.tabelle; w.mc=e.mc.map(([f,...o])=>({f,o})); });
 
 const GEGNER={
   schleim:{name:'#WERT!-Schleim', farbe:'#5ecb6b', dunkel:'#2f8f3b', text:'#WERT!', art:'hopsen', hp:1, tempo:1, schaden:1},
@@ -334,8 +432,12 @@ const TRACKS={
   2:       {bpm:118, root:67, skala:[0,2,3,5,7,9,10],    lead:'triangle', bass:'square',   drums:'leicht', seed:47, akk:[0,3,6,4]},   // Summenwald: dorisch, Flöte
   3:       {bpm:86,  root:57, skala:[0,2,3,5,7,8,10],    lead:'triangle', bass:'triangle', drums:'tropf',  seed:58, akk:[0,5,3,4], echo:0.45}, // Zählhöhlen: Moll, Echo
   4:       {bpm:94,  root:64, skala:[0,3,5,7,10],        lead:'triangle', bass:'square',   drums:'schlurf',seed:69, akk:[0,2,3,0], vibrato:true},// Kettensümpfe: schaurig-schön
-  5:       {bpm:150, root:60, skala:[0,2,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:83, akk:[0,5,6,4]},   // Verweis-Vulkan: treibend
-  6:       {bpm:104, root:65, skala:[0,2,4,6,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:97, akk:[0,1,4,0], echo:0.3}, // Wolkenschloss: lydisch, luftig
+  5:       {bpm:104, root:65, skala:[0,2,4,6,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:97, akk:[0,1,4,0], echo:0.3}, // Wolkenschloss: lydisch, luftig
+  6:       {bpm:150, root:60, skala:[0,2,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:83, akk:[0,5,6,4]},   // Verweis-Vulkan: treibend
+  finale:  {bpm:172, root:55, skala:[0,1,3,5,6,8,10],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:131,akk:[0,5,1,4]},
+  story:   {bpm:76,  root:62, skala:[0,2,3,5,7,8,10],    lead:'triangle', bass:'triangle', drums:'keine',  seed:141,akk:[0,5,3,4], echo:0.35},
+  boese:   {bpm:92,  root:50, skala:[0,1,3,5,6,8,10],    lead:'square',   bass:'sawtooth', drums:'schlurf',seed:151,akk:[0,1,0,5]},
+  epilog:  {bpm:96,  root:65, skala:[0,2,4,5,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:161,akk:[0,5,3,4], echo:0.25},
   boss:    {bpm:164, root:57, skala:[0,1,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:111,akk:[0,1,5,4]},
   shop:    {bpm:100, root:62, skala:[0,2,4,7,9],         lead:'triangle', bass:'triangle', drums:'leicht', seed:123,akk:[0,3,4,3]},
 };
@@ -387,12 +489,388 @@ function musik(id){
       else if(dr==='wueste'){ if([0,3,6].includes(i%8)) osz('sine',[140,180,140][[0,3,6].indexOf(i%8)],t,0.12,0.35,z,70); if(i%2===1) rauschen(t,0.02,0.06,z,9000,7000,'highpass'); }
       else if(dr==='tropf'){ if(i%16===0||i%16===11) osz('sine',1600+(i%5)*120,t,0.08,0.12,z,900); if(i%8===0) osz('sine',70,t,0.3,0.35,z,40); }
       else if(dr==='schlurf'){ if(i%4===0) osz('sine',90,t,0.18,0.35,z,40); if(i%4===2) rauschen(t,0.12,0.06,z,1200,600); }
+      else if(dr==='keine'){ }
       else { if(i%4===0) osz('sine',100,t,0.08,0.3,z,50); if(i%4===2) rauschen(t,0.03,0.07,z,7000,5000,'highpass'); }
       tr.schritt++; tr.naechste+=achtel;
     }
   },30);
 }
 function musikStopp(){ if(AUDIO.timer) clearInterval(AUDIO.timer); AUDIO.timer=null; AUDIO.track=null; }
+
+/* =====================================================================
+   WiKi Quest – Manga-Zwischensequenzen
+   ===================================================================== */
+const SW=640, SH=360;
+
+/* ---------- Figuren (Vektor, Manga-Stil mit dicker Kontur) ---------- */
+function figurWiKi(c,x,y,s,pose,t,farbe){
+  const F=farbe||{koerper:'#22b8a8',bauch:'#8ff0e2',kontur:'#0b4a44',fuss:'#178f83',antenne:'#ffd23f',rand:'#ff9f1c'};
+  const bob=Math.sin(t*2.2+(x*0.01))*2.5*s; y+=bob;
+  const r=40*s;
+  c.save(); c.lineJoin='round'; c.lineCap='round';
+  // Schatten
+  c.fillStyle='rgba(0,0,0,.18)'; c.beginPath(); c.ellipse(x,y+r+8*s-bob,r*.8,7*s,0,0,Math.PI*2); c.fill();
+  // Füße
+  c.fillStyle=F.fuss; c.strokeStyle='#111'; c.lineWidth=3*s;
+  for(const sx of [-1,1]){ c.beginPath(); c.ellipse(x+sx*16*s,y+r-2*s,12*s,8*s,0,0,Math.PI*2); c.fill(); c.stroke(); }
+  // Arme
+  const arm=pose==='jubel'||pose==='umarmen'?-1:(pose==='wut'?0.3:0.8);
+  for(const sx of [-1,1]){ c.save(); c.translate(x+sx*r*.92,y+4*s); c.rotate(sx*(arm+Math.sin(t*3)*0.08)); c.fillStyle=F.fuss; c.beginPath(); c.ellipse(sx*6*s,8*s,7*s,13*s,0,0,Math.PI*2); c.fill(); c.stroke(); c.restore(); }
+  // Antenne
+  c.strokeStyle='#111'; c.lineWidth=4*s; c.beginPath(); c.moveTo(x,y-r+2*s); c.quadraticCurveTo(x+6*s,y-r-14*s,x+2*s,y-r-24*s); c.stroke();
+  const glimm=0.5+0.5*Math.sin(t*5);
+  c.fillStyle=`rgba(255,210,63,${0.25+0.25*glimm})`; c.beginPath(); c.arc(x+2*s,y-r-28*s,14*s,0,Math.PI*2); c.fill();
+  if(F.stern){ sternPfad(c,x+2*s,y-r-28*s,10*s,4.5*s); c.fillStyle=F.antenne; c.fill(); c.lineWidth=2.5*s; c.strokeStyle=F.rand; c.stroke(); }
+  else { c.fillStyle=F.antenne; c.beginPath(); c.arc(x+2*s,y-r-28*s,7*s,0,Math.PI*2); c.fill(); c.lineWidth=3*s; c.strokeStyle=F.rand; c.stroke(); }
+  // Körper
+  c.fillStyle=F.koerper; c.strokeStyle='#111'; c.lineWidth=4*s;
+  c.beginPath(); c.ellipse(x,y,r,r*.96,0,0,Math.PI*2); c.fill(); c.stroke();
+  c.fillStyle=F.bauch; c.beginPath(); c.ellipse(x,y+r*.42,r*.56,r*.42,0,0,Math.PI*2); c.fill();
+  c.fillStyle='rgba(255,255,255,.35)'; c.beginPath(); c.ellipse(x-r*.42,y-r*.45,r*.18,r*.1,-0.6,0,Math.PI*2); c.fill();
+  // Gesicht
+  const ay=y-r*.2, ax=15*s;
+  if(pose==='hypno'){
+    for(const sx of [-1,1]){ c.strokeStyle='#4a2d8a'; c.lineWidth=2.5*s; c.beginPath(); for(let a=0;a<12;a+=0.3){ const rr=a*0.9*s; const px=x+sx*ax+Math.cos(a+t*4)*rr, py=ay+Math.sin(a+t*4)*rr; a?c.lineTo(px,py):c.moveTo(px,py);} c.stroke(); }
+    c.strokeStyle='#111'; c.lineWidth=3*s; c.beginPath(); c.moveTo(x-8*s,y+10*s); c.lineTo(x+8*s,y+10*s); c.stroke();
+  } else if(pose==='froh'||pose==='jubel'||pose==='umarmen'){
+    for(const sx of [-1,1]){ c.strokeStyle='#111'; c.lineWidth=4*s; c.beginPath(); c.arc(x+sx*ax,ay+4*s,7*s,Math.PI*1.1,Math.PI*1.9); c.stroke(); }
+    c.fillStyle='#7a2e3a'; c.beginPath(); c.moveTo(x-12*s,y+6*s); c.quadraticCurveTo(x,y+24*s,x+12*s,y+6*s); c.closePath(); c.fill();
+    c.fillStyle='#ff6b8a'; c.beginPath(); c.ellipse(x,y+14*s,6*s,3*s,0,0,Math.PI*2); c.fill();
+  } else {
+    const gross=pose==='schreck';
+    for(const sx of [-1,1]){
+      c.fillStyle=gross?'#fff':'#111'; c.strokeStyle='#111'; c.lineWidth=2.5*s;
+      rundRect(c,x+sx*ax-(gross?9:6)*s,ay-(gross?11:9)*s,(gross?18:12)*s,(gross?22:18)*s,4*s); c.fill(); c.stroke();
+      if(gross){ c.fillStyle='#111'; c.beginPath(); c.arc(x+sx*ax,ay+2*s,3.5*s,0,Math.PI*2); c.fill(); }
+      else { c.fillStyle='#fff'; c.fillRect(x+sx*ax-4*s,ay-7*s,4*s,4*s); c.fillRect(x+sx*ax+1*s,ay+2*s,2*s,2*s); }
+      // Augenbrauen
+      c.strokeStyle='#111'; c.lineWidth=3.5*s; c.beginPath();
+      if(pose==='traurig'||pose==='angst'){ c.moveTo(x+sx*(ax-9*s),ay-14*s); c.lineTo(x+sx*(ax+7*s),ay-19*s); }
+      else if(pose==='wut'){ c.moveTo(x+sx*(ax-9*s),ay-18*s); c.lineTo(x+sx*(ax+8*s),ay-12*s); }
+      else if(gross){ c.moveTo(x+sx*(ax-8*s),ay-20*s); c.quadraticCurveTo(x+sx*ax,ay-25*s,x+sx*(ax+8*s),ay-20*s); }
+      c.stroke();
+    }
+    c.strokeStyle='#111'; c.fillStyle='#7a2e3a'; c.lineWidth=3*s; c.beginPath();
+    if(pose==='traurig'||pose==='angst'){ c.arc(x,y+18*s,9*s,Math.PI*1.15,Math.PI*1.85); c.stroke(); }
+    else if(pose==='wut'){ c.moveTo(x-10*s,y+11*s); c.lineTo(x+10*s,y+9*s); c.stroke(); c.fillStyle='#fff'; c.fillRect(x-7*s,y+9*s,14*s,3*s); }
+    else if(gross){ c.ellipse(x,y+12*s,6*s,8*s,0,0,Math.PI*2); c.fill(); c.stroke(); }
+    else { c.moveTo(x-6*s,y+9*s); c.quadraticCurveTo(x,y+14*s,x+6*s,y+9*s); c.stroke(); }
+  }
+  // Wangen
+  c.fillStyle='rgba(255,111,145,.55)'; for(const sx of [-1,1]){ c.beginPath(); c.ellipse(x+sx*27*s,y+4*s,7*s,4*s,0,0,Math.PI*2); c.fill(); }
+  // Tränen und Schweiß
+  if(pose==='traurig'||pose==='angst'||pose==='freudentraenen'){
+    for(const sx of [-1,1]){ const p=((t*0.9+(sx>0?.5:0))%1); c.fillStyle='rgba(120,200,255,.9)'; c.beginPath(); c.ellipse(x+sx*(ax+2*s),ay+10*s+p*34*s,3.5*s,5*s,0,0,Math.PI*2); c.fill(); }
+  }
+  if(pose==='schreck'){ c.fillStyle='#8fd3ff'; c.strokeStyle='#111'; c.lineWidth=2*s; c.beginPath(); c.moveTo(x+r*.75,y-r*.75); c.quadraticCurveTo(x+r*.95,y-r*.45,x+r*.75,y-r*.35); c.quadraticCurveTo(x+r*.55,y-r*.45,x+r*.75,y-r*.75); c.fill(); c.stroke(); }
+  if(F.schleife){ c.fillStyle='#ff4d8d'; c.strokeStyle='#111'; c.lineWidth=2*s; const bx=x+r*.55, by=y-r*.7; c.beginPath(); c.moveTo(bx,by); c.lineTo(bx-12*s,by-8*s); c.lineTo(bx-12*s,by+8*s); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.moveTo(bx,by); c.lineTo(bx+12*s,by-8*s); c.lineTo(bx+12*s,by+8*s); c.closePath(); c.fill(); c.stroke(); c.beginPath(); c.arc(bx,by,4*s,0,Math.PI*2); c.fill(); c.stroke(); }
+  c.restore();
+}
+const INFO_FARBE={koerper:'#ff9ed2',bauch:'#ffe3f2',kontur:'#7a2e5a',fuss:'#e0609e',antenne:'#ffd23f',rand:'#ff9f1c',stern:true,schleife:true};
+function figurInfo(c,x,y,s,pose,t){ figurWiKi(c,x,y,s*0.66,pose,t+1.3,INFO_FARBE); }
+function sternPfad(c,x,y,R,r){ c.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rr=i%2?r:R; i?c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr):c.moveTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr); } c.closePath(); }
+
+function figurKalkulon(c,x,y,s,pose,t){
+  c.save(); c.lineJoin='round'; c.lineCap='round';
+  if(pose==='klein'){ // am Ende: winziger, harmloser Taschenrechner
+    const k=s*0.45; y+=Math.sin(t*3)*2;
+    c.fillStyle='#5b6577'; c.strokeStyle='#111'; c.lineWidth=3; rundRect(c,x-26*k,y-40*k,52*k,72*k,8*k); c.fill(); c.stroke();
+    c.fillStyle='#b8d8a0'; rundRect(c,x-20*k,y-34*k,40*k,20*k,3*k); c.fill(); c.stroke();
+    c.fillStyle='#2f4a24'; c.font=`bold ${12*k}px Consolas,monospace`; c.textAlign='center'; c.textBaseline='middle'; c.fillText('0 ._.',x,y-24*k);
+    for(let r=0;r<3;r++)for(let k2=0;k2<3;k2++){ c.fillStyle='#9aa7b8'; c.fillRect(x-18*k+k2*13*k,y-8*k+r*12*k,9*k,8*k); }
+    c.restore(); return;
+  }
+  const sch=Math.sin(t*1.6)*3*s; y+=sch;
+  // Umhang
+  c.fillStyle='#2a1338'; c.strokeStyle='#111'; c.lineWidth=4*s;
+  c.beginPath(); c.moveTo(x-50*s,y-60*s); c.quadraticCurveTo(x-100*s+Math.sin(t*2)*8*s,y+40*s,x-80*s,y+120*s); c.lineTo(x+80*s,y+120*s); c.quadraticCurveTo(x+100*s+Math.sin(t*2+1)*8*s,y+40*s,x+50*s,y-60*s); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#8b1e3f'; c.beginPath(); c.moveTo(x-42*s,y-50*s); c.quadraticCurveTo(x-80*s,y+40*s,x-64*s,y+112*s); c.lineTo(x+64*s,y+112*s); c.quadraticCurveTo(x+80*s,y+40*s,x+42*s,y-50*s); c.closePath(); c.fill();
+  // Robe / Rechnerkörper
+  c.fillStyle='#3d2b5a'; c.beginPath(); c.moveTo(x-38*s,y-40*s); c.lineTo(x+38*s,y-40*s); c.lineTo(x+54*s,y+118*s); c.lineTo(x-54*s,y+118*s); c.closePath(); c.fill(); c.stroke();
+  c.strokeStyle='#d4a400'; c.lineWidth=3*s; c.beginPath(); c.moveTo(x,y-40*s); c.lineTo(x,y+118*s); c.stroke();
+  // Tastenfeld auf der Brust
+  const tasten=['7','8','9','÷','4','5','6','×','1','2','3','−'];
+  c.font=`bold ${9*s}px Consolas,monospace`; c.textAlign='center'; c.textBaseline='middle';
+  tasten.forEach((tx,i)=>{ const kx=x-27*s+(i%4)*18*s, ky=y-22*s+Math.floor(i/4)*16*s; c.fillStyle=i%4===3?'#d4a400':'#9aa7b8'; rundRect(c,kx-7*s,ky-6*s,14*s,12*s,3*s); c.fill(); c.fillStyle='#111'; c.fillText(tx,kx,ky+1); });
+  // Arme mit Krallenhänden
+  const hebe=pose==='lacht'?-0.9+Math.sin(t*6)*0.15:(pose==='wut'?-0.5:0.2);
+  for(const sx of [-1,1]){
+    c.save(); c.translate(x+sx*40*s,y-30*s); c.rotate(sx*(0.5+hebe));
+    c.strokeStyle='#111'; c.lineWidth=4*s; c.fillStyle='#3d2b5a'; c.beginPath(); c.moveTo(-9*s,0); c.lineTo(9*s,0); c.lineTo(7*s,62*s); c.lineTo(-7*s,62*s); c.closePath(); c.fill(); c.stroke();
+    c.fillStyle='#7d8a99'; for(let f=-1;f<=1;f++){ c.beginPath(); c.moveTo(f*5*s,60*s); c.lineTo(f*9*s,80*s); c.lineTo(f*5*s+3*s,62*s); c.fill(); c.stroke(); }
+    c.restore();
+  }
+  // Kopf: Rechner-Display
+  c.fillStyle='#5b6577'; c.strokeStyle='#111'; c.lineWidth=4*s; rundRect(c,x-40*s,y-108*s,80*s,70*s,10*s); c.fill(); c.stroke();
+  const kaputt=pose==='besiegt';
+  c.fillStyle=kaputt?(Math.floor(t*8)%2?'#ff6b6b':'#b8d8a0'):'#b8d8a0'; rundRect(c,x-32*s,y-100*s,64*s,42*s,5*s); c.fill(); c.stroke();
+  c.fillStyle='#1f3318'; c.strokeStyle='#1f3318';
+  if(kaputt){ c.font=`bold ${14*s}px Consolas,monospace`; c.fillText('ERROR',x,y-79*s); c.strokeStyle='#111'; c.lineWidth=2*s; c.beginPath(); c.moveTo(x-30*s,y-96*s); c.lineTo(x-6*s,y-80*s); c.lineTo(x-14*s,y-70*s); c.lineTo(x+10*s,y-60*s); c.stroke(); }
+  else {
+    c.lineWidth=4*s; c.beginPath(); c.moveTo(x-24*s,y-92*s); c.lineTo(x-8*s,y-86*s); c.moveTo(x+24*s,y-92*s); c.lineTo(x+8*s,y-86*s); c.stroke();
+    c.fillRect(x-20*s,y-86*s,8*s,6*s); c.fillRect(x+12*s,y-86*s,8*s,6*s);
+    if(pose==='lacht'){ c.beginPath(); c.moveTo(x-18*s,y-74*s); c.lineTo(x+18*s,y-74*s); c.lineTo(x+10*s,y-63*s); c.lineTo(x-10*s,y-63*s); c.closePath(); c.fill(); }
+    else { c.lineWidth=3*s; c.beginPath(); c.moveTo(x-16*s,y-68*s); c.lineTo(x-6*s,y-72*s); c.lineTo(x+6*s,y-72*s); c.lineTo(x+16*s,y-68*s); c.stroke(); }
+  }
+  // Ziffernkrone
+  c.fillStyle='#ffd23f'; c.strokeStyle='#111'; c.lineWidth=3*s; c.beginPath(); c.moveTo(x-34*s,y-106*s); c.lineTo(x-34*s,y-128*s); c.lineTo(x-17*s,y-114*s); c.lineTo(x,y-134*s); c.lineTo(x+17*s,y-114*s); c.lineTo(x+34*s,y-128*s); c.lineTo(x+34*s,y-106*s); c.closePath(); c.fill(); c.stroke();
+  c.fillStyle='#8b1e3f'; c.font=`bold ${10*s}px Consolas,monospace`; c.fillText('∑',x,y-116*s);
+  // schwebende Ziffern
+  for(let i=0;i<6;i++){ const a=t*0.8+i*1.05, rr=95*s; c.globalAlpha=0.55; c.fillStyle='#b48cff'; c.font=`bold ${14*s}px Consolas,monospace`; c.fillText(['0','1','%','÷','∑','7'][i],x+Math.cos(a)*rr,y-40*s+Math.sin(a)*rr*0.5); }
+  c.globalAlpha=1;
+  c.restore();
+}
+function figurFrosch(c,x,y,s,pose,t){
+  y+=Math.abs(Math.sin(t*2))*-4*s;
+  c.save(); c.strokeStyle='#111'; c.lineWidth=4*s; c.fillStyle='#3e9b4f';
+  c.beginPath(); c.ellipse(x,y,42*s,30*s,0,0,Math.PI*2); c.fill(); c.stroke();
+  for(const sx of [-1,1]){ c.fillStyle='#3e9b4f'; c.beginPath(); c.arc(x+sx*20*s,y-26*s,13*s,0,Math.PI*2); c.fill(); c.stroke(); c.fillStyle='#fff'; c.beginPath(); c.arc(x+sx*20*s,y-27*s,8*s,0,Math.PI*2); c.fill(); c.fillStyle='#111'; c.beginPath(); c.arc(x+sx*20*s,y-26*s,4*s,0,Math.PI*2); c.fill(); }
+  c.fillStyle='#bff0c4'; c.beginPath(); c.ellipse(x,y+10*s,26*s,14*s,0,0,Math.PI*2); c.fill();
+  c.beginPath(); c.arc(x,y-4*s,16*s,0.2,Math.PI-0.2); c.stroke();
+  c.fillStyle='#ffd23f'; c.beginPath(); c.moveTo(x-16*s,y-38*s); c.lineTo(x-10*s,y-52*s); c.lineTo(x,y-42*s); c.lineTo(x+10*s,y-52*s); c.lineTo(x+16*s,y-38*s); c.closePath(); c.fill(); c.stroke();
+  c.restore();
+}
+const FIGUREN={wiki:figurWiKi, info:figurInfo, kal:figurKalkulon, frosch:figurFrosch};
+const KOPF={wiki:-60, info:-44, kal:-130, frosch:-50}; // Kopfhöhe für Sprechblasen-Spitzen (×s)
+
+/* ---------- Hintergründe und Effekte ---------- */
+function rasterpunkte(c,farbe,abst=7,r=1.2){ c.fillStyle=farbe; for(let y=0;y<SH;y+=abst)for(let x=(y/abst)%2*abst/2;x<SW;x+=abst){ c.beginPath(); c.arc(x,y,r,0,Math.PI*2); c.fill(); } }
+function hintergrund(c,bg,t){
+  const [art,nr]=String(bg).split(':');
+  if(art==='zahlen'||art==='grau'||art==='sterne'){
+    const g=c.createLinearGradient(0,0,0,SH);
+    if(art==='sterne'){ g.addColorStop(0,'#1b2a5a'); g.addColorStop(1,'#3b5b9a'); }
+    else { g.addColorStop(0,art==='grau'?'#cfd4dc':'#dff3ff'); g.addColorStop(1,art==='grau'?'#aab2bf':'#f6fbff'); }
+    c.fillStyle=g; c.fillRect(0,0,SW,SH);
+    c.font='bold 22px Consolas,monospace'; c.textAlign='center'; c.textBaseline='middle';
+    for(let i=0;i<28;i++){ const x=(i*97+t*12*(i%3+1))%(SW+60)-30, y=(i*53)%SH; c.fillStyle=art==='sterne'?'rgba(255,255,255,.15)':'rgba(34,120,168,.13)'; c.fillText(['1','2','3','+','=','7','∑','%','0','9'][i%10],x,y); }
+    if(art==='sterne'){ for(let i=0;i<40;i++){ const x=(i*131)%SW, y=(i*71)%(SH*0.7); c.globalAlpha=0.4+0.6*Math.abs(Math.sin(t*2+i)); c.fillStyle='#fff7c2'; sternPfad(c,x,y,4,1.8); c.fill(); } c.globalAlpha=1; }
+    // Hügel
+    c.fillStyle=art==='grau'?'#8f99a8':(art==='sterne'?'#24406e':'#9fd88a'); c.beginPath(); c.ellipse(SW*0.25,SH+40,260,120,0,Math.PI,0); c.fill();
+    c.fillStyle=art==='grau'?'#7d8796':(art==='sterne'?'#1c3358':'#86c972'); c.beginPath(); c.ellipse(SW*0.8,SH+50,280,110,0,Math.PI,0); c.fill();
+  } else if(art==='nacht'||art==='turm'){
+    const g=c.createLinearGradient(0,0,0,SH); g.addColorStop(0,'#1a0f2e'); g.addColorStop(1,'#43245e'); c.fillStyle=g; c.fillRect(0,0,SW,SH);
+    rasterpunkte(c,'rgba(255,255,255,.05)',8,1.3);
+    c.font='bold 18px Consolas,monospace'; c.textAlign='center';
+    for(let i=0;i<22;i++){ const x=(i*61)%SW, y=((i*37)+t*40*(1+i%3))%(SH+40)-20; c.fillStyle='rgba(180,140,255,.25)'; c.fillText(['0','1','÷','%','∑'][i%5],x,y); }
+    if(art==='turm'){ c.fillStyle='#0f0820'; c.beginPath(); c.moveTo(SW*0.62,SH); c.lineTo(SW*0.66,40); c.lineTo(SW*0.74,10); c.lineTo(SW*0.82,40); c.lineTo(SW*0.86,SH); c.fill(); for(let i=0;i<5;i++){ c.fillStyle=Math.sin(t*3+i)>0?'#ffd23f':'#b48cff'; c.fillRect(SW*0.715,70+i*50,14,20); } }
+  } else if(art==='welt'){
+    const W=WELTEN[+nr].farben;
+    const himmel={baum:['#9fd8ff','#e6f6ff'],kaktus:['#ffd59a','#fff1d6'],tanne:['#22364a','#3e5d4a'],kristall:['#1a1530','#3a3050'],schilf:['#5d6b5a','#9aa88c'],saeule:['#bcd6ff','#f4f8ff'],basalt:['#3a1408','#a8391a']}[W.hind];
+    const g=c.createLinearGradient(0,0,0,SH); g.addColorStop(0,himmel[0]); g.addColorStop(1,himmel[1]); c.fillStyle=g; c.fillRect(0,0,SW,SH);
+    c.fillStyle=W.boden; c.fillRect(0,SH*0.72,SW,SH*0.28); c.fillStyle=W.boden2; for(let x=0;x<SW;x+=40) c.fillRect(x,SH*0.72,20,SH*0.28);
+    c.fillStyle='rgba(0,0,0,.15)'; c.fillRect(0,SH*0.72,SW,4);
+  } else if(art==='erinnerung'){
+    c.fillStyle='#f3e2c0'; c.fillRect(0,0,SW,SH); rasterpunkte(c,'rgba(140,100,50,.18)',6,1.4);
+  } else { // weiss / speed / schock
+    c.fillStyle='#fff'; c.fillRect(0,0,SW,SH);
+  }
+}
+function effekt(c,fx,t){
+  for(const f of fx||[]){
+    if(f==='speed'){ c.strokeStyle='rgba(0,0,0,.55)'; for(let i=0;i<70;i++){ const a=i/70*Math.PI*2+Math.sin(i*7.3)*0.05, r1=130+((i*37+t*240)%60), r2=Math.max(SW,SH); c.lineWidth=1+(i%3); c.beginPath(); c.moveTo(SW/2+Math.cos(a)*r1,SH/2+Math.sin(a)*r1*0.8); c.lineTo(SW/2+Math.cos(a)*r2,SH/2+Math.sin(a)*r2); c.stroke(); } }
+    if(f==='schock'){ c.fillStyle='rgba(255,255,255,0)'; c.strokeStyle='rgba(20,20,20,.8)'; c.lineWidth=3; for(let i=0;i<24;i++){ const a=i/24*Math.PI*2, r1=150+Math.sin(t*20+i)*8; c.beginPath(); c.moveTo(SW/2+Math.cos(a)*r1,SH/2+Math.sin(a)*r1*0.7); c.lineTo(SW/2+Math.cos(a+0.06)*(r1+70),SH/2+Math.sin(a+0.06)*(r1+70)*0.7); c.lineTo(SW/2+Math.cos(a+0.13)*r1,SH/2+Math.sin(a+0.13)*r1*0.7); c.stroke(); } }
+    if(f==='blitz'&&Math.floor(t*3)%3===0){ c.fillStyle='rgba(255,255,255,.35)'; c.fillRect(0,0,SW,SH); c.strokeStyle='#fff7a8'; c.lineWidth=4; c.beginPath(); let x=SW*0.3+Math.sin(Math.floor(t*3))*120, y=0; c.moveTo(x,y); while(y<SH*0.6){ x+=(Math.random()-.5)*50; y+=30; c.lineTo(x,y);} c.stroke(); }
+    if(f==='glitzer'){ for(let i=0;i<18;i++){ const x=(i*97)%SW, y=(i*61+Math.sin(t+i)*10)%SH; c.globalAlpha=Math.max(0,Math.sin(t*3+i*1.7)); c.fillStyle='#ffd23f'; sternPfad(c,x,y,7,2.5); c.fill(); } c.globalAlpha=1; }
+    if(f==='herzen'){ for(let i=0;i<10;i++){ const x=(i*71+30)%SW, y=SH-((t*40+i*47)%(SH+30)); c.globalAlpha=0.75; c.fillStyle='#ff6b8a'; c.font='22px system-ui'; c.textAlign='center'; c.fillText('♥',x+Math.sin(t*2+i)*10,y); } c.globalAlpha=1; }
+    if(f==='regen'){ c.strokeStyle='rgba(120,150,190,.5)'; c.lineWidth=2; for(let i=0;i<60;i++){ const x=(i*53)%SW, y=(i*29+t*320)%SH; c.beginPath(); c.moveTo(x,y); c.lineTo(x-4,y+14); c.stroke(); } }
+    if(f==='vignette'){ const g=c.createRadialGradient(SW/2,SH/2,SH*0.3,SW/2,SH/2,SW*0.7); g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(1,'rgba(0,0,0,.55)'); c.fillStyle=g; c.fillRect(0,0,SW,SH); }
+    if(f==='strahl'){ c.fillStyle='rgba(180,140,255,'+(0.25+0.15*Math.sin(t*8))+')'; c.beginPath(); c.moveTo(SW*0.78,SH*0.25); c.lineTo(SW*0.55,SH*0.2); c.lineTo(SW*0.55,SH*0.75); c.closePath(); c.fill(); }
+  }
+}
+
+/* ---------- Sprechblasen ---------- */
+function umbrechen(c,text,maxB){ const w=text.split(' '), z=[]; let a=''; for(const x of w){ const t=a?a+' '+x:x; if(c.measureText(t).width>maxB&&a){ z.push(a); a=x; } else a=t; } if(a) z.push(a); return z; }
+let SCHRIFT=1;
+const COMIC='bold 16px "Comic Sans MS","Comic Neue","Chalkboard SE","Segoe Print",system-ui,sans-serif';
+function blase(c,b,fig,anteil){
+  if(anteil<=0) return;
+  const sk=Math.min(1,anteil*1.25)*(anteil<0.8?1+Math.sin(anteil*Math.PI)*0.06:1);
+  const art=b.art||'sprech';
+  const px=Math.round((art==='schrei'?19:(art==='kasten'?15:16))*SCHRIFT);
+  c.font=COMIC.replace('16px',px+'px');
+  const maxB=(b.w||(art==='kasten'?SW*0.5:230))*(SCHRIFT>1?1.25:1);
+  const zeilen=umbrechen(c,b.t,maxB); const lh=Math.round((art==='schrei'?22:20)*SCHRIFT);
+  const bw=Math.max(...zeilen.map(z=>c.measureText(z).width))+(art==='kasten'?24:34), bh=zeilen.length*lh+(art==='kasten'?16:24);
+  let bx=b.x*SW, by=b.y*SH; bx=Math.max(6,Math.min(SW-bw-6,bx)); by=Math.max(6,Math.min(SH-bh-6,by));
+  c.save(); c.translate(bx+bw/2,by+bh/2); c.scale(sk,sk); c.translate(-(bx+bw/2),-(by+bh/2));
+  c.lineWidth=3; c.strokeStyle='#111';
+  if(art==='kasten'){ c.fillStyle='#fff3b0'; c.fillRect(bx,by,bw,bh); c.strokeRect(bx,by,bw,bh); }
+  else {
+    // Spitze zum Sprecher
+    if(fig&&art!=='denk'){ const hx=fig.x*SW, hy=fig.y*SH+KOPF[fig.wer]*(fig.s||1)*(fig.wer==='info'?0.8:1); const tx=Math.max(bx+16,Math.min(bx+bw-16,hx)); const unten=hy>by+bh/2; const sy0=unten?by+bh-4:by+4; let zx=hx, zy=hy+(unten?-12:12); const d=Math.hypot(zx-tx,zy-sy0), maxL=46; if(d>maxL){ zx=tx+(zx-tx)/d*maxL; zy=sy0+(zy-sy0)/d*maxL; } c.fillStyle='#fff'; c.beginPath(); c.moveTo(tx-10,sy0); c.lineTo(zx,zy); c.lineTo(tx+10,sy0); c.closePath(); c.fill(); c.stroke(); }
+    if(art==='schrei'){ c.fillStyle='#fff'; c.beginPath(); const n=18; for(let i=0;i<=n*2;i++){ const a=i/(n*2)*Math.PI*2, r=i%2?1:1.16; const px=bx+bw/2+Math.cos(a)*bw/2*r*1.02, py=by+bh/2+Math.sin(a)*bh/2*r*1.12; i?c.lineTo(px,py):c.moveTo(px,py);} c.closePath(); c.fill(); c.stroke(); }
+    else if(art==='denk'){ c.fillStyle='#fff'; for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; c.beginPath(); c.arc(bx+bw/2+Math.cos(a)*bw*0.42,by+bh/2+Math.sin(a)*bh*0.42,Math.min(bw,bh)*0.32,0,Math.PI*2); c.fill(); c.stroke(); } c.beginPath(); c.ellipse(bx+bw/2,by+bh/2,bw/2,bh/2,0,0,Math.PI*2); c.fill(); if(fig){ const hx=fig.x*SW, hy=fig.y*SH+KOPF[fig.wer]*(fig.s||1); for(let k=1;k<=2;k++){ c.beginPath(); c.arc(bx+bw/2+(hx-bx-bw/2)*k*0.3,by+bh+(hy-by-bh)*k*0.3,7-k*2,0,Math.PI*2); c.fill(); c.stroke(); } } }
+    else { c.fillStyle=art==='fluester'?'#f4f4f8':'#fff'; c.beginPath(); c.ellipse(bx+bw/2,by+bh/2,bw/2+6,bh/2+4,0,0,Math.PI*2); c.fill(); if(art==='fluester') c.setLineDash([6,5]); c.stroke(); c.setLineDash([]);
+      c.fillStyle=c.fillStyle; }
+  }
+  c.fillStyle=art==='fluester'?'#555':'#111'; c.textAlign=art==='kasten'?'left':'center'; c.textBaseline='middle';
+  zeilen.forEach((z,i)=>c.fillText(z,art==='kasten'?bx+12:bx+bw/2,by+(art==='kasten'?8:12)+lh*i+lh/2));
+  c.restore();
+}
+
+/* ---------- Die Geschichte ---------- */
+const STORY={
+ prolog:{titel:'Prolog: Der Glücksstern', musik:'story', panels:[
+  {bg:'zahlen', fx:['glitzer'], fig:[{wer:'wiki',x:.36,y:.66,s:1,pose:'froh'},{wer:'info',x:.6,y:.74,s:1,pose:'froh'}], text:[
+    {wer:'erz',t:'Im Reich der Formeln dreht sich alles um Zahlen. Hier lebt WiKi – zusammen mit Info, dem Liebsten, was WiKi auf der Welt hat.',x:.02,y:.03,art:'kasten'},
+    {wer:'info',t:'Papa! Ich hab 1000 Sterne gezählt! Und einer zwinkert mir zu!',x:.6,y:.22},
+    {wer:'wiki',t:'Dann ist das ab heute unser Glücksstern, Info.',x:.05,y:.3}]},
+  {bg:'nacht', fx:['blitz'], fig:[{wer:'wiki',x:.2,y:.72,s:.9,pose:'schreck'},{wer:'info',x:.36,y:.78,s:.9,pose:'angst'},{wer:'kal',x:.74,y:.58,s:1,pose:'lacht'}], text:[
+    {wer:'erz',t:'Doch plötzlich wird der Himmel schwarz wie eine leere Tabelle …',x:.02,y:.03,art:'kasten'},
+    {wer:'kal',t:'HAHAHA! Ein Kind, das so wunderbar zählen kann! Genau das, was mir noch fehlt!',x:.38,y:.16,art:'schrei'}]},
+  {bg:'weiss', fx:['speed','strahl'], fig:[{wer:'wiki',x:.22,y:.74,s:1,pose:'schreck'},{wer:'info',x:.66,y:.42,s:1,pose:'angst'},{wer:'kal',x:.9,y:.6,s:.8,pose:'lacht'}], text:[
+    {wer:'info',t:'PAPAAA!!',x:.5,y:.07,art:'schrei'},
+    {wer:'wiki',t:'INFO! Lass sofort los!',x:.02,y:.2,art:'schrei'}]},
+  {bg:'turm', fx:['vignette'], fig:[{wer:'kal',x:.42,y:.6,s:1,pose:'lacht'},{wer:'info',x:.74,y:.62,s:1,pose:'angst'}], text:[
+    {wer:'kal',t:'Ich bin Lord Kalkulon, Herrscher aller Zahlen! Info wird mein Erbe. Kein Lachen mehr, keine Träume – nur noch Rechnen!',x:.02,y:.05},
+    {wer:'kal',t:'Meine sieben Formel-Wächter werden dich aufhalten, WiKi. Leb wohl!',x:.03,y:.55,art:'sprech'}]},
+  {bg:'grau', fx:['regen','vignette'], fig:[{wer:'wiki',x:.5,y:.68,s:1.1,pose:'traurig'}], text:[
+    {wer:'erz',t:'Zurück bleibt nur Stille. Und am Himmel blinkt einsam der kleine Glücksstern.',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'Ich hab versprochen, immer auf dich aufzupassen …',x:.58,y:.22,art:'denk'}]},
+  {bg:'weiss', fx:['speed','glitzer'], fig:[{wer:'wiki',x:.5,y:.66,s:1.25,pose:'wut'}], text:[
+    {wer:'wiki',t:'Halte durch, Info! Ich hole dich zurück – mit der Macht der Formeln!',x:.04,y:.06,art:'schrei'}]}
+ ]},
+ nach0:{titel:'Kapitel 2: Eine Stimme aus dem Nichts', musik:'boese', panels:[
+  {bg:'welt:0', fig:[{wer:'wiki',x:.4,y:.66,s:1,pose:'schreck'}], text:[
+    {wer:'erz',t:'Graf Zellula ist besiegt. Doch von Info fehlt jede Spur …',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'Info? INFO?! Wo bist du?',x:.55,y:.2,art:'schrei'}]},
+  {bg:'turm', fx:['vignette'], fig:[{wer:'kal',x:.4,y:.6,s:1,pose:'lacht'},{wer:'info',x:.75,y:.7,s:1,pose:'traurig'}], text:[
+    {wer:'kal',t:'Ach, WiKi! Info lernt gerade Prozentrechnen. Statt mit Freunden zu spielen. Viel nützlicher!',x:.02,y:.05},
+    {wer:'info',t:'Papa … hier ist alles so kalt und grau …',x:.56,y:.3,art:'fluester'}]},
+  {bg:'weiss', fx:['speed'], fig:[{wer:'wiki',x:.5,y:.66,s:1.2,pose:'wut'}], text:[
+    {wer:'wiki',t:'Ich komme, Info! Keine Wüste der Welt hält mich auf!',x:.06,y:.06,art:'schrei'}]}
+ ]},
+ nach1:{titel:'Kapitel 3: Das Lagerfeuer', musik:'story', panels:[
+  {bg:'welt:2', fx:['glitzer','vignette'], fig:[{wer:'wiki',x:.45,y:.68,s:1,pose:'traurig'}], text:[
+    {wer:'erz',t:'Im Summenwald wird es Nacht. WiKi sitzt allein am Lagerfeuer.',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'Info hat immer gesagt: Zusammen zählt man doppelt so schnell …',x:.55,y:.2,art:'denk'}]},
+  {bg:'erinnerung', fx:['herzen'], fig:[{wer:'wiki',x:.38,y:.66,s:.95,pose:'froh'},{wer:'info',x:.62,y:.72,s:.95,pose:'jubel'}], text:[
+    {wer:'erz',t:'Damals …',x:.02,y:.03,art:'kasten'},
+    {wer:'info',t:'Papa, warum ist 1 + 1 bei uns immer mehr als 2?',x:.58,y:.16},
+    {wer:'wiki',t:'Weil wir zusammen sind, Info.',x:.03,y:.26}]},
+  {bg:'welt:2', fx:['glitzer'], fig:[{wer:'wiki',x:.5,y:.66,s:1.15,pose:'wut'}], text:[
+    {wer:'wiki',t:'Ich gebe nicht auf. Niemals.',x:.08,y:.12,art:'sprech'}]}
+ ]},
+ nach2:{titel:'Kapitel 4: Kein Gefühl, nur Ergebnis', musik:'boese', panels:[
+  {bg:'turm', fx:['vignette'], fig:[{wer:'kal',x:.38,y:.6,s:1,pose:'wut'},{wer:'info',x:.75,y:.72,s:1,pose:'angst'}], text:[
+    {wer:'kal',t:'Ein Erbe braucht keine Gefühle, Info. Nur Ergebnisse!',x:.02,y:.05},
+    {wer:'info',t:'Aber … Papa sagt, Gefühle zählen auch …',x:.55,y:.32,art:'fluester'}]},
+  {bg:'nacht', fx:['schock'], fig:[{wer:'kal',x:.5,y:.6,s:1.15,pose:'wut'}], text:[
+    {wer:'kal',t:'SCHWEIG! Gefühle kann man nicht berechnen! Also zählen sie NICHT!',x:.1,y:.06,art:'schrei'}]},
+  {bg:'welt:3', fx:['glitzer','vignette'], fig:[{wer:'wiki',x:.5,y:.68,s:1,pose:'schreck'}], text:[
+    {wer:'erz',t:'Tief in den Zählhöhlen hallt ein leises Echo …',x:.02,y:.03,art:'kasten'},
+    {wer:'info',t:'… Papa …?',x:.7,y:.18,art:'fluester'},
+    {wer:'wiki',t:'Info! Ich hab dich gehört! Ich bin ganz nah!',x:.03,y:.24,art:'schrei'}]}
+ ]},
+ nach3:{titel:'Kapitel 5: Verbunden', musik:'story', panels:[
+  {bg:'welt:4', fx:['regen','vignette'], fig:[{wer:'wiki',x:.42,y:.7,s:1,pose:'traurig'}], text:[
+    {wer:'erz',t:'Die Kettensümpfe sind dunkel und schwer. WiKi ist erschöpft.',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'Was, wenn ich zu spät komme …?',x:.55,y:.22,art:'denk'}]},
+  {bg:'welt:4', fig:[{wer:'wiki',x:.3,y:.7,s:.9,pose:'traurig'},{wer:'frosch',x:.7,y:.74,s:1,pose:'froh'}], text:[
+    {wer:'frosch',t:'Quak! Weißt du, was das Stärkste an einer Kette ist? Die Verbindung!',x:.46,y:.06},
+    {wer:'frosch',t:'Und du und Info, ihr seid verbunden – stärker als jedes &-Zeichen.',x:.4,y:.38}]},
+  {bg:'weiss', fx:['herzen','glitzer'], fig:[{wer:'wiki',x:.5,y:.66,s:1.15,pose:'jubel'}], text:[
+    {wer:'wiki',t:'Danke, Ferdinand! Dann verkette ich jetzt meinen Mut mit meiner Hoffnung!',x:.05,y:.06,art:'schrei'}]}
+ ]},
+ nach4:{titel:'Kapitel 6: Kalkulons Erbe', musik:'boese', panels:[
+  {bg:'turm', fx:['vignette'], fig:[{wer:'info',x:.42,y:.64,s:1.2,pose:'hypno'},{wer:'kal',x:.78,y:.56,s:.9,pose:'lacht'}], text:[
+    {wer:'info',t:'Ich … bin … Kalkulons Erbe. Gefühle: 0. Ergebnisse: 100 Prozent.',x:.02,y:.06,art:'sprech'},
+    {wer:'kal',t:'Perfekt! Fast fertig!',x:.6,y:.05,art:'schrei'}]},
+  {bg:'weiss', fx:['schock'], fig:[{wer:'wiki',x:.5,y:.64,s:1.2,pose:'schreck'}], text:[
+    {wer:'wiki',t:'Nein … Info … das bist nicht du!',x:.1,y:.06,art:'schrei'}]},
+  {bg:'welt:5', fig:[{wer:'wiki',x:.5,y:.66,s:1.1,pose:'wut'}], text:[
+    {wer:'erz',t:'Über den Wolken wartet das Schloss der Bedingungen.',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'WENN Kalkulon glaubt, dass ich aufgebe – DANN hat er sich verrechnet!',x:.04,y:.22,art:'sprech'}]}
+ ]},
+ nach5:{titel:'Kapitel 7: Eine einzelne Träne', musik:'story', panels:[
+  {bg:'welt:6', fig:[{wer:'wiki',x:.32,y:.68,s:1,pose:'wut'}], text:[
+    {wer:'erz',t:'Hinter dem glühenden Verweis-Vulkan ragt Kalkulons Rechenturm in den Himmel.',x:.02,y:.03,art:'kasten'},
+    {wer:'wiki',t:'Da ist er. Da ist Info.',x:.5,y:.24}]},
+  {bg:'turm', fx:['vignette'], fig:[{wer:'info',x:.5,y:.64,s:1.3,pose:'traurig'}], text:[
+    {wer:'erz',t:'Ganz oben im Turm rollt eine einzelne Träne über Infos Wange.',x:.02,y:.03,art:'kasten'},
+    {wer:'info',t:'… Glücksstern …?',x:.62,y:.24,art:'fluester'}]},
+  {bg:'weiss', fx:['speed'], fig:[{wer:'wiki',x:.5,y:.66,s:1.2,pose:'wut'}], text:[
+    {wer:'wiki',t:'Nur noch ein Wächter! Info, ich bin gleich bei dir!',x:.06,y:.06,art:'schrei'}]}
+ ]},
+ nach6:{titel:'Finale: Der Rechenturm', musik:'boese', panels:[
+  {bg:'turm', fx:['blitz','vignette'], fig:[{wer:'wiki',x:.18,y:.72,s:.9,pose:'wut'},{wer:'kal',x:.62,y:.58,s:1.1,pose:'lacht'}], text:[
+    {wer:'kal',t:'Willkommen in meinem Rechenturm, WiKi. Du hast dich weit durchgerechnet … für so einen kleinen Wert.',x:.3,y:.04}]},
+  {bg:'nacht', fx:['vignette'], fig:[{wer:'kal',x:.36,y:.58,s:1,pose:'lacht'},{wer:'info',x:.76,y:.66,s:1.1,pose:'hypno'}], text:[
+    {wer:'kal',t:'Sieh dein Kind an! Perfekt berechnet. Info, sag deinem alten Papa Lebewohl.',x:.02,y:.04},
+    {wer:'info',t:'Lebe … wohl …',x:.62,y:.3,art:'fluester'}]},
+  {bg:'weiss', fx:['speed','glitzer'], fig:[{wer:'wiki',x:.5,y:.66,s:1.25,pose:'wut'}], text:[
+    {wer:'wiki',t:'Du kannst alles berechnen, Kalkulon – nur nicht, wie sehr ich mein Kind liebe!',x:.03,y:.05,art:'schrei'}]}
+ ]},
+ epilog:{titel:'Epilog: Zusammen zählt man doppelt', musik:'epilog', panels:[
+  {bg:'weiss', fx:['schock','blitz'], fig:[{wer:'kal',x:.5,y:.6,s:1.1,pose:'besiegt'}], text:[
+    {wer:'kal',t:'ERROR! ERROR! Diese Formel … ist größer als jede Zahl!',x:.05,y:.05,art:'schrei'}]},
+  {bg:'zahlen', fig:[{wer:'wiki',x:.34,y:.68,s:1,pose:'traurig'},{wer:'info',x:.64,y:.74,s:1.05,pose:'schreck'}], text:[
+    {wer:'info',t:'Papa …? Bist du das wirklich?',x:.56,y:.16},
+    {wer:'wiki',t:'Ich bin hier, Info. Ich war die ganze Zeit bei dir.',x:.02,y:.22}]},
+  {bg:'zahlen', fx:['herzen','glitzer'], fig:[{wer:'wiki',x:.43,y:.66,s:1.1,pose:'umarmen'},{wer:'info',x:.58,y:.72,s:1.1,pose:'froh'}], text:[
+    {wer:'erz',t:'Und zum ersten Mal seit langer Zeit lacht Info wieder.',x:.02,y:.03,art:'kasten'},
+    {wer:'info',t:'Ich hab unseren Glücksstern nie vergessen!',x:.58,y:.2}]},
+  {bg:'zahlen', fig:[{wer:'kal',x:.5,y:.76,s:1,pose:'klein'},{wer:'wiki',x:.2,y:.68,s:.85,pose:'froh'},{wer:'info',x:.8,y:.74,s:.85,pose:'froh'}], text:[
+    {wer:'kal',t:'Ich … wollte doch nur jemanden, der mit mir rechnet …',x:.28,y:.08,art:'fluester'},
+    {wer:'info',t:'Dann rechne doch mit uns! Zusammen zählt man doppelt so schnell!',x:.5,y:.36}]},
+  {bg:'sterne', fx:['glitzer'], fig:[{wer:'wiki',x:.38,y:.7,s:.9,pose:'froh'},{wer:'info',x:.6,y:.75,s:.9,pose:'froh'},{wer:'kal',x:.8,y:.8,s:.8,pose:'klein'}], text:[
+    {wer:'erz',t:'Zahlen sind schön. Aber am schönsten ist es, sie gemeinsam zu zählen. – ENDE –',x:.02,y:.03,art:'kasten'}]}
+ ]}
+};
+
+/* ---------- Abspielen ---------- */
+let storyRaf=null;
+function zwischensequenz(key,danach){
+  stoppeAlles();
+  const S=STORY[key]; if(!S){ danach(); return; }
+  SCHRIFT=(app.clientWidth||900)<600?1.4:1;
+  musik(S.musik);
+  app.innerHTML=`
+  <div class="manga">
+    <div class="mangakopf"><b>${esc(S.titel)}</b>${tonKnopf()}</div>
+    <div class="panelrahmen" id="prahmen"><canvas id="scv" width="${SW}" height="${SH}"></canvas></div>
+    ${(app.clientWidth||900)<600?'<p class="klein" style="margin:6px 0 0;text-align:center">📱 Tipp: Handy quer halten</p>':''}
+    <div class="mangafuss"><span id="pnr"></span><button class="btn" id="sweiter">Weiter ▶</button><button class="btn zweit" id="sskip">⏭ Überspringen</button></div>
+  </div>`;
+  const cv=document.getElementById('scv'), c=cv.getContext('2d');
+  let i=0, start=performance.now();
+  const ende=()=>{ cancelAnimationFrame(storyRaf); storyRaf=null; document.onkeydown=null; danach(); };
+  const panelZeit=()=>(performance.now()-start)/1000;
+  const fertig=()=>{ const p=S.panels[i]; return panelZeit()>0.35+p.text.length*0.9; };
+  const weiter=()=>{
+    if(!fertig()){ start=performance.now()-60000; return; } // alle Blasen sofort zeigen
+    i++; if(i>=S.panels.length){ ende(); return; }
+    start=performance.now(); zeige();
+  };
+  const zeige=()=>{
+    document.getElementById('pnr').textContent=(i+1)+' / '+S.panels.length;
+    document.getElementById('sweiter').textContent=i===S.panels.length-1?'Weiter ▶▶':'Weiter ▶';
+    const r=document.getElementById('prahmen'); r.classList.remove('neu'); void r.offsetWidth; r.classList.add('neu');
+    r.style.transform=`rotate(${(i%2?0.6:-0.6)}deg)`;
+    if(S.panels[i].fx&&S.panels[i].fx.includes('schock')) sfx('falsch'); else if(S.panels[i].fx&&S.panels[i].fx.includes('speed')) sfx('schwert');
+  };
+  function anim(ts){
+    const p=S.panels[i], t=ts/1000, pz=panelZeit();
+    const zoom=1+Math.min(1,pz/6)*0.04;
+    c.save(); c.translate(SW/2,SH/2); c.scale(zoom,zoom); c.translate(-SW/2,-SH/2);
+    hintergrund(c,p.bg,t);
+    effekt(c,(p.fx||[]).filter(f=>f!=='vignette'),t);
+    for(const f of p.fig) FIGUREN[f.wer](c,f.x*SW,f.y*SH,f.s||1,f.pose,t);
+    if((p.fx||[]).includes('vignette')) effekt(c,['vignette'],t);
+    c.restore();
+    p.text.forEach((b,k)=>{ const fig=p.fig.find(f=>f.wer===b.wer); blase(c,b,fig,(pz-0.35-k*0.9)/0.3); });
+    // Panelrahmen
+    c.lineWidth=8; c.strokeStyle='#111'; c.strokeRect(4,4,SW-8,SH-8);
+    storyRaf=requestAnimationFrame(anim);
+  }
+  document.getElementById('sweiter').onclick=weiter;
+  document.getElementById('sskip').onclick=ende;
+  cv.addEventListener('pointerdown',e=>{e.preventDefault(); weiter();});
+  document.onkeydown=e=>{ if(e.code==='Space'||e.code==='Enter'||e.code==='ArrowRight'){ e.preventDefault(); weiter(); } if(e.code==='Escape'){ e.preventDefault(); ende(); } };
+  zeige(); storyRaf=requestAnimationFrame(anim);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
 
 /* =====================================================================
    WiKi Quest – Spiellogik
@@ -483,7 +961,7 @@ function codeLesen(code){
    BILDSCHIRME
    ===================================================================== */
 let laufend=null; // aktuelle Welt-Instanz
-function stoppeAlles(){ if(laufend){ laufend.stopp(); laufend=null; } if(kampfRaf){cancelAnimationFrame(kampfRaf);kampfRaf=null;} document.onkeydown=null; document.onkeyup=null; schliesseOverlay(); }
+function stoppeAlles(){ if(laufend){ laufend.stopp(); laufend=null; } if(kampfRaf){cancelAnimationFrame(kampfRaf);kampfRaf=null;} if(typeof storyRaf!=='undefined'&&storyRaf){cancelAnimationFrame(storyRaf);storyRaf=null;} document.onkeydown=null; document.onkeyup=null; schliesseOverlay(); }
 function tonZeile(){ return `<div style="text-align:right;margin-bottom:6px">${tonKnopf()}</div>`; }
 
 function titel(){
@@ -494,7 +972,7 @@ function titel(){
     <canvas id="titelwiki" width="54" height="63"></canvas>
     <h2>WiKi Quest</h2>
     <div class="unter">Das Reich der Formeln</div>
-    <p style="max-width:520px;margin:0 auto 14px">Fehlerteufel haben die sieben Zauberformeln gestohlen! Kämpfe dich mit WiKi durch fantastische Welten, sammle Magiebausteine und besiege die Bosse mit echter Excel-Magie.</p>
+    <p style="max-width:520px;margin:0 auto 14px">Der böse Lord Kalkulon hat WiKis Kind Info entführt! Kämpfe dich mit WiKi durch sieben fantastische Länder, sammle Magiebausteine und besiege Kalkulons Wächter mit der Macht der Formeln.</p>
     <button class="btn" id="neu">⚔️ Neues Spiel</button>
     <button class="btn zweit" id="tut">📖 Tutorial ansehen</button>
     <div class="codezeile"><input id="codein" placeholder="WQ-XXXXXX-XX" maxlength="13" autocomplete="off" spellcheck="false"><button class="btn gold" id="codeok">Code laden</button></div>
@@ -503,22 +981,22 @@ function titel(){
   </div>`;
   document.getElementById('titelwiki').getContext('2d').drawImage(SPRITES.froh,0,0);
   document.getElementById('neu').onclick=()=>{ zeigeOverlay(`<h3>Tutorial?</h3><p>Möchtest du vor dem ersten Level kurz lernen, wie das Spiel funktioniert?</p><button class="btn" id="mitTut">Ja, Tutorial zeigen</button><button class="btn zweit" id="ohneTut">Überspringen, direkt los!</button>`);
-    document.getElementById('mitTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); tutorial(0,true); };
-    document.getElementById('ohneTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); levelIntro(); };
+    document.getElementById('mitTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); zwischensequenz('prolog',()=>tutorial(0,true)); };
+    document.getElementById('ohneTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); zwischensequenz('prolog',levelIntro); };
   };
   document.getElementById('tut').onclick=()=>tutorial(0,false);
   const laden=()=>{ const st=codeLesen(document.getElementById('codein').value); if(!st){ document.getElementById('codemeld').textContent='Dieser Code ist ungültig. Prüfe ihn bitte noch einmal.'; return; }
-    SP={...neuerSpielstand(st.level),...st,hp:st.maxHp,tokens:[],code:codeErzeugen(st)}; levelIntro(); };
+    SP={...neuerSpielstand(st.level),...st,hp:st.maxHp,tokens:[],code:codeErzeugen(st)}; st.level>0?zwischensequenz('nach'+(st.level-1),levelIntro):levelIntro(); };
   document.getElementById('codeok').onclick=laden;
   document.getElementById('codein').addEventListener('keydown',e=>{ if(e.key==='Enter')laden(); });
 }
 
 const TUTORIAL=[
-  {bild:'👋', titel:'Hallo, ich bin WiKi!', text:'<p>Im Reich der Formeln ist etwas Schlimmes passiert: Sieben fiese Bosse haben die Zauberformeln gestohlen und sie in einzelne <b>Magiebausteine</b> zerlegt. Die Monster tragen sie jetzt mit sich herum.</p><p>Hilf mir, die Bausteine einzusammeln und die Bosse mit Excel-Magie zu besiegen!</p>'},
+  {bild:'👋', titel:'Hallo, ich bin WiKi!', text:'<p>Lord Kalkulon hat mein Kind Info entführt! Sieben fiese Wächter versperren mir den Weg zu seinem Rechenturm. Ihre Zauberformeln sind in einzelne <b>Magiebausteine</b> zerfallen, und die Monster tragen sie mit sich herum.</p><p>Hilf mir, die Bausteine einzusammeln, die Wächter mit Excel-Magie zu besiegen und Info zu retten!</p>'},
   {bild:'🕹️', titel:'Laufen und kämpfen', text:'<p><b>Am Computer:</b> Laufen mit den Pfeiltasten oder <b>W A S D</b>. Schwert: <b>Leertaste</b>. Feuerball: <b>F</b>. Große Karte: <b>M</b>. Inventar: <b>I</b>.</p><p><b>Am Handy:</b> Mit dem Finger auf dem Spielfeld ziehen, dann läuft WiKi in diese Richtung. Darunter gibt es Knöpfe für <b>⚔️ Schwert</b>, <b>🔥 Feuerball</b>, <b>🗺️ Karte</b> und <b>🎒 Inventar</b>.</p><p>🔥 Der <b>Feuerball</b> fliegt dreimal so weit wie dein Schwert reicht, macht aber nur 2 Schaden und muss kurz nachladen. 🗺️ Die <b>Karte</b> oben rechts deckt sich auf, während du die Welt erkundest, und zeigt dir dort auch die Monster.</p>'},
   {bild:'🎁', titel:'Loot!', text:'<p>Besiegte Monster lassen manchmal etwas fallen:</p><p>✨ <b>Magiebausteine</b>: Teile der Zauberformel<br>🪙 <b>Münzen</b>: für den Shop<br>❤️ <b>Herzen</b>: heilen dich<br>⚔️ <b>Waffen</b>: ein stärkeres Schwert<br>⛑️ <b>Rüstung</b>: WiKi zieht sie sofort an und nimmt weniger Schaden<br>👟 <b>Schnelle Schuhe</b>: WiKi läuft schneller<br>💚 <b>Extraleben</b>: ganz selten!</p><p>Es tauchen so lange Monster auf, bis alle Bausteine eines Levels gefunden sind.</p>'},
   {bild:'❗', titel:'Bewohner mit Fragen', text:'<p>Bewohner mit einem <b>!</b> über dem Kopf stellen dir eine Excel-Frage. Geh zu ihnen hin und drück die Leertaste (Handy: ⚔️).</p><p>Nur bei der <b>richtigen Antwort</b> bekommst du eine Belohnung, oft sogar einen Magiebaustein. Du hast nur <b>einen Versuch</b>!</p>'},
-  {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Im Bosskampf wirkst du Magie: Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an, so dass die Excel-Formel entsteht. <b>Je schneller, desto mehr Schaden!</b> Ein Baustein in der falschen Reihenfolge kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
+  {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Vor jedem Bosskampf wählst du die Schwierigkeit: <b>🟢 Einfach</b> (Multiple-Choice-Fragen, 20 🪙), <b>🟡 Mittel</b> (die Hälfte der Formel ist vorgegeben, 40 🪙) oder <b>🔴 Schwer</b> (die ganze Formel selbst bauen, 60 🪙).</p><p>Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an. <b>Je schneller, desto mehr Schaden!</b> Ein falscher Baustein kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
   {bild:'🔑', titel:'Leben, Shop und Codes', text:'<p>Du hast <b>3 Leben</b> (plus Extraleben). Sind alle weg, geht es zurück zu Level 1.</p><p>Nach jedem Boss kannst du im <b>Shop</b> Münzen ausgeben: Extraleben, Herzen, Waffen und <b>Hinweis-Schriftrollen</b> für den nächsten Bosskampf.</p><p>Danach bekommst du einen <b>Code</b>. Mit ihm kommst du jederzeit mit deiner Ausrüstung zu diesem Level zurück. Schreib ihn dir auf!</p>'}
 ];
 function tutorial(i,danachSpiel){
@@ -545,10 +1023,10 @@ function levelIntro(){
   app.innerHTML=`
   <div class="karte">
     ${tonZeile()}
-    <div class="klein">Level ${SP.level+1} von ${WELTEN.length} · Thema: ${L.thema}</div>
+    <div class="klein">${L.finale?'Finale':'Level '+(SP.level+1)+' von '+ANZ_WELTEN} · Thema: ${L.thema}</div>
     <h2>${L.name}</h2>
     <p>${L.story}</p>
-    <p>✨ Sammle <b>${L.formel.tokens.length} Magiebausteine</b>, dann öffnet sich das Portal zu <b>${L.boss.name}</b>.</p>
+    ${L.finale?'<p>⚔️ Hier gibt es keine Monster mehr – nur noch den Endkampf gegen <b>Lord Kalkulon</b>.</p>':`<p>✨ Sammle <b>${L.formel.tokens.length} Magiebausteine</b>, dann öffnet sich das Portal zu <b>${L.boss.name}</b>.</p>`}
     <div class="inv">
       <div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>
       <div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>🪙 Münzen: <b>${SP.coins}</b></div>
@@ -556,10 +1034,10 @@ function levelIntro(){
       ${SP.rollen?`<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>`:''}
     </div>
     ${SP.code?`<p class="klein">Dein Code für dieses Level: <code>${SP.code}</code></p>`:''}
-    <button class="btn" id="los">Abenteuer starten!</button>
+    <button class="btn" id="los">${L.finale?'⚔️ Zum Endkampf!':'Abenteuer starten!'}</button>
     <button class="btn zweit" id="ztitel">Zum Startbildschirm</button>
   </div>`;
-  document.getElementById('los').onclick=()=>welt();
+  document.getElementById('los').onclick=()=>{ if(L.finale){ SP.tokens=L.formel.tokens.map((t,i)=>({idx:i,text:t})); bossKampf(); } else welt(); };
   document.getElementById('ztitel').onclick=()=>titel();
 }
 
@@ -719,7 +1197,7 @@ function welt(){
   }
   function feuerball(){
     if(pause||ende||pl.feuerCool>0) return;
-    pl.feuerCool=1.1; sfx('feuer');
+    pl.feuerCool=1.65; sfx('feuer');
     const reichweite=WAFFEN[SP.waffe].reichweite*3+12;
     geschosse.push({x:pl.x+pl.dir.x*14,y:pl.y+pl.dir.y*10,vx:pl.dir.x*300,vy:pl.dir.y*300,rest:reichweite,t:0});
   }
@@ -1051,7 +1529,7 @@ function welt(){
     feld('✨ '+SP.tokens.length+'/'+L.formel.tokens.length,alleDa()?'#7dff9a':'#d7c4ff');
     if(VW>=500){ if(SP.ruestung) feld('⛑️','#fff'); if(SP.schuhe) feld('👟','#fff'); }
     // Feuerball-Ladeanzeige
-    const fb=Math.max(0,pl.feuerCool)/1.1; c.fillStyle='#ff9f1c'; c.beginPath(); c.arc(x+8,15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.lineTo(x+8,15); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText('🔥',x+8,16); c.textAlign='left'; x+=24;
+    const fb=Math.max(0,pl.feuerCool)/1.65; c.fillStyle='#ff9f1c'; c.beginPath(); c.arc(x+8,15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.lineTo(x+8,15); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText('🔥',x+8,16); c.textAlign='left'; x+=24;
     c.textAlign='right'; c.fillStyle='#9fb0c8'; c.font='bold 11px system-ui'; if(x<VW-150) c.fillText('Level '+(SP.level+1)+': '+L.name,VW-8,15);
   }
 
@@ -1164,11 +1642,20 @@ function bossZeichnen(c,b,t,treffer,lacht){
   if(b.hut==='helm'){ c.fillStyle='#7d8a99'; c.beginPath(); c.ellipse(cx,top+12,r*.75,28,0,Math.PI,0); c.fill(); c.fillStyle='#5b6577'; c.fillRect(cx-4,top-18,8,30); c.fillStyle='#e8394a'; c.beginPath(); c.ellipse(cx,top-20,8,12,0,0,Math.PI*2); c.fill(); }
 }
 
+function tabelleBoss(t){
+  if(!t) return '';
+  return `<div class="btab"><table><tr><th></th>${t.kopf.map(k=>`<th>${k}</th>`).join('')}</tr>${t.zeilen.map((z,i)=>`<tr><th>${i+1}</th>${z.map(v=>`<td class="${v==='?'?'ziel':''}">${v==='?'?'?':esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+const MODI={
+  einfach:{name:'Einfach', farbe:'#2f9e44', icon:'🟢', lohn:20, text:'Multiple-Choice-Fragen beantworten'},
+  mittel:{name:'Mittel', farbe:'#e8a400', icon:'🟡', lohn:40, text:'Formel bauen – die Hälfte der Bausteine ist schon vorgegeben'},
+  schwer:{name:'Schwer', farbe:'#e03131', icon:'🔴', lohn:60, text:'die ganze Formel selbst bauen'}
+};
 function bossKampf(){
   stoppeAlles();
   const L=WELTEN[SP.level], B={...WELTEN[SP.level].boss}, n=L.formel.tokens.length;
-  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp; SP.schadenRest=0; musik('boss');
-  const K={hp:B.hp,phase:'intro',gebaut:[],start:0,zeit:0,treffer:0,lacht:0,t:0,fehlerRunde:0};
+  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp; SP.schadenRest=0; musik(L.finale?'finale':'boss');
+  const K={hp:B.hp,phase:'intro',modus:null,gebaut:[],vorgabe:new Set(),start:0,treffer:0,lacht:0,t:0,fehlerRunde:0,fragen:[],frageNr:0};
   app.innerHTML=`
   <div class="kampf" id="kampf">
     <div class="kopf">${tonKnopf()}<b>${esc(B.name)}</b><span class="klein" style="color:#cbb8ff">${esc(B.titel)}</span><div class="hpbar"><div id="bosshp" style="width:100%"></div></div><span id="bosshpz" class="timer"></span></div>
@@ -1180,10 +1667,13 @@ function bossKampf(){
   const bc=document.getElementById('bcv').getContext('2d');
   const blase=document.getElementById('blase'), zauber=document.getElementById('zauber');
   const status=()=>{ let h=''; for(let i=0;i<SP.maxHp/2;i++){ const f=Math.max(0,Math.min(1,(SP.hp-i*2)/2)); h+=f>=1?'❤️':(f>=.5?'💔':'🖤'); }
-    document.getElementById('status').innerHTML=`<span>WiKi: ${h}</span><span>💚 ×${SP.leben}</span>${SP.rollen?`<span>📜 ×${SP.rollen}</span>`:''}`;
+    document.getElementById('status').innerHTML=`<span>WiKi: ${h}</span><span>💚 ×${SP.leben}</span>${SP.rollen&&K.modus!=='einfach'?`<span>📜 ×${SP.rollen}</span>`:''}${K.modus?`<span style="color:${MODI[K.modus].farbe}">${MODI[K.modus].icon} ${MODI[K.modus].name}</span>`:''}`;
     document.getElementById('bosshp').style.width=Math.max(0,K.hp/B.hp*100)+'%'; document.getElementById('bosshpz').textContent=Math.max(0,K.hp)+' / '+B.hp; };
   const sag=(t)=>{ blase.textContent=t; };
-  function anim(ts){ K.t=ts/1000; if(K.treffer>0)K.treffer-=1/60; if(K.lacht>0)K.lacht-=1/60; bossZeichnen(bc,B,K.t,K.treffer,K.lacht>0);
+  const schuettle=()=>{ const k=document.getElementById('kampf'); k.classList.remove('schuetteln'); void k.offsetWidth; k.classList.add('schuetteln'); };
+  function anim(ts){ K.t=ts/1000; if(K.treffer>0)K.treffer-=1/60; if(K.lacht>0)K.lacht-=1/60;
+    if(B.kalkulon){ bc.clearRect(0,0,360,230); figurKalkulon(bc,180,142+(K.treffer>0?Math.sin(K.t*60)*4:0),0.72,K.treffer>0?'wut':(K.lacht>0?'lacht':'wut'),K.t); if(K.treffer>0){ bc.fillStyle='rgba(255,255,255,.35)'; bc.fillRect(0,0,360,230);} }
+    else bossZeichnen(bc,B,K.t,K.treffer,K.lacht>0);
     if(K.phase==='spieler'){ const el=document.getElementById('timer'); if(el) el.textContent='⏱ '+((performance.now()-K.start)/1000).toFixed(1).replace('.',',')+' s'; }
     kampfRaf=requestAnimationFrame(anim); }
   kampfRaf=requestAnimationFrame(anim);
@@ -1191,43 +1681,95 @@ function bossKampf(){
 
   function intro(){
     K.phase='intro'; K.lacht=2; sag(B.intro); status();
-    zauber.innerHTML=`<p>🪄 <b>Dein Zauber:</b> ${esc(L.formel.aufgabe)}</p><p class="klein" style="color:#ddd">❤️ Vor dem Portal hast du neue Kraft getankt: volle Herzen! Tippe die Magiebausteine in der richtigen Reihenfolge an. Je schneller, desto mehr Schaden! Ein falscher Baustein kostet dich ½ Herz.${SP.rollen?` Deine 📜 Schriftrollen verraten die Position von ${Math.min(SP.rollen,n)} Bausteinen.`:''}</p><button class="btn" id="kweiter">Kampf beginnen!</button>`;
+    zauber.innerHTML=`<p style="margin:0 0 6px">❤️ Vor dem Kampf hast du neue Kraft getankt: volle Herzen!</p>
+      <p style="margin:0 0 8px"><b>Wie schwer soll der Kampf werden?</b></p>
+      <div class="modi">${Object.entries(MODI).map(([k,m])=>`<button class="modus" data-m="${k}" style="border-color:${m.farbe}"><span class="mi">${m.icon}</span><span><b>${m.name}</b><br><span class="klein" style="color:#ddd">${m.text}</span></span><span class="ml">+${m.lohn} 🪙</span></button>`).join('')}</div>`;
+    document.querySelectorAll('.modus').forEach(b=>b.onclick=()=>{ K.modus=b.dataset.m; sfx('richtig'); vorbereiten(); });
+  }
+  function vorbereiten(){
+    status();
+    if(K.modus==='einfach'){
+      K.fragen=mische(L.mc); K.frageNr=0;
+      zauber.innerHTML=`<p>🟢 <b>Einfach:</b> Beantworte die Fragen. Jede richtige Antwort trifft ${esc(B.name)}, je schneller, desto stärker. Eine falsche Antwort kostet dich ½ Herz.</p><button class="btn" id="kweiter">Los!</button>`;
+    } else {
+      zauber.innerHTML=`<p>🪄 <b>Dein Zauber:</b> ${esc(L.formel.aufgabe)}</p>${tabelleBoss(L.formel.tabelle)}
+        <p class="klein" style="color:#ddd">${K.modus==='mittel'?'🟡 Die Hälfte der Bausteine steht schon an der richtigen Stelle. Tippe die fehlenden in der richtigen Reihenfolge an.':'🔴 Tippe alle Bausteine in der richtigen Reihenfolge an.'} Je schneller, desto mehr Schaden! Ein falscher Baustein kostet ½ Herz.${SP.rollen?` Deine 📜 Schriftrollen zeigen die Position von ${Math.min(SP.rollen,n)} Bausteinen.`:''}</p>
+        <button class="btn" id="kweiter">Kampf beginnen!</button>`;
+    }
     document.getElementById('kweiter').onclick=spielerZug;
   }
   function spielerZug(){
-    K.phase='spieler'; K.gebaut=[]; K.fehlerRunde=0;
+    K.phase='spieler'; K.fehlerRunde=0;
     sag(wahl(['Na los, zeig mal, was du kannst … falls du überhaupt was kannst!','Ich warte … und warte … und gähne!','Tick, tack! Meine Pause ist gleich vorbei!','Formel? Du kannst ja nicht mal eine Zelle markieren!']));
-    const knoepfe=mische([...L.formel.tokens.map((t,i)=>({t,i})),...L.formel.ablenker.map(t=>({t,i:-1}))]);
+    if(K.modus==='einfach') return frageZug();
+    K.gebaut=[]; K.vorgabe=new Set();
+    if(K.modus==='mittel'){ mische([...Array(n).keys()]).slice(0,Math.floor(n/2)).forEach(i=>K.vorgabe.add(i)); }
+    const offen=[...Array(n).keys()].filter(i=>!K.vorgabe.has(i));
+    const knoepfe=mische([...offen.map(i=>({t:L.formel.tokens[i],i})),...L.formel.ablenker.map(t=>({t,i:-1}))]);
     const hinweise=Math.min(SP.rollen,n);
-    zauber.innerHTML=`<p style="margin:0">🪄 <b>${esc(L.formel.aufgabe)}</b></p>
-      <div class="fxl"><div class="fx">fx</div><div class="in" id="gebaut"><span class="cur"></span></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="timer" id="timer">⏱ 0,0 s</span><span class="klein" style="color:#ddd">Baustein ${'<b id="schritt">1</b>'} von ${n}</span></div>
-      <div class="bausteine">${knoepfe.map((k,j)=>`<button class="baustein" data-t="${esc(k.t)}" data-i="${k.i}">${esc(k.t)}${k.i>=0&&k.i<hinweise?`<span class="nr">${k.i+1}</span>`:''}</button>`).join('')}</div>
+    zauber.innerHTML=`<p style="margin:0">🪄 <b>${esc(L.formel.aufgabe)}</b></p>${tabelleBoss(L.formel.tabelle)}
+      <div class="fxl"><div class="fx">fx</div><div class="in" id="gebaut"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="timer" id="timer">⏱ 0,0 s</span><span class="klein" style="color:#ddd">noch <b id="rest">${offen.length}</b> Bausteine</span></div>
+      <div class="bausteine">${knoepfe.map(k=>`<button class="baustein" data-t="${esc(k.t)}" data-i="${k.i}">${esc(k.t)}${k.i>=0&&k.i<hinweise?`<span class="nr">${k.i+1}</span>`:''}</button>`).join('')}</div>
       <div class="meldung" id="kmeld"></div>`;
+    zeigeFormel();
     K.start=performance.now();
     document.querySelectorAll('.baustein').forEach(b=>b.onclick=()=>klick(b));
   }
+  const naechster=()=>{ for(let i=0;i<n;i++) if(!K.vorgabe.has(i)&&!K.gebaut.includes(i)) return i; return -1; };
+  function zeigeFormel(){
+    const g=document.getElementById('gebaut'), nx=naechster();
+    g.innerHTML=L.formel.tokens.map((t,i)=>K.vorgabe.has(i)?`<span class="vorgabe">${esc(t)}</span>`:(K.gebaut.includes(i)?`<span>${esc(t)}</span>`:`<span class="luecke${i===nx?' jetzt':''}">${'_'.repeat(Math.max(2,Math.min(4,t.length)))}</span>`)).join('');
+  }
   function klick(b){
     if(K.phase!=='spieler'||b.disabled) return;
-    const soll=L.formel.tokens[K.gebaut.length];
+    const nx=naechster(), soll=L.formel.tokens[nx];
     if(b.dataset.t===soll){
-      sfx('richtig'); b.disabled=true; K.gebaut.push(soll);
-      const g=document.getElementById('gebaut'), s=document.createElement('span'); s.textContent=soll; g.insertBefore(s,g.querySelector('.cur'));
-      document.getElementById('schritt').textContent=Math.min(n,K.gebaut.length+1);
-      if(K.gebaut.length===n) zauberFertig();
+      sfx('richtig'); b.disabled=true; K.gebaut.push(nx); zeigeFormel();
+      document.getElementById('rest').textContent=n-K.vorgabe.size-K.gebaut.length;
+      if(naechster()<0) zauberFertig(n-K.vorgabe.size);
     } else {
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
       sfx('falsch'); schadenNehmen(1,false); K.fehlerRunde++; status(); K.lacht=1;
       document.getElementById('kmeld').innerHTML=`<span style="color:#ffb3b3">❌ Falsche Reihenfolge! −½ ❤️</span>`;
       sag(wahl(['Hahaha! Falsche Reihenfolge! Das gibt #WERT!','Ups! Hast du das in einem Taschenrechner gelernt?','Fehler! Ich liebe Fehler! Mach noch einen!']));
-      document.getElementById('kampf').classList.remove('schuetteln'); void document.getElementById('kampf').offsetWidth; document.getElementById('kampf').classList.add('schuetteln');
+      schuettle();
       if(SP.hp<=0) niederlage();
     }
   }
-  function zauberFertig(){
+  function frageZug(){
+    const q=K.fragen[K.frageNr%K.fragen.length]; K.frageNr++;
+    const opts=mische(q.o.map((t,i)=>({t,ok:i===0})));
+    zauber.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="klein" style="color:#ddd">Frage ${K.frageNr}</span><span class="timer" id="timer">⏱ 0,0 s</span></div>
+      <p style="font-size:1.1rem;margin:6px 0 4px"><b>${esc(q.f)}</b></p>
+      ${opts.map(o=>`<button class="antwort kantwort" data-ok="${o.ok}">${esc(o.t)}</button>`).join('')}
+      <div class="meldung" id="kmeld"></div>`;
+    K.start=performance.now();
+    document.querySelectorAll('.kantwort').forEach(b=>b.onclick=()=>{
+      if(K.phase!=='spieler') return;
+      const sek=(performance.now()-K.start)/1000;
+      document.querySelectorAll('.kantwort').forEach(x=>{x.disabled=true; if(x.dataset.ok==='true')x.classList.add('richtig');});
+      if(b.dataset.ok==='true'){
+        K.phase='wirkung';
+        const faktor=Math.max(0.7,Math.min(1.3,1.45-sek/12)), dmg=Math.round(B.hp/3.4*faktor);
+        K.hp-=dmg; K.treffer=0.5; status(); sfx('zauber'); if(K.hp<=0){ musikStopp(); setTimeout(()=>sfx('sieg'),700); }
+        sag(K.hp<=0?B.sieg:wahl(B.treffer));
+        document.getElementById('kmeld').innerHTML=`✅ Richtig! ${sek.toFixed(1).replace('.',',')} s → <b>${dmg} Schaden</b>`;
+      } else {
+        b.classList.add('falsch'); K.phase='wirkung';
+        sfx('falsch'); schadenNehmen(1,false); status(); K.lacht=1; schuettle();
+        sag(wahl(['Hahaha! Falsch! Das wusste sogar mein Taschenrechner!','Daneben! Ich liebe Fehler!','#WERT! #WERT! Hihihi!']));
+        document.getElementById('kmeld').innerHTML=`<span style="color:#ffb3b3">❌ Leider falsch. −½ ❤️</span>`;
+        if(SP.hp<=0){ setTimeout(niederlage,900); return; }
+      }
+      const kw=document.createElement('button'); kw.className='btn'; kw.id='kweiter'; kw.textContent=K.hp<=0?'🏆 Sieg!':'Weiter';
+      kw.onclick=()=>{ K.hp<=0?sieg():bossZug(); }; zauber.appendChild(kw);
+    });
+  }
+  function zauberFertig(m){
     K.phase='wirkung';
     const sek=(performance.now()-K.start)/1000;
-    const faktor=Math.max(0.5,Math.min(1.6,2.0-sek/(n*1.8)));
+    const faktor=Math.max(0.5,Math.min(1.6,2.0-sek/(m*1.8)));
     const dmg=Math.round((14+3*n)*faktor);
     K.hp-=dmg; K.treffer=0.5; status(); sfx('zauber'); if(K.hp<=0){ musikStopp(); setTimeout(()=>sfx('sieg'),700); }
     const bewertung=faktor>=1.4?'⚡ Blitzschnell!':faktor>=1?'✨ Stark!':faktor>=0.7?'👍 Gut!':'🐢 Etwas langsam …';
@@ -1240,23 +1782,24 @@ function bossKampf(){
   function bossZug(){
     K.phase='boss'; K.lacht=1.5;
     sag(wahl(B.angriff));
-    const voll=schadenNehmen(B.schaden); status(); sfx('bossAngriff');
-    const k=document.getElementById('kampf'); k.classList.remove('schuetteln'); void k.offsetWidth; k.classList.add('schuetteln');
+    const schaden=K.modus==='einfach'?1:B.schaden;
+    const voll=schadenNehmen(schaden); status(); sfx('bossAngriff'); schuettle();
     if(SP.hp<=0){ setTimeout(niederlage,900); zauber.innerHTML='<p style="text-align:center">💥 Der Boss greift an …</p>'; return; }
-    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! ${voll?`Du verlierst ${({1:'½ Herz',2:'1 Herz',3:'1½ Herzen',4:'2 Herzen'})[voll]||voll/2+' Herzen'}.`:'Deine Rüstung blockt den ganzen Schaden!'}${SP.ruestung&&voll<B.schaden?' ⛑️':''}</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
+    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! ${voll?`Du verlierst ${({1:'½ Herz',2:'1 Herz',3:'1½ Herzen',4:'2 Herzen'})[voll]||voll/2+' Herzen'}.`:'Deine Rüstung blockt den ganzen Schaden!'}${SP.ruestung&&voll<schaden?' ⛑️':''}</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
     document.getElementById('kweiter').onclick=spielerZug;
   }
   function niederlage(){
     K.phase='niederlage'; SP.leben--; status(); musikStopp(); sfx('autsch');
     if(SP.leben<=0){ gameOver(); return; }
-    sag('Hahaha! Siehst du? WENN du kämpfst, DANN verlierst du! Komm ruhig wieder … ich hab Zeit!');
-    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">😵 WiKi ist k.o.! Du verlierst ein Leben. Noch <b>${SP.leben}</b> übrig.</p><p class="klein" style="color:#ddd;text-align:center">Deine Magiebausteine behältst du. Der Boss heilt sich allerdings auch …</p><button class="btn" id="kweiter">Nochmal kämpfen!</button>`;
-    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; SP.schadenRest=0; K.hp=B.hp; status(); musik('boss'); spielerZug(); };
+    sag(B.kalkulon?'Siehst du? Gefühle machen schwach! Komm ruhig wieder … Info wartet. HAHAHA!':'Hahaha! Siehst du? WENN du kämpfst, DANN verlierst du! Komm ruhig wieder … ich hab Zeit!');
+    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">😵 WiKi ist k.o.! Du verlierst ein Leben. Noch <b>${SP.leben}</b> übrig.</p><p class="klein" style="color:#ddd;text-align:center">Deine Magiebausteine behältst du. Der Boss heilt sich allerdings auch. Du kannst eine andere Schwierigkeit wählen.</p><button class="btn" id="kweiter">Nochmal kämpfen!</button>`;
+    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; SP.schadenRest=0; K.hp=B.hp; K.modus=null; status(); musik(L.finale?'finale':'boss'); intro(); };
   }
   function sieg(){
     cancelAnimationFrame(kampfRaf); kampfRaf=null;
-    const belohnung=20+SP.level*5; SP.coins+=belohnung; SP.rollen=0;
-    shop(belohnung);
+    const belohnung=MODI[K.modus].lohn; SP.coins+=belohnung; SP.rollen=0;
+    if(L.finale){ zwischensequenz('epilog',ende); return; }
+    shop(belohnung,K.modus);
   }
   intro();
 }
@@ -1264,17 +1807,17 @@ function bossKampf(){
 /* =====================================================================
    SHOP, CODE, GAME OVER, ENDE
    ===================================================================== */
-function shop(belohnung){
+function shop(belohnung,modus){
   stoppeAlles();
-  const L=WELTEN[SP.level], letztes=SP.level===WELTEN.length-1;
-  if(letztes){ ende(); return; }
+  const L=WELTEN[SP.level];
+  if(L.finale){ ende(); return; }
   musik('shop');
   const preis=(w)=>w.id==='waffe'?w.preis+SP.waffe*25:w.preis;
   const zeichne=()=>{
     app.innerHTML=`
     <div class="karte">
       <h2>🏆 ${esc(L.boss.name)} ist besiegt!</h2>
-      <p>${belohnung?`Du erhältst <b>${belohnung} 🪙</b> als Siegprämie. `:''}Willkommen im <b>Shop des fahrenden Händlers Formelix</b>!</p>
+      <p>${belohnung?`Du erhältst <b>${belohnung} 🪙</b> als Siegprämie${modus?` (${MODI[modus].icon} ${MODI[modus].name})`:''}. `:''}Willkommen im <b>Shop des fahrenden Händlers Formelix</b>!</p>
       <p style="font-size:1.2rem"><b>🪙 ${SP.coins} Münzen</b></p>
       <div class="shop">${SHOP.map(w=>{
         const max=(w.id==='waffe'&&SP.waffe>=3)||(w.id==='herz'&&SP.maxHp>=16)||(w.id==='leben'&&SP.leben>=9)||(w.id==='rolle'&&SP.rollen>=Math.min(9,WELTEN[SP.level+1].formel.tokens.length));
@@ -1299,12 +1842,12 @@ function codeSeite(){
   app.innerHTML=`
   <div class="karte">
     <h2>🔑 Dein Level-Code</h2>
-    <p>Mit diesem Code kannst du jederzeit bei <b>Level ${SP.level+1}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Rüstungen, Schuhen, Münzen und Schriftrollen, die du jetzt hast.</p>
+    <p>Mit diesem Code kannst du jederzeit bei <b>${WELTEN[SP.level].finale?'dem Finale':'Level '+(SP.level+1)}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Rüstungen, Schuhen, Münzen und Schriftrollen, die du jetzt hast.</p>
     <div class="codebox">${SP.code}</div>
     <p class="klein">Schreib ihn dir auf oder mach ein Foto! Eingeben kannst du ihn auf dem Startbildschirm.</p>
-    <button class="btn" id="weiter">Weiter zu Level ${SP.level+1} ▶</button>
+    <button class="btn" id="weiter">${WELTEN[SP.level].finale?'Weiter zum Finale ▶':'Weiter zu Level '+(SP.level+1)+' ▶'}</button>
   </div>`;
-  document.getElementById('weiter').onclick=levelIntro;
+  document.getElementById('weiter').onclick=()=>zwischensequenz('nach'+(SP.level-1),levelIntro);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function gameOver(){
@@ -1315,7 +1858,7 @@ function gameOver(){
     <h2>💀 Game Over</h2>
     <p>Alle Leben sind aufgebraucht. Die Fehlerteufel lachen sich ins Fäustchen …</p>
     <p>Du beginnst wieder bei <b>Level 1</b>.</p>
-    ${code?`<p>Aber du hast noch deinen Code für <b>Level ${lv.level+1}</b>:</p><div class="codebox">${code}</div><button class="btn gold" id="mitcode">Mit Code weitermachen</button>`:''}
+    ${code?`<p>Aber du hast noch deinen Code für <b>${WELTEN[lv.level].finale?'das Finale':'Level '+(lv.level+1)}</b>:</p><div class="codebox">${code}</div><button class="btn gold" id="mitcode">Mit Code weitermachen</button>`:''}
     <button class="btn" id="neu">Neu starten bei Level 1</button>
     <button class="btn zweit" id="zt">Zum Startbildschirm</button>
   </div>`;
@@ -1330,8 +1873,8 @@ function ende(){
   app.innerHTML=`
   <div class="karte titel">
     <canvas id="titelwiki" width="54" height="63"></canvas>
-    <h2>🎉 Das Reich der Formeln ist gerettet!</h2>
-    <p style="max-width:520px;margin:10px auto">König WENN-Dann-Sonst ist besiegt, alle sieben Zauberformeln sind zurück. WiKi und alle Bewohner feiern ein riesiges Tabellenfest!</p>
+    <h2>🎉 Info ist gerettet!</h2>
+    <p style="max-width:520px;margin:10px auto">Lord Kalkulon ist besiegt, und WiKi und Info sind endlich wieder zusammen. Im ganzen Reich der Formeln wird ein riesiges Tabellenfest gefeiert – und Kalkulon rechnet mit.</p>
     <div class="inv" style="color:#1d2433;max-width:420px;margin:10px auto"><div>👾 Monster besiegt: <b>${SP.kills}</b></div><div>🪙 Münzen: <b>${SP.coins}</b></div><div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>⏱ Spielzeit: <b>${min} min</b></div></div>
     <button class="btn" id="zt">Zum Startbildschirm</button>
   </div>`;

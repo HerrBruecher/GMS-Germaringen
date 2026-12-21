@@ -20,7 +20,7 @@ const WELTEN=[
 { name:'Die Dollar-Dünen', thema:'Formeleingabe & Zellbezug',
   story:'In den goldenen Dünen hält jedes Sandkorn seinen festen Platz – dank der $-Zeichen. Der Dollar-Desperado hat alle Bezüge festgenagelt, sogar die Oasen.',
   farben:{boden:'#ecd590',boden2:'#e3ca80',raster:'rgba(120,80,0,.07)',hind:'kaktus',fluessig:'wasser'},
-  formel:{aufgabe:'Bruttopreis: Netto in B2 mal (1 + Steuersatz in E1). E1 soll beim Kopieren fest bleiben.', tokens:['=','B2','*','(1+','$E$1',')'], ablenker:['E1','x','(1-']},
+  formel:{aufgabe:'Berechne in D2 den Gesamtpreis: Preis (B2) mal Menge (C2).', tokens:['=','B2','*','C2'], ablenker:['x','B3','C1']},
   gegner:['krabbe','schleim'], gegnerHP:2, tempo:58, maxGegner:5,
   npcs:[
     {name:'Karawanen-Karl', farbe:'#b5651d', frage:'Welches Zeichen hält einen Zellbezug beim Kopieren fest?', o:['$','€','#'], e:'Das Dollarzeichen $ hält fest, z. B. $E$1.'},
@@ -77,26 +77,11 @@ const WELTEN=[
     treffer:['Hey! Meine Kette hat ein Leerzeichen bekommen!','Autsch! Das war nicht verkettet!','Grrr … das reimt sich nicht!'],
     sieg:'Meine Kette … reißt … Ich bin … nur noch … ein … einzelner … Buchstabe …'} },
 
-{ name:'Der Verweis-Vulkan', thema:'SVERWEIS',
-  story:'Am Verweis-Vulkan brodelt die Lava in sauberen Spalten. Lord Nichtgefunden versteckt hier alles, was man sucht – und antwortet immer nur mit #NV.',
-  farben:{boden:'#5c4a45',boden2:'#56443f',raster:'rgba(255,120,0,.06)',hind:'basalt',fluessig:'lava'},
-  formel:{aufgabe:'Suche die Nummer aus A2 in der Liste E2:G5 und hole den Preis aus der 3. Spalte – genaue Suche!', tokens:['=SVERWEIS(','A2',';','E2:G5',';','3',';','FALSCH',')'], ablenker:['WAHR','2','E2;G5']},
-  gegner:['krabbe','fledermaus'], gegnerHP:4, tempo:70, maxGegner:7,
-  npcs:[
-    {name:'Lavagnom Lupo', farbe:'#d9541e', frage:'In welcher Spalte der Matrix sucht SVERWEIS?', o:['in der ersten','in der letzten','in jeder'], e:'SVERWEIS sucht immer in der ersten (linken) Spalte.'},
-    {name:'Archivarin Ada', farbe:'#a0522d', frage:'Was bedeutet FALSCH am Ende von SVERWEIS?', o:['genaue Übereinstimmung','ungefährer Wert','Fehler anzeigen'], e:'Mit FALSCH sucht Excel nur genaue Treffer.'}
-  ],
-  boss:{name:'Lord Nichtgefunden', titel:'Herrscher über #NV', farbe:'#b23a2e', hut:'zylinder', bauch:'#NV', extra:'umhang', schaden:2,
-    intro:'Du suchst den Sieg? Hab ich in meiner ersten Spalte nicht gefunden. #NV! Hohoho!',
-    angriff:['Spaltenindex 3: dreimal Pech!','Ungefähre Übereinstimmung? Ungefähr verloren!','Ich verweise dich … ins Abseits!','Suchkriterium: deine Schwäche. Gefunden!'],
-    treffer:['Waaas? Das war nicht in meiner Matrix!','Autsch! Exakte Übereinstimmung!','Nein, nein, nein: #NV! #NV!'],
-    sieg:'Suchkriterium … gefunden … oh nein … ICH bin der Fehler …'} },
-
 { name:'Das WENN-Wolkenschloss', thema:'WENN-Funktion',
-  story:'Hoch über den Wolken thront ein Schloss voller Entscheidungen. König WENN-Dann-Sonst hat beschlossen: WENN jemand kommt, DANN wird verloren – SONST auch.',
+  story:'Hoch über den Wolken thront ein Schloss voller Entscheidungen. König WENN-Dann-Sonst, ein Diener Kalkulons, hat beschlossen: WENN jemand kommt, DANN wird verloren – SONST auch.',
   farben:{boden:'#e8f0fb',boden2:'#dfe9f7',raster:'rgba(60,90,160,.07)',hind:'saeule',fluessig:'himmel'},
   formel:{aufgabe:'WENN in B2 mindestens 50 steht, DANN „bestanden“, SONST „nicht bestanden“.', tokens:['=WENN(','B2','>=','50',';','"bestanden"',';','"nicht bestanden"',')'], ablenker:['>','bestanden','IF(']},
-  gegner:['geist','fledermaus','kaefer'], gegnerHP:5, tempo:74, maxGegner:7,
+  gegner:['geist','fledermaus','kaefer'], gegnerHP:4, tempo:70, maxGegner:7,
   npcs:[
     {name:'Hofnarr Wendolin', farbe:'#e05d9c', frage:'Was steht bei =WENN(…) an erster Stelle?', o:['die Prüfung','der Dann_Wert','der Sonst_Wert'], e:'Zuerst die Prüfung, dann Dann_Wert, dann Sonst_Wert.'},
     {name:'Wolkenwächterin Wanda', farbe:'#5b8def', frage:'„Mindestens 50“ schreibt man in Excel als …', o:['>=50','>50','=>50'], e:'Mindestens heißt: 50 zählt mit, also >=50.'}
@@ -105,8 +90,97 @@ const WELTEN=[
     intro:'WENN du gewinnst, DANN … ach was. SONST verlierst du sowieso! Prüfung: Hast du eine Chance? FALSCH!',
     angriff:['Prüfung: Bist du stark? FALSCH!','Ich verschachtle dich in sieben WENNs!','Dann_Wert: Schaden! Sonst_Wert: NOCH mehr Schaden!','WENN ich lache, DANN zitterst du!'],
     treffer:['Das … das war in keiner Bedingung vorgesehen!','WAHR?! Wie kann das WAHR sein?!','Autsch! Sonst_Wert! Sonst_Wert!'],
-    sieg:'WENN ich verliere … DANN … das war nicht eingeplant! Na gut. Das Reich der Formeln gehört dir.'} }
+    sieg:'WENN ich verliere … DANN … das war nicht eingeplant! Na gut: Kalkulons Turm steht hinter dem Verweis-Vulkan. Aber da kommst du NIE an!'} },
+
+{ name:'Der Verweis-Vulkan', thema:'SVERWEIS',
+  story:'Am Verweis-Vulkan brodelt die Lava in sauberen Spalten. Lord Nichtgefunden bewacht den letzten Weg zu Kalkulons Rechenturm. Wer hier etwas sucht, bekommt nur eine Antwort: #NV.',
+  farben:{boden:'#5c4a45',boden2:'#56443f',raster:'rgba(255,120,0,.06)',hind:'basalt',fluessig:'lava'},
+  formel:{aufgabe:'Suche die Nummer aus A2 in der Liste E2:G5 und hole den Preis aus der 3. Spalte – genaue Suche!', tokens:['=SVERWEIS(','A2',';','E2:G5',';','3',';','FALSCH',')'], ablenker:['WAHR','2','E2;G5']},
+  gegner:['krabbe','fledermaus'], gegnerHP:5, tempo:74, maxGegner:7,
+  npcs:[
+    {name:'Lavagnom Lupo', farbe:'#d9541e', frage:'In welcher Spalte der Matrix sucht SVERWEIS?', o:['in der ersten','in der letzten','in jeder'], e:'SVERWEIS sucht immer in der ersten (linken) Spalte.'},
+    {name:'Archivarin Ada', farbe:'#a0522d', frage:'Was bedeutet FALSCH am Ende von SVERWEIS?', o:['genaue Übereinstimmung','ungefährer Wert','Fehler anzeigen'], e:'Mit FALSCH sucht Excel nur genaue Treffer.'}
+  ],
+  boss:{name:'Lord Nichtgefunden', titel:'Herrscher über #NV', farbe:'#b23a2e', hut:'zylinder', bauch:'#NV', extra:'umhang', schaden:2,
+    intro:'Du suchst den Sieg? Hab ich in meiner ersten Spalte nicht gefunden. #NV! Hohoho!',
+    angriff:['Spaltenindex 3: dreimal Pech!','Ungefähre Übereinstimmung? Ungefähr verloren!','Ich verweise dich … ins Abseits!','Suchkriterium: deine Schwäche. Gefunden!'],
+    treffer:['Waaas? Das war nicht in meiner Matrix!','Autsch! Exakte Übereinstimmung!','Nein, nein, nein: #NV! #NV!'],
+    sieg:'Suchkriterium … gefunden … oh nein … Der Weg zum Rechenturm … ist … frei …'} }
+
 ];
+const ANZ_WELTEN=WELTEN.length;
+WELTEN.push({ name:'Kalkulons Rechenturm', thema:'Alles zusammen', finale:true,
+  story:'Ganz oben im Rechenturm wartet Lord Kalkulon – und Info.',
+  farben:{boden:'#3d3b52',boden2:'#37354b',raster:'rgba(255,255,255,.05)',hind:'saeule',fluessig:'himmel'},
+  formel:{aufgabe:'WENN die Summe von B2 bis B4 mindestens 10 ist, DANN „gerettet“, SONST „verloren“.', tokens:['=WENN(','SUMME(','B2:B4',')','>=','10',';','"gerettet"',';','"verloren"',')'], ablenker:['SUM(','>','B2;B4']},
+  gegner:[], gegnerHP:5, tempo:74, maxGegner:0, npcs:[],
+  boss:{name:'Lord Kalkulon', titel:'Herrscher der Zahlenwelt', farbe:'#3d2b5a', hut:'krone', bauch:'÷', extra:'umhang', kalkulon:true, schaden:2,
+    intro:'Du bist also gekommen, WiKi. Wie rührend. Aber Gefühle kann man nicht berechnen – und was man nicht berechnen kann, das zählt nicht!',
+    angriff:['Ich habe alles berechnet: Deine Chancen liegen bei null Komma nichts!','Mut geteilt durch null? #DIV/0!','Info gehört jetzt MIR! Mein Erbe rechnet perfekt – ohne Gefühle!','Ich runde dich ab – auf NULL!'],
+    treffer:['Unmöglich! Das stand in keiner meiner Tabellen!','Was ist das für eine Formel?! Sie … hat Gefühl!','Ich … verrechne mich doch NIE!'],
+    sieg:'ERROR … ERROR … Diese Formel ist … größer als jede Zahl …'} });
+
+// Tabellen für den Bosskampf und Multiple-Choice-Fragen für den einfachen Modus
+const EXTRA={
+ 'Die Zellwiese':{tabelle:{kopf:['A','B','C','D'],zeilen:[['3','5','2','?']]}, mc:[
+  ['Wie heißt ein einzelnes Kästchen in Excel?','Zelle','Spalte','Blatt'],
+  ['Womit werden Spalten bezeichnet?','mit Buchstaben','mit Zahlen','mit Farben'],
+  ['Was bedeutet die Adresse C5?','Spalte C, Zeile 5','Zeile C, Spalte 5','5 Zellen in Spalte C'],
+  ['Womit beginnt jede Formel?','=','#','?'],
+  ['Wo sieht man die Formel einer Zelle?','in der Bearbeitungsleiste (fx)','in der Statusleiste','im Blattregister'],
+  ['Wie heißt eine Excel-Datei?','Arbeitsmappe','Rechenheft','Zellbuch']]},
+ 'Die Dollar-Dünen':{tabelle:{kopf:['A','B','C','D'],zeilen:[['Artikel','Preis','Menge','Gesamt'],['Kaktuswasser','2','3','?']]}, mc:[
+  ['Welches Zeichen steht in Excel für „mal“?','*','x','·'],
+  ['Welches Zeichen steht in Excel für „geteilt“?','/',':','÷'],
+  ['=A2+B2 wird von C2 nach C3 kopiert. Was steht dann in C3?','=A3+B3','=A2+B2','=B2+C2'],
+  ['Welches Zeichen hält einen Bezug beim Kopieren fest?','$','€','#'],
+  ['Mit welcher Taste setzt man schnell die $-Zeichen?','F4','F1','Entf'],
+  ['A2 = 6 und B2 = 3. Was ergibt =A2*B2?','18','9','63']]},
+ 'Der Summenwald':{tabelle:{kopf:['A','B'],zeilen:[['Tag','Nüsse'],['Mo','4'],['Di','6'],['…','…'],['So','5'],['Summe','?']]}, mc:[
+  ['Was macht die Funktion SUMME?','Zahlen addieren','Zellen zählen','den Durchschnitt bilden'],
+  ['Was bedeutet der Doppelpunkt in B2:B8?','„bis“','„und“','„geteilt durch“'],
+  ['Welche Schreibweise ist richtig?','=SUMME(B2:B6)','=SUMME B2:B6','=SUM(B2:B6)'],
+  ['Was addiert =SUMME(B2;B6)?','nur B2 und B6','B2 bis B6','gar nichts'],
+  ['Wie viele Zellen addiert =SUMME(A1:A4)?','4','2','5'],
+  ['Mit welcher Schaltfläche fügt man schnell eine Summe ein?','AutoSumme (Σ)','Sortieren','Rückgängig']]},
+ 'Die Zählhöhlen':{tabelle:{kopf:['A','B','C'],zeilen:[['Kristall','Farbe','Leuchtet?'],['K1','lila','Ja'],['K2','blau','Nein'],['…','…','…'],['K8','rosa','Ja'],['Anzahl „Ja“','','?']]}, mc:[
+  ['Was zählt die Funktion ANZAHL?','Zellen mit Zahlen','alle gefüllten Zellen','leere Zellen'],
+  ['Was zählt ANZAHL2?','alle gefüllten Zellen','nur Zahlen','nur leere Zellen'],
+  ['Welche Funktion zählt leere Zellen?','ANZAHLLEEREZELLEN','ANZAHL','SUMME'],
+  ['Welche Funktion zählt nur die „Ja“-Einträge?','ZÄHLENWENN','ANZAHL2','SUMME'],
+  ['Im Bereich stehen: 5 | Tom | 8 | (leer). Was ergibt ANZAHL?','2','3','4'],
+  ['Wie schreibt man das Kriterium „größer als 5“?','">5"','>5','"5>"']]},
+ 'Die Kettensümpfe':{tabelle:{kopf:['A','B','C'],zeilen:[['Vorname','Nachname','Ganzer Name'],['Frosch','Ferdinand','?']]}, mc:[
+  ['Was macht die Funktion TEXTKETTE?','Texte verbinden','Buchstaben zählen','Texte trennen'],
+  ['Mit welchem Zeichen verbindet man Texte?','&','+','#'],
+  ['A2 = „Anna“, B2 = „Berg“. Was ergibt =A2&B2?','AnnaBerg','Anna Berg','Anna&Berg'],
+  ['Wofür steht " " in einer Formel?','für ein Leerzeichen','für eine leere Zelle','für einen Fehler'],
+  ['Womit trennt man die Teile in TEXTKETTE?','mit ;','mit &','mit :'],
+  ['Text in einer Formel steht immer …','in Anführungszeichen','in Klammern','in Großbuchstaben']]},
+ 'Das WENN-Wolkenschloss':{tabelle:{kopf:['A','B','C'],zeilen:[['Name','Punkte','Ergebnis'],['Wendolin','62','?']]}, mc:[
+  ['Was steht bei der WENN-Funktion an erster Stelle?','die Prüfung','der Dann_Wert','der Sonst_Wert'],
+  ['Wie schreibt man „mindestens 50“?','>=50','>50','=>50'],
+  ['In A2 steht 12. Was ergibt =WENN(A2>10;"hoch";"niedrig")?','hoch','niedrig','12'],
+  ['In B3 steht 18. Was ergibt =WENN(B3>18;"ja";"nein")?','nein','ja','18'],
+  ['Welches Zeichen bedeutet „ungleich“?','<>','!=','><'],
+  ['Warum steht "bestanden" in Anführungszeichen?','weil es Text ist','weil es eine Zahl ist','weil es eine Zelle ist']]},
+ 'Der Verweis-Vulkan':{tabelle:{kopf:['A','B','·','E','F','G'],zeilen:[['Nr','Preis','','Nr','Stein','Preis'],['102','?','','101','Basalt','3'],['','','','102','Obsidian','8'],['','','','103','Lavaglas','5'],['','','','104','Bimsstein','2']]}, mc:[
+  ['Wofür benutzt man SVERWEIS?','um Werte in einer Tabelle nachzuschlagen','um Zahlen zu addieren','um Zellen zu zählen'],
+  ['In welcher Spalte der Matrix sucht SVERWEIS?','in der ersten','in der letzten','in jeder'],
+  ['Was bedeutet FALSCH am Ende von SVERWEIS?','nur genaue Treffer','ein ungefährer Wert','Fehler anzeigen'],
+  ['Was bedeutet der Spaltenindex 3?','die 3. Spalte der Matrix','Spalte C','drei Treffer'],
+  ['SVERWEIS zeigt #NV. Was heißt das?','Der Wert wurde nicht gefunden.','Es wurde durch 0 geteilt.','Die Zelle ist zu schmal.'],
+  ['Warum schreibt man die Matrix oft mit $?','damit sie beim Kopieren nicht verrutscht','weil es Euro sind','damit Excel schneller rechnet']]},
+ 'Kalkulons Rechenturm':{tabelle:{kopf:['A','B','C'],zeilen:[['','Mut',''],['WiKi','4',''],['Info','3',''],['Freunde','5',''],['Ergebnis','','?']]}, mc:[
+  ['In B2 bis B4 stehen 4, 3 und 5. Was ergibt =SUMME(B2:B4)?','12','3','435'],
+  ['Mit welcher Funktion trifft Excel Entscheidungen?','WENN','SUMME','ANZAHL'],
+  ['Welches Zeichen hält einen Zellbezug fest?','$','&','#'],
+  ['Welche Funktion verbindet Texte?','TEXTKETTE','SVERWEIS','ANZAHL2'],
+  ['Was zählt ZÄHLENWENN?','Zellen, die eine Bedingung erfüllen','alle Zellen','nur leere Zellen'],
+  ['In welcher Spalte der Matrix sucht SVERWEIS?','in der ersten','in der letzten','in der mittleren'],
+  ['Womit beginnt jede Formel – auch die stärkste?','=','Mut','#']]}
+};
+WELTEN.forEach(w=>{ const e=EXTRA[w.name]; w.formel.tabelle=e.tabelle; w.mc=e.mc.map(([f,...o])=>({f,o})); });
 
 const GEGNER={
   schleim:{name:'#WERT!-Schleim', farbe:'#5ecb6b', dunkel:'#2f8f3b', text:'#WERT!', art:'hopsen', hp:1, tempo:1, schaden:1},

@@ -80,8 +80,12 @@ const TRACKS={
   2:       {bpm:118, root:67, skala:[0,2,3,5,7,9,10],    lead:'triangle', bass:'square',   drums:'leicht', seed:47, akk:[0,3,6,4]},   // Summenwald: dorisch, Flöte
   3:       {bpm:86,  root:57, skala:[0,2,3,5,7,8,10],    lead:'triangle', bass:'triangle', drums:'tropf',  seed:58, akk:[0,5,3,4], echo:0.45}, // Zählhöhlen: Moll, Echo
   4:       {bpm:94,  root:64, skala:[0,3,5,7,10],        lead:'triangle', bass:'square',   drums:'schlurf',seed:69, akk:[0,2,3,0], vibrato:true},// Kettensümpfe: schaurig-schön
-  5:       {bpm:150, root:60, skala:[0,2,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:83, akk:[0,5,6,4]},   // Verweis-Vulkan: treibend
-  6:       {bpm:104, root:65, skala:[0,2,4,6,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:97, akk:[0,1,4,0], echo:0.3}, // Wolkenschloss: lydisch, luftig
+  5:       {bpm:104, root:65, skala:[0,2,4,6,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:97, akk:[0,1,4,0], echo:0.3}, // Wolkenschloss: lydisch, luftig
+  6:       {bpm:150, root:60, skala:[0,2,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:83, akk:[0,5,6,4]},   // Verweis-Vulkan: treibend
+  finale:  {bpm:172, root:55, skala:[0,1,3,5,6,8,10],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:131,akk:[0,5,1,4]},
+  story:   {bpm:76,  root:62, skala:[0,2,3,5,7,8,10],    lead:'triangle', bass:'triangle', drums:'keine',  seed:141,akk:[0,5,3,4], echo:0.35},
+  boese:   {bpm:92,  root:50, skala:[0,1,3,5,6,8,10],    lead:'square',   bass:'sawtooth', drums:'schlurf',seed:151,akk:[0,1,0,5]},
+  epilog:  {bpm:96,  root:65, skala:[0,2,4,5,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:161,akk:[0,5,3,4], echo:0.25},
   boss:    {bpm:164, root:57, skala:[0,1,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:111,akk:[0,1,5,4]},
   shop:    {bpm:100, root:62, skala:[0,2,4,7,9],         lead:'triangle', bass:'triangle', drums:'leicht', seed:123,akk:[0,3,4,3]},
 };
@@ -133,6 +137,7 @@ function musik(id){
       else if(dr==='wueste'){ if([0,3,6].includes(i%8)) osz('sine',[140,180,140][[0,3,6].indexOf(i%8)],t,0.12,0.35,z,70); if(i%2===1) rauschen(t,0.02,0.06,z,9000,7000,'highpass'); }
       else if(dr==='tropf'){ if(i%16===0||i%16===11) osz('sine',1600+(i%5)*120,t,0.08,0.12,z,900); if(i%8===0) osz('sine',70,t,0.3,0.35,z,40); }
       else if(dr==='schlurf'){ if(i%4===0) osz('sine',90,t,0.18,0.35,z,40); if(i%4===2) rauschen(t,0.12,0.06,z,1200,600); }
+      else if(dr==='keine'){ }
       else { if(i%4===0) osz('sine',100,t,0.08,0.3,z,50); if(i%4===2) rauschen(t,0.03,0.07,z,7000,5000,'highpass'); }
       tr.schritt++; tr.naechste+=achtel;
     }

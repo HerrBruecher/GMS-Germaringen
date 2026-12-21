@@ -87,7 +87,7 @@ function codeLesen(code){
    BILDSCHIRME
    ===================================================================== */
 let laufend=null; // aktuelle Welt-Instanz
-function stoppeAlles(){ if(laufend){ laufend.stopp(); laufend=null; } if(kampfRaf){cancelAnimationFrame(kampfRaf);kampfRaf=null;} document.onkeydown=null; document.onkeyup=null; schliesseOverlay(); }
+function stoppeAlles(){ if(laufend){ laufend.stopp(); laufend=null; } if(kampfRaf){cancelAnimationFrame(kampfRaf);kampfRaf=null;} if(typeof storyRaf!=='undefined'&&storyRaf){cancelAnimationFrame(storyRaf);storyRaf=null;} document.onkeydown=null; document.onkeyup=null; schliesseOverlay(); }
 function tonZeile(){ return `<div style="text-align:right;margin-bottom:6px">${tonKnopf()}</div>`; }
 
 function titel(){
@@ -98,7 +98,7 @@ function titel(){
     <canvas id="titelwiki" width="54" height="63"></canvas>
     <h2>WiKi Quest</h2>
     <div class="unter">Das Reich der Formeln</div>
-    <p style="max-width:520px;margin:0 auto 14px">Fehlerteufel haben die sieben Zauberformeln gestohlen! Kämpfe dich mit WiKi durch fantastische Welten, sammle Magiebausteine und besiege die Bosse mit echter Excel-Magie.</p>
+    <p style="max-width:520px;margin:0 auto 14px">Der böse Lord Kalkulon hat WiKis Kind Info entführt! Kämpfe dich mit WiKi durch sieben fantastische Länder, sammle Magiebausteine und besiege Kalkulons Wächter mit der Macht der Formeln.</p>
     <button class="btn" id="neu">⚔️ Neues Spiel</button>
     <button class="btn zweit" id="tut">📖 Tutorial ansehen</button>
     <div class="codezeile"><input id="codein" placeholder="WQ-XXXXXX-XX" maxlength="13" autocomplete="off" spellcheck="false"><button class="btn gold" id="codeok">Code laden</button></div>
@@ -107,22 +107,22 @@ function titel(){
   </div>`;
   document.getElementById('titelwiki').getContext('2d').drawImage(SPRITES.froh,0,0);
   document.getElementById('neu').onclick=()=>{ zeigeOverlay(`<h3>Tutorial?</h3><p>Möchtest du vor dem ersten Level kurz lernen, wie das Spiel funktioniert?</p><button class="btn" id="mitTut">Ja, Tutorial zeigen</button><button class="btn zweit" id="ohneTut">Überspringen, direkt los!</button>`);
-    document.getElementById('mitTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); tutorial(0,true); };
-    document.getElementById('ohneTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); levelIntro(); };
+    document.getElementById('mitTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); zwischensequenz('prolog',()=>tutorial(0,true)); };
+    document.getElementById('ohneTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); zwischensequenz('prolog',levelIntro); };
   };
   document.getElementById('tut').onclick=()=>tutorial(0,false);
   const laden=()=>{ const st=codeLesen(document.getElementById('codein').value); if(!st){ document.getElementById('codemeld').textContent='Dieser Code ist ungültig. Prüfe ihn bitte noch einmal.'; return; }
-    SP={...neuerSpielstand(st.level),...st,hp:st.maxHp,tokens:[],code:codeErzeugen(st)}; levelIntro(); };
+    SP={...neuerSpielstand(st.level),...st,hp:st.maxHp,tokens:[],code:codeErzeugen(st)}; st.level>0?zwischensequenz('nach'+(st.level-1),levelIntro):levelIntro(); };
   document.getElementById('codeok').onclick=laden;
   document.getElementById('codein').addEventListener('keydown',e=>{ if(e.key==='Enter')laden(); });
 }
 
 const TUTORIAL=[
-  {bild:'👋', titel:'Hallo, ich bin WiKi!', text:'<p>Im Reich der Formeln ist etwas Schlimmes passiert: Sieben fiese Bosse haben die Zauberformeln gestohlen und sie in einzelne <b>Magiebausteine</b> zerlegt. Die Monster tragen sie jetzt mit sich herum.</p><p>Hilf mir, die Bausteine einzusammeln und die Bosse mit Excel-Magie zu besiegen!</p>'},
+  {bild:'👋', titel:'Hallo, ich bin WiKi!', text:'<p>Lord Kalkulon hat mein Kind Info entführt! Sieben fiese Wächter versperren mir den Weg zu seinem Rechenturm. Ihre Zauberformeln sind in einzelne <b>Magiebausteine</b> zerfallen, und die Monster tragen sie mit sich herum.</p><p>Hilf mir, die Bausteine einzusammeln, die Wächter mit Excel-Magie zu besiegen und Info zu retten!</p>'},
   {bild:'🕹️', titel:'Laufen und kämpfen', text:'<p><b>Am Computer:</b> Laufen mit den Pfeiltasten oder <b>W A S D</b>. Schwert: <b>Leertaste</b>. Feuerball: <b>F</b>. Große Karte: <b>M</b>. Inventar: <b>I</b>.</p><p><b>Am Handy:</b> Mit dem Finger auf dem Spielfeld ziehen, dann läuft WiKi in diese Richtung. Darunter gibt es Knöpfe für <b>⚔️ Schwert</b>, <b>🔥 Feuerball</b>, <b>🗺️ Karte</b> und <b>🎒 Inventar</b>.</p><p>🔥 Der <b>Feuerball</b> fliegt dreimal so weit wie dein Schwert reicht, macht aber nur 2 Schaden und muss kurz nachladen. 🗺️ Die <b>Karte</b> oben rechts deckt sich auf, während du die Welt erkundest, und zeigt dir dort auch die Monster.</p>'},
   {bild:'🎁', titel:'Loot!', text:'<p>Besiegte Monster lassen manchmal etwas fallen:</p><p>✨ <b>Magiebausteine</b>: Teile der Zauberformel<br>🪙 <b>Münzen</b>: für den Shop<br>❤️ <b>Herzen</b>: heilen dich<br>⚔️ <b>Waffen</b>: ein stärkeres Schwert<br>⛑️ <b>Rüstung</b>: WiKi zieht sie sofort an und nimmt weniger Schaden<br>👟 <b>Schnelle Schuhe</b>: WiKi läuft schneller<br>💚 <b>Extraleben</b>: ganz selten!</p><p>Es tauchen so lange Monster auf, bis alle Bausteine eines Levels gefunden sind.</p>'},
   {bild:'❗', titel:'Bewohner mit Fragen', text:'<p>Bewohner mit einem <b>!</b> über dem Kopf stellen dir eine Excel-Frage. Geh zu ihnen hin und drück die Leertaste (Handy: ⚔️).</p><p>Nur bei der <b>richtigen Antwort</b> bekommst du eine Belohnung, oft sogar einen Magiebaustein. Du hast nur <b>einen Versuch</b>!</p>'},
-  {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Im Bosskampf wirkst du Magie: Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an, so dass die Excel-Formel entsteht. <b>Je schneller, desto mehr Schaden!</b> Ein Baustein in der falschen Reihenfolge kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
+  {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Vor jedem Bosskampf wählst du die Schwierigkeit: <b>🟢 Einfach</b> (Multiple-Choice-Fragen, 20 🪙), <b>🟡 Mittel</b> (die Hälfte der Formel ist vorgegeben, 40 🪙) oder <b>🔴 Schwer</b> (die ganze Formel selbst bauen, 60 🪙).</p><p>Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an. <b>Je schneller, desto mehr Schaden!</b> Ein falscher Baustein kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
   {bild:'🔑', titel:'Leben, Shop und Codes', text:'<p>Du hast <b>3 Leben</b> (plus Extraleben). Sind alle weg, geht es zurück zu Level 1.</p><p>Nach jedem Boss kannst du im <b>Shop</b> Münzen ausgeben: Extraleben, Herzen, Waffen und <b>Hinweis-Schriftrollen</b> für den nächsten Bosskampf.</p><p>Danach bekommst du einen <b>Code</b>. Mit ihm kommst du jederzeit mit deiner Ausrüstung zu diesem Level zurück. Schreib ihn dir auf!</p>'}
 ];
 function tutorial(i,danachSpiel){
@@ -149,10 +149,10 @@ function levelIntro(){
   app.innerHTML=`
   <div class="karte">
     ${tonZeile()}
-    <div class="klein">Level ${SP.level+1} von ${WELTEN.length} · Thema: ${L.thema}</div>
+    <div class="klein">${L.finale?'Finale':'Level '+(SP.level+1)+' von '+ANZ_WELTEN} · Thema: ${L.thema}</div>
     <h2>${L.name}</h2>
     <p>${L.story}</p>
-    <p>✨ Sammle <b>${L.formel.tokens.length} Magiebausteine</b>, dann öffnet sich das Portal zu <b>${L.boss.name}</b>.</p>
+    ${L.finale?'<p>⚔️ Hier gibt es keine Monster mehr – nur noch den Endkampf gegen <b>Lord Kalkulon</b>.</p>':`<p>✨ Sammle <b>${L.formel.tokens.length} Magiebausteine</b>, dann öffnet sich das Portal zu <b>${L.boss.name}</b>.</p>`}
     <div class="inv">
       <div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>
       <div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>🪙 Münzen: <b>${SP.coins}</b></div>
@@ -160,10 +160,10 @@ function levelIntro(){
       ${SP.rollen?`<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>`:''}
     </div>
     ${SP.code?`<p class="klein">Dein Code für dieses Level: <code>${SP.code}</code></p>`:''}
-    <button class="btn" id="los">Abenteuer starten!</button>
+    <button class="btn" id="los">${L.finale?'⚔️ Zum Endkampf!':'Abenteuer starten!'}</button>
     <button class="btn zweit" id="ztitel">Zum Startbildschirm</button>
   </div>`;
-  document.getElementById('los').onclick=()=>welt();
+  document.getElementById('los').onclick=()=>{ if(L.finale){ SP.tokens=L.formel.tokens.map((t,i)=>({idx:i,text:t})); bossKampf(); } else welt(); };
   document.getElementById('ztitel').onclick=()=>titel();
 }
 
@@ -323,7 +323,7 @@ function welt(){
   }
   function feuerball(){
     if(pause||ende||pl.feuerCool>0) return;
-    pl.feuerCool=1.1; sfx('feuer');
+    pl.feuerCool=1.65; sfx('feuer');
     const reichweite=WAFFEN[SP.waffe].reichweite*3+12;
     geschosse.push({x:pl.x+pl.dir.x*14,y:pl.y+pl.dir.y*10,vx:pl.dir.x*300,vy:pl.dir.y*300,rest:reichweite,t:0});
   }
@@ -655,7 +655,7 @@ function welt(){
     feld('✨ '+SP.tokens.length+'/'+L.formel.tokens.length,alleDa()?'#7dff9a':'#d7c4ff');
     if(VW>=500){ if(SP.ruestung) feld('⛑️','#fff'); if(SP.schuhe) feld('👟','#fff'); }
     // Feuerball-Ladeanzeige
-    const fb=Math.max(0,pl.feuerCool)/1.1; c.fillStyle='#ff9f1c'; c.beginPath(); c.arc(x+8,15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.lineTo(x+8,15); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText('🔥',x+8,16); c.textAlign='left'; x+=24;
+    const fb=Math.max(0,pl.feuerCool)/1.65; c.fillStyle='#ff9f1c'; c.beginPath(); c.arc(x+8,15,8,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.lineTo(x+8,15); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText('🔥',x+8,16); c.textAlign='left'; x+=24;
     c.textAlign='right'; c.fillStyle='#9fb0c8'; c.font='bold 11px system-ui'; if(x<VW-150) c.fillText('Level '+(SP.level+1)+': '+L.name,VW-8,15);
   }
 
@@ -768,11 +768,20 @@ function bossZeichnen(c,b,t,treffer,lacht){
   if(b.hut==='helm'){ c.fillStyle='#7d8a99'; c.beginPath(); c.ellipse(cx,top+12,r*.75,28,0,Math.PI,0); c.fill(); c.fillStyle='#5b6577'; c.fillRect(cx-4,top-18,8,30); c.fillStyle='#e8394a'; c.beginPath(); c.ellipse(cx,top-20,8,12,0,0,Math.PI*2); c.fill(); }
 }
 
+function tabelleBoss(t){
+  if(!t) return '';
+  return `<div class="btab"><table><tr><th></th>${t.kopf.map(k=>`<th>${k}</th>`).join('')}</tr>${t.zeilen.map((z,i)=>`<tr><th>${i+1}</th>${z.map(v=>`<td class="${v==='?'?'ziel':''}">${v==='?'?'?':esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+const MODI={
+  einfach:{name:'Einfach', farbe:'#2f9e44', icon:'🟢', lohn:20, text:'Multiple-Choice-Fragen beantworten'},
+  mittel:{name:'Mittel', farbe:'#e8a400', icon:'🟡', lohn:40, text:'Formel bauen – die Hälfte der Bausteine ist schon vorgegeben'},
+  schwer:{name:'Schwer', farbe:'#e03131', icon:'🔴', lohn:60, text:'die ganze Formel selbst bauen'}
+};
 function bossKampf(){
   stoppeAlles();
   const L=WELTEN[SP.level], B={...WELTEN[SP.level].boss}, n=L.formel.tokens.length;
-  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp; SP.schadenRest=0; musik('boss');
-  const K={hp:B.hp,phase:'intro',gebaut:[],start:0,zeit:0,treffer:0,lacht:0,t:0,fehlerRunde:0};
+  B.hp=Math.round(2.2*(14+3*n)); SP.hp=SP.maxHp; SP.schadenRest=0; musik(L.finale?'finale':'boss');
+  const K={hp:B.hp,phase:'intro',modus:null,gebaut:[],vorgabe:new Set(),start:0,treffer:0,lacht:0,t:0,fehlerRunde:0,fragen:[],frageNr:0};
   app.innerHTML=`
   <div class="kampf" id="kampf">
     <div class="kopf">${tonKnopf()}<b>${esc(B.name)}</b><span class="klein" style="color:#cbb8ff">${esc(B.titel)}</span><div class="hpbar"><div id="bosshp" style="width:100%"></div></div><span id="bosshpz" class="timer"></span></div>
@@ -784,10 +793,13 @@ function bossKampf(){
   const bc=document.getElementById('bcv').getContext('2d');
   const blase=document.getElementById('blase'), zauber=document.getElementById('zauber');
   const status=()=>{ let h=''; for(let i=0;i<SP.maxHp/2;i++){ const f=Math.max(0,Math.min(1,(SP.hp-i*2)/2)); h+=f>=1?'❤️':(f>=.5?'💔':'🖤'); }
-    document.getElementById('status').innerHTML=`<span>WiKi: ${h}</span><span>💚 ×${SP.leben}</span>${SP.rollen?`<span>📜 ×${SP.rollen}</span>`:''}`;
+    document.getElementById('status').innerHTML=`<span>WiKi: ${h}</span><span>💚 ×${SP.leben}</span>${SP.rollen&&K.modus!=='einfach'?`<span>📜 ×${SP.rollen}</span>`:''}${K.modus?`<span style="color:${MODI[K.modus].farbe}">${MODI[K.modus].icon} ${MODI[K.modus].name}</span>`:''}`;
     document.getElementById('bosshp').style.width=Math.max(0,K.hp/B.hp*100)+'%'; document.getElementById('bosshpz').textContent=Math.max(0,K.hp)+' / '+B.hp; };
   const sag=(t)=>{ blase.textContent=t; };
-  function anim(ts){ K.t=ts/1000; if(K.treffer>0)K.treffer-=1/60; if(K.lacht>0)K.lacht-=1/60; bossZeichnen(bc,B,K.t,K.treffer,K.lacht>0);
+  const schuettle=()=>{ const k=document.getElementById('kampf'); k.classList.remove('schuetteln'); void k.offsetWidth; k.classList.add('schuetteln'); };
+  function anim(ts){ K.t=ts/1000; if(K.treffer>0)K.treffer-=1/60; if(K.lacht>0)K.lacht-=1/60;
+    if(B.kalkulon){ bc.clearRect(0,0,360,230); figurKalkulon(bc,180,142+(K.treffer>0?Math.sin(K.t*60)*4:0),0.72,K.treffer>0?'wut':(K.lacht>0?'lacht':'wut'),K.t); if(K.treffer>0){ bc.fillStyle='rgba(255,255,255,.35)'; bc.fillRect(0,0,360,230);} }
+    else bossZeichnen(bc,B,K.t,K.treffer,K.lacht>0);
     if(K.phase==='spieler'){ const el=document.getElementById('timer'); if(el) el.textContent='⏱ '+((performance.now()-K.start)/1000).toFixed(1).replace('.',',')+' s'; }
     kampfRaf=requestAnimationFrame(anim); }
   kampfRaf=requestAnimationFrame(anim);
@@ -795,43 +807,95 @@ function bossKampf(){
 
   function intro(){
     K.phase='intro'; K.lacht=2; sag(B.intro); status();
-    zauber.innerHTML=`<p>🪄 <b>Dein Zauber:</b> ${esc(L.formel.aufgabe)}</p><p class="klein" style="color:#ddd">❤️ Vor dem Portal hast du neue Kraft getankt: volle Herzen! Tippe die Magiebausteine in der richtigen Reihenfolge an. Je schneller, desto mehr Schaden! Ein falscher Baustein kostet dich ½ Herz.${SP.rollen?` Deine 📜 Schriftrollen verraten die Position von ${Math.min(SP.rollen,n)} Bausteinen.`:''}</p><button class="btn" id="kweiter">Kampf beginnen!</button>`;
+    zauber.innerHTML=`<p style="margin:0 0 6px">❤️ Vor dem Kampf hast du neue Kraft getankt: volle Herzen!</p>
+      <p style="margin:0 0 8px"><b>Wie schwer soll der Kampf werden?</b></p>
+      <div class="modi">${Object.entries(MODI).map(([k,m])=>`<button class="modus" data-m="${k}" style="border-color:${m.farbe}"><span class="mi">${m.icon}</span><span><b>${m.name}</b><br><span class="klein" style="color:#ddd">${m.text}</span></span><span class="ml">+${m.lohn} 🪙</span></button>`).join('')}</div>`;
+    document.querySelectorAll('.modus').forEach(b=>b.onclick=()=>{ K.modus=b.dataset.m; sfx('richtig'); vorbereiten(); });
+  }
+  function vorbereiten(){
+    status();
+    if(K.modus==='einfach'){
+      K.fragen=mische(L.mc); K.frageNr=0;
+      zauber.innerHTML=`<p>🟢 <b>Einfach:</b> Beantworte die Fragen. Jede richtige Antwort trifft ${esc(B.name)}, je schneller, desto stärker. Eine falsche Antwort kostet dich ½ Herz.</p><button class="btn" id="kweiter">Los!</button>`;
+    } else {
+      zauber.innerHTML=`<p>🪄 <b>Dein Zauber:</b> ${esc(L.formel.aufgabe)}</p>${tabelleBoss(L.formel.tabelle)}
+        <p class="klein" style="color:#ddd">${K.modus==='mittel'?'🟡 Die Hälfte der Bausteine steht schon an der richtigen Stelle. Tippe die fehlenden in der richtigen Reihenfolge an.':'🔴 Tippe alle Bausteine in der richtigen Reihenfolge an.'} Je schneller, desto mehr Schaden! Ein falscher Baustein kostet ½ Herz.${SP.rollen?` Deine 📜 Schriftrollen zeigen die Position von ${Math.min(SP.rollen,n)} Bausteinen.`:''}</p>
+        <button class="btn" id="kweiter">Kampf beginnen!</button>`;
+    }
     document.getElementById('kweiter').onclick=spielerZug;
   }
   function spielerZug(){
-    K.phase='spieler'; K.gebaut=[]; K.fehlerRunde=0;
+    K.phase='spieler'; K.fehlerRunde=0;
     sag(wahl(['Na los, zeig mal, was du kannst … falls du überhaupt was kannst!','Ich warte … und warte … und gähne!','Tick, tack! Meine Pause ist gleich vorbei!','Formel? Du kannst ja nicht mal eine Zelle markieren!']));
-    const knoepfe=mische([...L.formel.tokens.map((t,i)=>({t,i})),...L.formel.ablenker.map(t=>({t,i:-1}))]);
+    if(K.modus==='einfach') return frageZug();
+    K.gebaut=[]; K.vorgabe=new Set();
+    if(K.modus==='mittel'){ mische([...Array(n).keys()]).slice(0,Math.floor(n/2)).forEach(i=>K.vorgabe.add(i)); }
+    const offen=[...Array(n).keys()].filter(i=>!K.vorgabe.has(i));
+    const knoepfe=mische([...offen.map(i=>({t:L.formel.tokens[i],i})),...L.formel.ablenker.map(t=>({t,i:-1}))]);
     const hinweise=Math.min(SP.rollen,n);
-    zauber.innerHTML=`<p style="margin:0">🪄 <b>${esc(L.formel.aufgabe)}</b></p>
-      <div class="fxl"><div class="fx">fx</div><div class="in" id="gebaut"><span class="cur"></span></div></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="timer" id="timer">⏱ 0,0 s</span><span class="klein" style="color:#ddd">Baustein ${'<b id="schritt">1</b>'} von ${n}</span></div>
-      <div class="bausteine">${knoepfe.map((k,j)=>`<button class="baustein" data-t="${esc(k.t)}" data-i="${k.i}">${esc(k.t)}${k.i>=0&&k.i<hinweise?`<span class="nr">${k.i+1}</span>`:''}</button>`).join('')}</div>
+    zauber.innerHTML=`<p style="margin:0">🪄 <b>${esc(L.formel.aufgabe)}</b></p>${tabelleBoss(L.formel.tabelle)}
+      <div class="fxl"><div class="fx">fx</div><div class="in" id="gebaut"></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><span class="timer" id="timer">⏱ 0,0 s</span><span class="klein" style="color:#ddd">noch <b id="rest">${offen.length}</b> Bausteine</span></div>
+      <div class="bausteine">${knoepfe.map(k=>`<button class="baustein" data-t="${esc(k.t)}" data-i="${k.i}">${esc(k.t)}${k.i>=0&&k.i<hinweise?`<span class="nr">${k.i+1}</span>`:''}</button>`).join('')}</div>
       <div class="meldung" id="kmeld"></div>`;
+    zeigeFormel();
     K.start=performance.now();
     document.querySelectorAll('.baustein').forEach(b=>b.onclick=()=>klick(b));
   }
+  const naechster=()=>{ for(let i=0;i<n;i++) if(!K.vorgabe.has(i)&&!K.gebaut.includes(i)) return i; return -1; };
+  function zeigeFormel(){
+    const g=document.getElementById('gebaut'), nx=naechster();
+    g.innerHTML=L.formel.tokens.map((t,i)=>K.vorgabe.has(i)?`<span class="vorgabe">${esc(t)}</span>`:(K.gebaut.includes(i)?`<span>${esc(t)}</span>`:`<span class="luecke${i===nx?' jetzt':''}">${'_'.repeat(Math.max(2,Math.min(4,t.length)))}</span>`)).join('');
+  }
   function klick(b){
     if(K.phase!=='spieler'||b.disabled) return;
-    const soll=L.formel.tokens[K.gebaut.length];
+    const nx=naechster(), soll=L.formel.tokens[nx];
     if(b.dataset.t===soll){
-      sfx('richtig'); b.disabled=true; K.gebaut.push(soll);
-      const g=document.getElementById('gebaut'), s=document.createElement('span'); s.textContent=soll; g.insertBefore(s,g.querySelector('.cur'));
-      document.getElementById('schritt').textContent=Math.min(n,K.gebaut.length+1);
-      if(K.gebaut.length===n) zauberFertig();
+      sfx('richtig'); b.disabled=true; K.gebaut.push(nx); zeigeFormel();
+      document.getElementById('rest').textContent=n-K.vorgabe.size-K.gebaut.length;
+      if(naechster()<0) zauberFertig(n-K.vorgabe.size);
     } else {
       b.classList.remove('wackeln'); void b.offsetWidth; b.classList.add('wackeln');
       sfx('falsch'); schadenNehmen(1,false); K.fehlerRunde++; status(); K.lacht=1;
       document.getElementById('kmeld').innerHTML=`<span style="color:#ffb3b3">❌ Falsche Reihenfolge! −½ ❤️</span>`;
       sag(wahl(['Hahaha! Falsche Reihenfolge! Das gibt #WERT!','Ups! Hast du das in einem Taschenrechner gelernt?','Fehler! Ich liebe Fehler! Mach noch einen!']));
-      document.getElementById('kampf').classList.remove('schuetteln'); void document.getElementById('kampf').offsetWidth; document.getElementById('kampf').classList.add('schuetteln');
+      schuettle();
       if(SP.hp<=0) niederlage();
     }
   }
-  function zauberFertig(){
+  function frageZug(){
+    const q=K.fragen[K.frageNr%K.fragen.length]; K.frageNr++;
+    const opts=mische(q.o.map((t,i)=>({t,ok:i===0})));
+    zauber.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><span class="klein" style="color:#ddd">Frage ${K.frageNr}</span><span class="timer" id="timer">⏱ 0,0 s</span></div>
+      <p style="font-size:1.1rem;margin:6px 0 4px"><b>${esc(q.f)}</b></p>
+      ${opts.map(o=>`<button class="antwort kantwort" data-ok="${o.ok}">${esc(o.t)}</button>`).join('')}
+      <div class="meldung" id="kmeld"></div>`;
+    K.start=performance.now();
+    document.querySelectorAll('.kantwort').forEach(b=>b.onclick=()=>{
+      if(K.phase!=='spieler') return;
+      const sek=(performance.now()-K.start)/1000;
+      document.querySelectorAll('.kantwort').forEach(x=>{x.disabled=true; if(x.dataset.ok==='true')x.classList.add('richtig');});
+      if(b.dataset.ok==='true'){
+        K.phase='wirkung';
+        const faktor=Math.max(0.7,Math.min(1.3,1.45-sek/12)), dmg=Math.round(B.hp/3.4*faktor);
+        K.hp-=dmg; K.treffer=0.5; status(); sfx('zauber'); if(K.hp<=0){ musikStopp(); setTimeout(()=>sfx('sieg'),700); }
+        sag(K.hp<=0?B.sieg:wahl(B.treffer));
+        document.getElementById('kmeld').innerHTML=`✅ Richtig! ${sek.toFixed(1).replace('.',',')} s → <b>${dmg} Schaden</b>`;
+      } else {
+        b.classList.add('falsch'); K.phase='wirkung';
+        sfx('falsch'); schadenNehmen(1,false); status(); K.lacht=1; schuettle();
+        sag(wahl(['Hahaha! Falsch! Das wusste sogar mein Taschenrechner!','Daneben! Ich liebe Fehler!','#WERT! #WERT! Hihihi!']));
+        document.getElementById('kmeld').innerHTML=`<span style="color:#ffb3b3">❌ Leider falsch. −½ ❤️</span>`;
+        if(SP.hp<=0){ setTimeout(niederlage,900); return; }
+      }
+      const kw=document.createElement('button'); kw.className='btn'; kw.id='kweiter'; kw.textContent=K.hp<=0?'🏆 Sieg!':'Weiter';
+      kw.onclick=()=>{ K.hp<=0?sieg():bossZug(); }; zauber.appendChild(kw);
+    });
+  }
+  function zauberFertig(m){
     K.phase='wirkung';
     const sek=(performance.now()-K.start)/1000;
-    const faktor=Math.max(0.5,Math.min(1.6,2.0-sek/(n*1.8)));
+    const faktor=Math.max(0.5,Math.min(1.6,2.0-sek/(m*1.8)));
     const dmg=Math.round((14+3*n)*faktor);
     K.hp-=dmg; K.treffer=0.5; status(); sfx('zauber'); if(K.hp<=0){ musikStopp(); setTimeout(()=>sfx('sieg'),700); }
     const bewertung=faktor>=1.4?'⚡ Blitzschnell!':faktor>=1?'✨ Stark!':faktor>=0.7?'👍 Gut!':'🐢 Etwas langsam …';
@@ -844,23 +908,24 @@ function bossKampf(){
   function bossZug(){
     K.phase='boss'; K.lacht=1.5;
     sag(wahl(B.angriff));
-    const voll=schadenNehmen(B.schaden); status(); sfx('bossAngriff');
-    const k=document.getElementById('kampf'); k.classList.remove('schuetteln'); void k.offsetWidth; k.classList.add('schuetteln');
+    const schaden=K.modus==='einfach'?1:B.schaden;
+    const voll=schadenNehmen(schaden); status(); sfx('bossAngriff'); schuettle();
     if(SP.hp<=0){ setTimeout(niederlage,900); zauber.innerHTML='<p style="text-align:center">💥 Der Boss greift an …</p>'; return; }
-    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! ${voll?`Du verlierst ${({1:'½ Herz',2:'1 Herz',3:'1½ Herzen',4:'2 Herzen'})[voll]||voll/2+' Herzen'}.`:'Deine Rüstung blockt den ganzen Schaden!'}${SP.ruestung&&voll<B.schaden?' ⛑️':''}</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
+    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">💥 ${esc(B.name)} greift an! ${voll?`Du verlierst ${({1:'½ Herz',2:'1 Herz',3:'1½ Herzen',4:'2 Herzen'})[voll]||voll/2+' Herzen'}.`:'Deine Rüstung blockt den ganzen Schaden!'}${SP.ruestung&&voll<schaden?' ⛑️':''}</p><button class="btn" id="kweiter">Dein Zug ▶</button>`;
     document.getElementById('kweiter').onclick=spielerZug;
   }
   function niederlage(){
     K.phase='niederlage'; SP.leben--; status(); musikStopp(); sfx('autsch');
     if(SP.leben<=0){ gameOver(); return; }
-    sag('Hahaha! Siehst du? WENN du kämpfst, DANN verlierst du! Komm ruhig wieder … ich hab Zeit!');
-    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">😵 WiKi ist k.o.! Du verlierst ein Leben. Noch <b>${SP.leben}</b> übrig.</p><p class="klein" style="color:#ddd;text-align:center">Deine Magiebausteine behältst du. Der Boss heilt sich allerdings auch …</p><button class="btn" id="kweiter">Nochmal kämpfen!</button>`;
-    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; SP.schadenRest=0; K.hp=B.hp; status(); musik('boss'); spielerZug(); };
+    sag(B.kalkulon?'Siehst du? Gefühle machen schwach! Komm ruhig wieder … Info wartet. HAHAHA!':'Hahaha! Siehst du? WENN du kämpfst, DANN verlierst du! Komm ruhig wieder … ich hab Zeit!');
+    zauber.innerHTML=`<p style="text-align:center;font-size:1.1rem">😵 WiKi ist k.o.! Du verlierst ein Leben. Noch <b>${SP.leben}</b> übrig.</p><p class="klein" style="color:#ddd;text-align:center">Deine Magiebausteine behältst du. Der Boss heilt sich allerdings auch. Du kannst eine andere Schwierigkeit wählen.</p><button class="btn" id="kweiter">Nochmal kämpfen!</button>`;
+    document.getElementById('kweiter').onclick=()=>{ SP.hp=SP.maxHp; SP.schadenRest=0; K.hp=B.hp; K.modus=null; status(); musik(L.finale?'finale':'boss'); intro(); };
   }
   function sieg(){
     cancelAnimationFrame(kampfRaf); kampfRaf=null;
-    const belohnung=20+SP.level*5; SP.coins+=belohnung; SP.rollen=0;
-    shop(belohnung);
+    const belohnung=MODI[K.modus].lohn; SP.coins+=belohnung; SP.rollen=0;
+    if(L.finale){ zwischensequenz('epilog',ende); return; }
+    shop(belohnung,K.modus);
   }
   intro();
 }
@@ -868,17 +933,17 @@ function bossKampf(){
 /* =====================================================================
    SHOP, CODE, GAME OVER, ENDE
    ===================================================================== */
-function shop(belohnung){
+function shop(belohnung,modus){
   stoppeAlles();
-  const L=WELTEN[SP.level], letztes=SP.level===WELTEN.length-1;
-  if(letztes){ ende(); return; }
+  const L=WELTEN[SP.level];
+  if(L.finale){ ende(); return; }
   musik('shop');
   const preis=(w)=>w.id==='waffe'?w.preis+SP.waffe*25:w.preis;
   const zeichne=()=>{
     app.innerHTML=`
     <div class="karte">
       <h2>🏆 ${esc(L.boss.name)} ist besiegt!</h2>
-      <p>${belohnung?`Du erhältst <b>${belohnung} 🪙</b> als Siegprämie. `:''}Willkommen im <b>Shop des fahrenden Händlers Formelix</b>!</p>
+      <p>${belohnung?`Du erhältst <b>${belohnung} 🪙</b> als Siegprämie${modus?` (${MODI[modus].icon} ${MODI[modus].name})`:''}. `:''}Willkommen im <b>Shop des fahrenden Händlers Formelix</b>!</p>
       <p style="font-size:1.2rem"><b>🪙 ${SP.coins} Münzen</b></p>
       <div class="shop">${SHOP.map(w=>{
         const max=(w.id==='waffe'&&SP.waffe>=3)||(w.id==='herz'&&SP.maxHp>=16)||(w.id==='leben'&&SP.leben>=9)||(w.id==='rolle'&&SP.rollen>=Math.min(9,WELTEN[SP.level+1].formel.tokens.length));
@@ -903,12 +968,12 @@ function codeSeite(){
   app.innerHTML=`
   <div class="karte">
     <h2>🔑 Dein Level-Code</h2>
-    <p>Mit diesem Code kannst du jederzeit bei <b>Level ${SP.level+1}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Rüstungen, Schuhen, Münzen und Schriftrollen, die du jetzt hast.</p>
+    <p>Mit diesem Code kannst du jederzeit bei <b>${WELTEN[SP.level].finale?'dem Finale':'Level '+(SP.level+1)}: ${esc(WELTEN[SP.level].name)}</b> weitermachen, mit allen Leben, Herzen, Waffen, Rüstungen, Schuhen, Münzen und Schriftrollen, die du jetzt hast.</p>
     <div class="codebox">${SP.code}</div>
     <p class="klein">Schreib ihn dir auf oder mach ein Foto! Eingeben kannst du ihn auf dem Startbildschirm.</p>
-    <button class="btn" id="weiter">Weiter zu Level ${SP.level+1} ▶</button>
+    <button class="btn" id="weiter">${WELTEN[SP.level].finale?'Weiter zum Finale ▶':'Weiter zu Level '+(SP.level+1)+' ▶'}</button>
   </div>`;
-  document.getElementById('weiter').onclick=levelIntro;
+  document.getElementById('weiter').onclick=()=>zwischensequenz('nach'+(SP.level-1),levelIntro);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function gameOver(){
@@ -919,7 +984,7 @@ function gameOver(){
     <h2>💀 Game Over</h2>
     <p>Alle Leben sind aufgebraucht. Die Fehlerteufel lachen sich ins Fäustchen …</p>
     <p>Du beginnst wieder bei <b>Level 1</b>.</p>
-    ${code?`<p>Aber du hast noch deinen Code für <b>Level ${lv.level+1}</b>:</p><div class="codebox">${code}</div><button class="btn gold" id="mitcode">Mit Code weitermachen</button>`:''}
+    ${code?`<p>Aber du hast noch deinen Code für <b>${WELTEN[lv.level].finale?'das Finale':'Level '+(lv.level+1)}</b>:</p><div class="codebox">${code}</div><button class="btn gold" id="mitcode">Mit Code weitermachen</button>`:''}
     <button class="btn" id="neu">Neu starten bei Level 1</button>
     <button class="btn zweit" id="zt">Zum Startbildschirm</button>
   </div>`;
@@ -934,8 +999,8 @@ function ende(){
   app.innerHTML=`
   <div class="karte titel">
     <canvas id="titelwiki" width="54" height="63"></canvas>
-    <h2>🎉 Das Reich der Formeln ist gerettet!</h2>
-    <p style="max-width:520px;margin:10px auto">König WENN-Dann-Sonst ist besiegt, alle sieben Zauberformeln sind zurück. WiKi und alle Bewohner feiern ein riesiges Tabellenfest!</p>
+    <h2>🎉 Info ist gerettet!</h2>
+    <p style="max-width:520px;margin:10px auto">Lord Kalkulon ist besiegt, und WiKi und Info sind endlich wieder zusammen. Im ganzen Reich der Formeln wird ein riesiges Tabellenfest gefeiert – und Kalkulon rechnet mit.</p>
     <div class="inv" style="color:#1d2433;max-width:420px;margin:10px auto"><div>👾 Monster besiegt: <b>${SP.kills}</b></div><div>🪙 Münzen: <b>${SP.coins}</b></div><div>⚔️ ${WAFFEN[SP.waffe].name}</div><div>⏱ Spielzeit: <b>${min} min</b></div></div>
     <button class="btn" id="zt">Zum Startbildschirm</button>
   </div>`;
