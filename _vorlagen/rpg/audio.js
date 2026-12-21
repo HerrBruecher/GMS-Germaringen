@@ -13,6 +13,7 @@ function audioStart(){
       // Echo für Höhlen-Stimmung
       const d=c.createDelay(1); d.delayTime.value=0.28; const fb=c.createGain(); fb.gain.value=0.35; const wet=c.createGain(); wet.gain.value=0;
       d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(AUDIO.musik); AUDIO.echo={in:d,wet};
+      const pf=c.createBiquadFilter(); pf.type='lowpass'; pf.frequency.value=900; pf.Q.value=0.7; pf.connect(AUDIO.musik); AUDIO.padFilter=pf;
       if(AUDIO.gewuenscht) musik(AUDIO.gewuenscht);
     }
     if(AUDIO.ctx.state==='suspended') AUDIO.ctx.resume();
@@ -67,6 +68,10 @@ function sfx(name){
     case 'bossAngriff': osz('sawtooth',110,t,0.4,0.18,z,55); rauschen(t,0.3,0.5,z,800,150,'lowpass'); break;
     case 'npc': osz('triangle',784,t,0.06,0.2,z); osz('triangle',988,t+0.07,0.08,0.2,z); break;
     case 'sieg': [523,523,523,659,784,659,784,1047].forEach((f,i)=>osz('square',f,t+[0,.12,.24,.36,.6,.84,.96,1.08][i],0.14,0.13,z)); break;
+    case 'riss': rauschen(t,0.9,0.8,z,3000,120,'lowpass'); osz('sawtooth',90,t,0.8,0.25,z,30); [1400,900,600].forEach((f,i)=>osz('square',f,t+i*0.04,0.08,0.1,z,f/3)); break;
+    case 'sog': rauschen(t,1.1,0.55,z,200,5000,'bandpass'); osz('sine',300,t,1.0,0.2,z,40); break;
+    case 'puls': osz('sine',55,t,0.5,0.7,z,30); rauschen(t,0.3,0.15,z,300,80,'lowpass'); break;
+    case 'glanz': [1568,2093,2637].forEach((f,i)=>osz('triangle',f,t+i*0.08,0.4,0.12,z)); break;
     case 'kaufen': osz('square',1319,t,0.05,0.12,z); osz('square',1760,t+0.05,0.12,0.12,z); break;
   }
 }
@@ -86,6 +91,10 @@ const TRACKS={
   story:   {bpm:76,  root:62, skala:[0,2,3,5,7,8,10],    lead:'triangle', bass:'triangle', drums:'keine',  seed:141,akk:[0,5,3,4], echo:0.35},
   boese:   {bpm:92,  root:50, skala:[0,1,3,5,6,8,10],    lead:'square',   bass:'sawtooth', drums:'schlurf',seed:151,akk:[0,1,0,5]},
   epilog:  {bpm:96,  root:65, skala:[0,2,4,5,7,9,11],    lead:'triangle', bass:'triangle', drums:'leicht', seed:161,akk:[0,5,3,4], echo:0.25},
+  ruhe:      {bpm:80,  root:62, skala:[0,2,4,7,9],        lead:'triangle', bass:'triangle', drums:'keine',    seed:171, akk:[0,3,4,0], echo:0.35, pad:true, dichte:0.55},
+  bedrohung: {bpm:66,  root:45, skala:[0,1,3,5,7,8,10],   lead:'square',   bass:'sawtooth', drums:'herzschlag', seed:181, akk:[0,1,0,5], echo:0.4, pad:true, dichte:0.3},
+  trauer:    {bpm:62,  root:57, skala:[0,2,3,5,7,8,10],   lead:'triangle', bass:'triangle', drums:'keine',    seed:191, akk:[0,5,3,4], echo:0.5, pad:true, dichte:0.45},
+  held:      {bpm:126, root:57, skala:[0,2,3,5,7,9,10],   lead:'square',   bass:'sawtooth', drums:'treib',    seed:201, akk:[0,5,6,4], echo:0.2, pad:true, dichte:0.85},
   boss:    {bpm:164, root:57, skala:[0,1,3,5,7,8,11],    lead:'square',   bass:'sawtooth', drums:'treib',  seed:111,akk:[0,1,5,4]},
   shop:    {bpm:100, root:62, skala:[0,2,4,7,9],         lead:'triangle', bass:'triangle', drums:'leicht', seed:123,akk:[0,3,4,3]},
 };
@@ -94,7 +103,7 @@ function komponiere(T){
   const motiv=[]; let stufe=Math.floor(r()*n);
   for(let i=0;i<16;i++){
     const stark=i%4===0, ak=T.akk[Math.floor(i/8)%T.akk.length];
-    if(!stark&&r()<0.18){ motiv.push(null); continue; }
+    if(!stark&&r()<(T.dichte!==undefined?1-T.dichte:0.18)){ motiv.push(null); continue; }
     if(stark){ stufe=ak+[0,2,4][Math.floor(r()*3)]; }
     else { stufe+=[-2,-1,-1,1,1,2,0][Math.floor(r()*7)]; }
     stufe=Math.max(-2,Math.min(n*2,stufe));
@@ -116,6 +125,7 @@ function musik(id){
   const K=komponiere(T), achtel=60/T.bpm/2;
   AUDIO.echo.wet.gain.setTargetAtTime(T.echo||0,AUDIO.ctx.currentTime,0.1);
   const tr={id,T,K,schritt:0,naechste:AUDIO.ctx.currentTime+0.1};
+  AUDIO.musik.gain.cancelScheduledValues(AUDIO.ctx.currentTime); AUDIO.musik.gain.setValueAtTime(0.0001,AUDIO.ctx.currentTime); AUDIO.musik.gain.linearRampToValueAtTime(0.22,AUDIO.ctx.currentTime+1.2);
   AUDIO.track=tr;
   const z=AUDIO.musik, e=AUDIO.echo.in;
   AUDIO.timer=setInterval(()=>{
@@ -128,8 +138,9 @@ function musik(id){
       }
       // Bass: Grundton und Quinte im Wechsel
       if(i%2===0){ const bs=akk+((i%8)===4?4:0); osz(T.bass,midi(tonhoehe(T,bs)-12),t,achtel*1.8,T.bass==='triangle'?0.3:0.07,z); }
-      // Harmonie-Tupfer
-      if(i%8===0) osz('square',midi(tonhoehe(T,akk+2)),t,achtel*3,0.035,z);
+      // Harmonie-Tupfer bzw. Flächenklang
+      if(T.pad){ if(i%8===0) for(const st of [0,2,4]){ const o=AUDIO.ctx.createOscillator(), g=AUDIO.ctx.createGain(); o.type='sawtooth'; o.frequency.value=midi(tonhoehe(T,akk+st)); o.detune.value=(st-2)*4; g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(0.05,t+achtel*2.5); g.gain.linearRampToValueAtTime(0.0001,t+achtel*8.2); o.connect(g); g.connect(AUDIO.padFilter); o.start(t); o.stop(t+achtel*8.4); } }
+      else if(i%8===0) osz('square',midi(tonhoehe(T,akk+2)),t,achtel*3,0.035,z);
       // Schlagzeug
       const dr=T.drums;
       if(dr==='treib'){ if(i%2===0) rauschen(t,0.03,0.12,z,8000,6000,'highpass'); if(i%4===0) osz('sine',120,t,0.12,0.5,z,45); if(i%8===4) rauschen(t,0.1,0.25,z,1800,900); }
@@ -138,6 +149,7 @@ function musik(id){
       else if(dr==='tropf'){ if(i%16===0||i%16===11) osz('sine',1600+(i%5)*120,t,0.08,0.12,z,900); if(i%8===0) osz('sine',70,t,0.3,0.35,z,40); }
       else if(dr==='schlurf'){ if(i%4===0) osz('sine',90,t,0.18,0.35,z,40); if(i%4===2) rauschen(t,0.12,0.06,z,1200,600); }
       else if(dr==='keine'){ }
+      else if(dr==='herzschlag'){ if(i%8===0||i%8===1) osz('sine',i%8?62:70,t,0.22,0.6,z,38); if(i%16===12) rauschen(t,0.4,0.06,z,400,150,'lowpass'); }
       else { if(i%4===0) osz('sine',100,t,0.08,0.3,z,50); if(i%4===2) rauschen(t,0.03,0.07,z,7000,5000,'highpass'); }
       tr.schritt++; tr.naechste+=achtel;
     }
