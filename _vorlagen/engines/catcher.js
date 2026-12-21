@@ -33,7 +33,7 @@ const ENGINE={
     if(this.items.length&&this.items.every(it=>it.y>H)){ this.meldung={t:1.4,txt:'Verpasst! Gleich noch einmal …'}; api.wahl=api.wahlFuer(api.stepIndex); this.newStep(api); }
     // Fehler-Tropfen
     this.gT-=dt;
-    if(this.gT<=0){ this.gefahr.push({x:30+Math.random()*(W-60),y:-30,txt:['#NV','#WERT!','#NAME?'][Math.floor(Math.random()*3)]}); this.gT=(api.level.gefahr||3.2)*(0.7+Math.random()*0.6); }
+    if(this.gT<=0){ this.gefahr.push({x:30+Math.random()*(W-60),y:-30,txt:(SPIEL.fehlerTexte||['#NV','#WERT!','#NAME?'])[Math.floor(Math.random()*3)]}); this.gT=(api.level.gefahr||3.2)*(0.7+Math.random()*0.6); }
     for(const g of this.gefahr){
       g.y+=(v*0.55+40)*dt;
       if(!g.weg&&g.y>fangY&&g.y<fangY+40&&Math.abs(g.x-this.x)<34){ g.weg=true; api.partikel(g.x,g.y,['#c62828']); api.hurt('Ein Fehler-Tropfen hat WiKi erwischt!'); }

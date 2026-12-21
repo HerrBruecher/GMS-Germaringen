@@ -13,7 +13,7 @@ const ENGINE={
     const n=api.schritte.length;
     const hindNach=new Set(); const moeglich=[...Array(n-1).keys()].map(k=>k+1);
     while(hindNach.size<Math.min(l.hindernisse||0,moeglich.length)) hindNach.add(moeglich[Math.floor(Math.random()*moeglich.length)]);
-    const fw=['#WERT!','#NAME?','#DIV/0!','####','#NV'];
+    const fw=SPIEL.fehlerTexte||['#WERT!','#NAME?','#DIV/0!','####','#NV'];
     let x=api.W+40;
     c.font='bold 22px '+MONO;
     api.schritte.forEach((b,i)=>{
@@ -48,7 +48,7 @@ const ENGINE={
       const hx=h.x-this.welt, wL=this.X+10, wR=this.X+WW-10, wU=this.BODEN-this.wy-4;
       if(wR>hx+6&&wL<hx+h.w-6&&wU>this.BODEN-h.h+6&&api.unverwundbar<=0){
         h.getroffen=true; api.partikel(hx+h.w/2,this.BODEN-h.h/2,['#c62828'],10);
-        api.hurt('WiKi ist gegen eine Fehler-Zelle gelaufen!');
+        api.hurt(SPIEL.fehlerTexte?'WiKi ist gegen einen Block gelaufen!':'WiKi ist gegen eine Fehler-Zelle gelaufen!');
       }
     }
   },
