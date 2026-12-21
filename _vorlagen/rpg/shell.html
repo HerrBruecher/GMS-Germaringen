@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WiKi Quest – Das Reich der Formeln</title>
+<style>
+  :root{
+    --gruen:#217346; --gruen-hell:#e8f3ec; --gruen-mittel:#c6e2cf; --rot:#c62828; --rot-hell:#fdecea;
+    --gelb:#fff7d6; --text:#1d2433; --muted:#5b6577; --rand:#d5dbe3; --bg:#1b2233; --karte:#ffffff; --reserve:150px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+  header{background:var(--gruen);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{background:#fff;color:var(--gruen);font-weight:800;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+  header h1{font-size:1.05rem;margin:0}
+  header a{margin-left:auto;color:#fff;opacity:.85;font-size:.85rem;text-decoration:none;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:12px 10px 30px}
+  .karte{background:var(--karte);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.25);margin-bottom:14px}
+  h2{margin:0 0 10px;font-size:1.35rem}
+  p{margin:0 0 10px}
+  code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid var(--rand);border-radius:5px;padding:1px 6px}
+  .btn{appearance:none;border:none;background:var(--gruen);color:#fff;font-size:1.05rem;font-weight:700;padding:13px 20px;border-radius:12px;cursor:pointer;width:100%;margin-top:10px;font-family:inherit;display:block;text-align:center;text-decoration:none}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.4;cursor:default;filter:none}
+  .btn.zweit{background:#fff;color:var(--gruen);border:2px solid var(--gruen)}
+  .btn.gold{background:#d4a400}
+  .klein{font-size:.85rem;color:var(--muted)}
+  .titel{text-align:center;padding:26px 20px;background:linear-gradient(180deg,#2b3a67,#1f6f5c);color:#fff}
+  .titel h2{font-size:2rem;margin:6px 0 0;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .titel .unter{opacity:.9;margin-bottom:14px}
+  .titel canvas{image-rendering:pixelated;width:150px;height:auto}
+  .titel .btn.zweit{background:transparent;color:#fff;border-color:#fff}
+  .codezeile{display:flex;gap:8px;margin-top:10px}
+  .codezeile input{flex:1;min-width:0;font-size:1.1rem;padding:12px;border-radius:10px;border:2px solid #c8ced6;font-family:Consolas,monospace;text-transform:uppercase;text-align:center}
+  .codezeile .btn{width:auto;margin:0}
+  .tut{display:flex;gap:16px;align-items:flex-start}
+  .tut .bild{font-size:3rem;line-height:1;flex:none}
+  .punkte{display:flex;gap:6px;justify-content:center;margin:10px 0}
+  .punkte span{width:10px;height:10px;border-radius:50%;background:#c8ced6}
+  .punkte span.an{background:var(--gruen)}
+  /* Spiel */
+  .buehne{position:relative;width:100%;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas#cv{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .knoepfe{display:flex;gap:10px;justify-content:center;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .knoepfe button{flex:1;max-width:200px;min-height:56px;font-size:1.1rem;font-weight:800;border-radius:14px;border:2px solid #fff;background:rgba(255,255,255,.12);color:#fff;font-family:inherit;touch-action:none}
+  .knoepfe button.an{background:#fff;color:var(--gruen)}
+  .steuerung{text-align:center;margin-top:8px;font-size:.85rem;color:#b8c3d6}
+  @media (max-height:520px){ :root{--reserve:96px} .steuerung{display:none} .knoepfe{margin-top:6px} .knoepfe button{min-height:46px} header{padding:6px 12px} }
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,16,28,.7);padding:12px;overflow:auto}
+  .overlay.an{display:flex}
+  .overlay .box{background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:96vh;overflow:auto}
+  .overlay .box h3{margin:0 0 8px;font-size:1.2rem}
+  .antwort{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border:2px solid var(--rand);border-radius:10px;background:#fff;font-size:1rem;font-family:inherit;cursor:pointer;color:var(--text)}
+  .antwort:hover:not(:disabled){border-color:var(--gruen)}
+  .antwort.richtig{border-color:var(--gruen);background:var(--gruen-hell)}
+  .antwort.falsch{border-color:var(--rot);background:var(--rot-hell)}
+  .inv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .inv div{background:#f3f5f8;border-radius:10px;padding:8px 10px}
+  .slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .slot{min-width:44px;padding:8px 10px;border-radius:8px;border:2px dashed #c8ced6;font-family:Consolas,monospace;font-weight:700;text-align:center;color:#9aa7b8}
+  .slot.voll{border:2px solid #b48cff;background:#f4eeff;color:#4a2d8a}
+  .codebox{font-family:Consolas,monospace;font-size:1.6rem;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--gelb);border:3px dashed #d4a400;border-radius:12px;padding:12px;margin:10px 0;user-select:all}
+  /* Bosskampf */
+  .kampf{background:linear-gradient(180deg,#2a1f4a,#3b2c6b);color:#fff;border-radius:16px;padding:14px;box-shadow:0 4px 16px rgba(0,0,0,.35)}
+  .kampf .kopf{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .kampf .kopf b{font-size:1.15rem}
+  .hpbar{flex:1;min-width:160px;height:16px;background:rgba(255,255,255,.15);border-radius:8px;overflow:hidden;border:2px solid rgba(255,255,255,.4)}
+  .hpbar div{height:100%;background:linear-gradient(90deg,#ff5f5f,#ffb347);transition:width .4s}
+  .arena{display:flex;align-items:center;justify-content:center;gap:10px;margin:8px 0}
+  .arena canvas{width:min(360px,70vw);height:auto;image-rendering:auto}
+  .blase{background:#fff;color:#1d2433;border-radius:14px;padding:10px 14px;position:relative;font-weight:600;min-height:48px;margin:4px 0 10px}
+  .blase:before{content:"";position:absolute;top:-10px;left:40px;border:10px solid transparent;border-top:0;border-bottom-color:#fff}
+  .status{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-weight:700;margin-bottom:8px}
+  .zauber{background:rgba(255,255,255,.08);border-radius:12px;padding:12px}
+  .fxl{display:flex;align-items:stretch;border-radius:8px;background:#fff;color:#1d2433;min-height:46px;overflow:hidden;margin:8px 0}
+  .fxl .fx{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif;display:flex;align-items:center}
+  .fxl .in{padding:8px 10px;font-family:Consolas,monospace;font-size:1.1rem;font-weight:800;display:flex;flex-wrap:wrap;align-items:center;word-break:break-all}
+  .fxl .in .cur{display:inline-block;width:2px;height:1.2em;background:var(--gruen);margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  .bausteine{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+  .baustein{position:relative;min-width:56px;padding:12px 14px;font-family:Consolas,monospace;font-size:1.1rem;font-weight:800;border-radius:10px;border:3px solid #b48cff;background:#f4eeff;color:#3a2370;cursor:pointer}
+  .baustein:disabled{opacity:.25;cursor:default}
+  .baustein .nr{position:absolute;top:-10px;right:-8px;background:#d4a400;color:#fff;border-radius:50%;width:22px;height:22px;font-size:.75rem;display:grid;place-items:center;font-family:system-ui}
+  .baustein.wackeln{animation:wackeln .35s;border-color:var(--rot);background:var(--rot-hell)}
+  @keyframes wackeln{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+  .schuetteln{animation:schuett .4s}
+  @keyframes schuett{0%,100%{transform:translate(0,0)}20%{transform:translate(-8px,3px)}40%{transform:translate(7px,-3px)}60%{transform:translate(-5px,2px)}80%{transform:translate(4px,-1px)}}
+  .timer{font-family:Consolas,monospace;font-weight:800;font-size:1.1rem}
+  .meldung{min-height:24px;font-weight:700;margin-top:8px;text-align:center}
+  .shop{display:grid;gap:8px;margin:10px 0}
+  .shop .ware{display:flex;align-items:center;gap:12px;border:2px solid var(--rand);border-radius:12px;padding:10px 12px}
+  .shop .ware .ic{font-size:1.8rem}
+  .shop .ware .btn{width:auto;margin:0 0 0 auto;padding:10px 14px;font-size:.95rem;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">X</div>
+  <h1>WiKi Quest · Das Reich der Formeln</h1>
+  <a href="./">← Excel-Übersicht</a>
+</header>
+<main id="app"></main>
+<div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>
+/*DATEN*/
+/*SPIEL*/
+</script>
+</body>
+</html>
