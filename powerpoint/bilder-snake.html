@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>WiKi-Snake – Bilder in PowerPoint</title>
+<style>
+  :root{
+    --gruen:#D35230; --gruen-hell:#fbeeea; --gruen-mittel:#f3cfc5;
+    --rot:#c62828; --rot-hell:#fdecea; --gelb:#fff7d6;
+    --text:#1d2433; --muted:#5b6577; --rand:#d5dbe3; --bg:#f3f5f8; --reserve:230px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+  header{background:var(--gruen);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{background:#fff;color:var(--gruen);font-weight:800;border-radius:6px;width:32px;height:32px;display:grid;place-items:center;flex:none}
+  header h1{font-size:1.1rem;margin:0}
+  header a{margin-left:auto;color:#fff;opacity:.85;font-size:.85rem;text-decoration:none;white-space:nowrap}
+  main{max-width:920px;margin:0 auto;padding:14px 12px 40px}
+  .karte{background:#fff;border-radius:14px;padding:20px;box-shadow:0 2px 8px rgba(0,0,0,.06);margin-bottom:14px}
+  h2{margin:0 0 10px;font-size:1.3rem}
+  p{margin:0 0 10px}
+  code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid var(--rand);border-radius:5px;padding:1px 6px}
+  .btn{appearance:none;border:none;background:var(--gruen);color:#fff;font-size:1.05rem;font-weight:700;padding:13px 20px;border-radius:10px;cursor:pointer;width:100%;margin-top:10px;font-family:inherit;display:block;text-align:center;text-decoration:none}
+  .btn:hover{filter:brightness(1.08)}
+  .btn.zweit{background:#fff;color:var(--gruen);border:2px solid var(--gruen)}
+  .station{display:inline-block;background:var(--gruen-hell);color:var(--gruen);font-weight:700;font-size:.8rem;padding:3px 10px;border-radius:20px;margin-bottom:8px}
+  .ziel{background:var(--gelb);border-left:5px solid #d4a400;border-radius:8px;padding:12px 14px;margin:10px 0;font-size:1.05rem}
+  .tabwrap{overflow-x:auto}
+  .tabelle{border-collapse:collapse;margin:10px 0;font-size:.92rem}
+  .tabelle th,.tabelle td{border:1px solid #c8ced6;padding:4px 10px;text-align:left;white-space:nowrap}
+  .tabelle th{background:#eef1f4;color:var(--muted);font-weight:600;text-align:center}
+  .tabelle td.aktiv{outline:2px solid var(--gruen);outline-offset:-2px}
+  .notiz{display:flex;align-items:center;border:1px solid #c8ced6;border-radius:6px;background:#fff;overflow:hidden;margin-top:6px}
+  .notiz span{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif}
+  .notiz input{flex:1;border:none;padding:11px 10px;font-size:1rem;font-family:Consolas,"Courier New",monospace;outline:none;min-width:0}
+  .klein{font-size:.85rem;color:var(--muted)}
+  .levelliste{display:grid;gap:8px;margin:12px 0}
+  .levelknopf{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:2px solid var(--rand);border-radius:10px;padding:10px 14px;cursor:pointer;font-family:inherit;font-size:1rem;color:var(--text)}
+  .levelknopf:hover{border-color:var(--gruen)}
+  .levelknopf .nr{background:var(--gruen);color:#fff;border-radius:8px;width:34px;height:34px;display:grid;place-items:center;font-weight:800;flex:none}
+  .levelknopf .st{margin-left:auto;white-space:nowrap}
+  .hud{scroll-margin-top:6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+  .hud .lv{font-weight:800;color:var(--gruen)}
+  .hud .herzen{margin-left:auto;font-size:1.2rem;letter-spacing:2px}
+  .zielklein{font-size:.9rem;color:var(--muted);margin-bottom:6px}
+  .fxleiste{display:flex;align-items:stretch;border:1px solid #c8ced6;border-radius:6px;background:#fff;min-height:44px;margin-bottom:8px;overflow:hidden}
+  .fxleiste .fx{padding:0 10px;font-style:italic;font-weight:700;color:var(--muted);border-right:1px solid #c8ced6;font-family:Georgia,serif;display:flex;align-items:center}
+  .fxleiste .inhalt{padding:8px 10px;font-family:Consolas,"Courier New",monospace;font-size:1.05rem;font-weight:700;display:flex;flex-wrap:wrap;align-items:center;word-break:break-all}
+  .fxleiste.frage .inhalt{font-family:inherit;font-weight:700;font-size:1.05rem;word-break:normal}
+  .fxleiste.frage .fx{font-family:inherit;font-style:normal;background:var(--gelb)}
+  .fxleiste.ok{border-color:#1e7f4b;box-shadow:0 0 0 3px #c2e3cf}
+  .fxleiste .inhalt .tok{animation:auf .35s}
+  .fxleiste .inhalt .tok.korr{color:var(--rot);text-decoration:underline wavy var(--rot)}
+  .fxleiste .inhalt .cursor{display:inline-block;width:2px;height:1.2em;background:var(--gruen);margin-left:2px;animation:blink 1s steps(1) infinite}
+  @keyframes blink{50%{opacity:0}}
+  @keyframes auf{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
+  .plan{font-size:.85rem;color:var(--muted);margin:-2px 0 8px}
+  .buehne{position:relative;width:100%;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas{display:block;width:100%;height:auto;cursor:pointer}
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(20,30,40,.55);padding:12px}
+  .overlay.an{display:flex}
+  .overlay .box{background:#fff;border-radius:12px;padding:16px 18px;max-width:440px;width:100%;box-shadow:0 6px 20px rgba(0,0,0,.25);text-align:center}
+  .overlay .box h3{margin:0 0 6px;font-size:1.15rem}
+  .overlay .box p{margin:0 0 8px}
+  .steuerung{text-align:center;margin-top:8px;font-size:.9rem;color:var(--muted)}
+  .knoepfe{display:flex;gap:8px;justify-content:center;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .knoepfe button{flex:1;max-width:150px;min-height:56px;font-size:1.25rem;font-weight:800;border-radius:12px;border:2px solid var(--gruen);background:#fff;color:var(--gruen);font-family:inherit;touch-action:none}
+  .knoepfe button.an{background:var(--gruen);color:#fff}
+  .knoepfe.kreuz{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);justify-content:center}
+  .knoepfe.kreuz button{max-width:none;min-height:0}
+  @media (max-height:500px){ :root{--reserve:120px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} .knoepfe{margin-top:4px} .knoepfe button{min-height:44px} }
+  .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
+  .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
+  .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
+  .vergleich.ok{background:#e6f4ec}
+  .vergleich.nok{background:var(--gelb)}
+  .antworten{width:100%;border-collapse:collapse;font-size:.92rem;margin:8px 0}
+  .antworten td{border-bottom:1px solid var(--rand);padding:6px 4px;vertical-align:top}
+  .antworten td:last-child{text-align:right;white-space:nowrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">P</div>
+  <h1 id="kopftitel"></h1>
+  <a href="./">← Übersicht</a>
+</header>
+<main id="app"></main>
+<div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>
+const SPIEL = {"titel":"WiKi-Snake – Bilder in PowerPoint","engine":"snake","modus":"formel","ueberschrift":"WiKi-Snake: Schritt für Schritt","intro":"<p>WiKi schlängelt sich durch den Pixelpark! Auf dem Spielfeld liegen Arbeitsschritte. <b>Friss immer den Schritt, der als Nächstes kommt</b>, dann baut sich oben die ganze Anleitung auf. Mit jedem richtigen Schritt wird WiKis Schlange länger.</p><p>Fahr nicht gegen den Rand und nicht in deinen eigenen Schwanz!</p>","levels":[{"titel":"Bild vom Computer","tempo":5,"ziel":"Das Bild ist auf deinem Computer <b>gespeichert</b>. Füge es auf der Folie ein.","kurz":"Gespeichertes Bild einfügen","schritte":[{"r":"Einfügen","f":["Entwurf","Übergänge"],"t":"Die Registerkarte heißt Einfügen."},{"r":"Bilder","f":["Tabelle","Textfeld"],"t":"Du möchtest ein Bild einfügen, also klickst du auf Bilder."},{"r":"Dieses Gerät","f":["Onlinebilder","Archivbilder"],"t":"Das Bild ist auf deinem Computer, also auf diesem Gerät."},{"r":"Bild auswählen","f":["Bild löschen","F5 drücken"],"t":"Jetzt zeigst du PowerPoint, welches Bild du möchtest."},{"r":"Bestätigen","f":["Abbrechen","Entf drücken"],"t":"Mit einem Klick auf Einfügen bestätigst du deine Wahl."}]},{"titel":"Bild aus dem Internet","tempo":5.5,"ziel":"Du hast im Internet ein Bild gefunden. Hol es auf deine Folie und mach es <b>größer</b>.","kurz":"Bild aus dem Internet holen","schritte":[{"r":"Bild groß anklicken","f":["Seite schließen","Strg + D"],"t":"Erst groß anzeigen, sonst kopierst du nur das kleine Vorschaubild."},{"r":"Rechtsklick","f":["Linksklick","F5 drücken"],"t":"Mit Rechtsklick öffnet sich das Menü."},{"r":"Bild kopieren","f":["Neu laden","Zuschneiden"],"t":"Kopieren legt das Bild in die Zwischenablage."},{"r":"Strg + V","f":["Strg + S","Strg + D"],"t":"Strg + V fügt das Bild auf der Folie ein."},{"r":"An der Ecke ziehen","f":["An der Seite ziehen","Freistellen"],"t":"Nur an der Ecke bleibt das Bild unverzerrt."}]},{"titel":"Zuschneiden","tempo":6,"ziel":"Am Rand des Fotos steht eine <b>Mülltonne</b>. Schneide sie weg.","kurz":"Rand wegschneiden","schritte":[{"r":"Doppelklick","f":["Entf drücken","Strg + D"],"t":"Mit einem Doppelklick auf das Bild öffnet sich Bildformat."},{"r":"Zuschneiden","f":["Freistellen","Farbe"],"t":"Es stört nur etwas am Rand. Dafür gibt es Zuschneiden."},{"r":"Balken schieben","f":["Bild drehen","Bild kopieren"],"t":"Die schwarzen Balken bestimmen, was übrig bleibt."},{"r":"Grau prüfen","f":["Lila prüfen","Text prüfen"],"t":"Beim Zuschneiden ist grau, was wegkommt. Lila gibt es beim Freistellen."},{"r":"Fertig klicken","f":["Alles löschen","F5 drücken"],"t":"Mit einem zweiten Klick auf Zuschneiden bist du fertig."}]},{"titel":"Freistellen","tempo":6.5,"ziel":"Vom Foto soll nur der <b>Geist</b> übrig bleiben. Danach soll er <b>hinter</b> der Villa stehen.","kurz":"Geist freistellen und nach hinten legen","schritte":[{"r":"Doppelklick","f":["Strg + D","Entf drücken"],"t":"Zuerst das Bild mit Doppelklick auswählen."},{"r":"Freistellen","f":["Zuschneiden","Fülleffekt"],"t":"Der ganze Hintergrund soll weg, also Freistellen."},{"r":"Lila prüfen","f":["Grau prüfen","Titel prüfen"],"t":"Alles Lilafarbene wird gelöscht. Ist etwas vom Geist dabei?"},{"r":"Bereiche markieren","f":["Folie duplizieren","Bild drehen"],"t":"Mit den Stiften verbesserst du, was bleibt und was wegkommt."},{"r":"Beibehalten","f":["Verwerfen","Abbrechen"],"t":"Änderungen beibehalten speichert dein Ergebnis."},{"r":"In den Hintergrund","f":["In den Vordergrund","Neue Folie"],"t":"Der Geist soll hinter der Villa sein, also nach hinten."}]}],"quiz":{"href":"bilder-quiz.html","name":"Bilder"}};
+/* ===== Spiel-Engine: Snake ===== */
+const ENGINE={
+  controls:[{key:'up',label:'▲',pos:'1 / 2'},{key:'left',label:'◀',pos:'2 / 1'},{key:'down',label:'▼',pos:'2 / 2'},{key:'right',label:'▶',pos:'2 / 3'}],
+  kreuz:true, swipe:true,
+  hinweis:'Steuern: Pfeiltasten, die Knöpfe oder über das Spielfeld wischen.',
+  startHinweis:'Friss die Bausteine in der richtigen Reihenfolge!',
+  C:30,
+  init(api){
+    this.cols=Math.floor(api.W/this.C); this.rows=Math.floor(api.H/this.C);
+    this.startSchlange(3);
+    this.items=[]; this.tick=0; this.wachsen=0;
+  },
+  startSchlange(len){
+    const y=Math.floor(this.rows/2);
+    len=Math.min(len,this.cols-6);
+    this.schlange=[...Array(len)].map((_,i)=>({x:len+1-i,y}));
+    this.wachsen=0;
+    this.dir={x:1,y:0}; this.next={x:1,y:0}; this.puffer=[];
+  },
+  newStep(api){ this.platziere(api); },
+  platziere(api){
+    const c=api.ctx, C=this.C;
+    const belegt=new Set(this.schlange.map(p=>p.x+','+p.y));
+    const kopf=this.schlange[0];
+    for(let k=1;k<=5;k++) belegt.add((kopf.x+this.dir.x*k)+','+(kopf.y+this.dir.y*k));
+    this.items=[];
+    for(const w of api.wahl){
+      c.font='bold 17px '+MONO;
+      const breite=Math.max(2,Math.ceil((c.measureText(w.text).width+14)/C));
+      let ok=false, x, y, n=0;
+      while(!ok&&n<400){
+        n++; x=1+Math.floor(Math.random()*(this.cols-breite-1)); y=1+Math.floor(Math.random()*(this.rows-2));
+        ok=true;
+        for(let dx=-1;dx<=breite&&ok;dx++)for(let dy=-1;dy<=1&&ok;dy++){ if(belegt.has((x+dx)+','+(y+dy))) ok=false; }
+        if(Math.abs(x-kopf.x)+Math.abs(y-kopf.y)<4) ok=false;
+      }
+      for(let dx=0;dx<breite;dx++) belegt.add((x+dx)+','+y);
+      this.items.push({...w,x,y,b:breite});
+    }
+  },
+  update(dt,api){
+    for(const k of ['up','down','left','right']){
+      if(api.nimm(k)){
+        const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[k];
+        const letzte=this.puffer.length?this.puffer[this.puffer.length-1]:this.dir;
+        if(d.x!==-letzte.x||d.y!==-letzte.y){ if(this.puffer.length<3) this.puffer.push(d); }
+      }
+    }
+    const takt=1/(api.level.tempoRoh||6);
+    this.tick+=dt;
+    while(this.tick>=takt){
+      this.tick-=takt;
+      if(this.puffer.length) this.dir=this.puffer.shift();
+      const k=this.schlange[0], n={x:k.x+this.dir.x,y:k.y+this.dir.y};
+      const wand=n.x<0||n.y<0||n.x>=this.cols||n.y>=this.rows;
+      const selbst=this.schlange.slice(0,-1).some(p=>p.x===n.x&&p.y===n.y);
+      if(wand||(selbst&&api.unverwundbar<=0)){
+        api.partikel(k.x*this.C+15,k.y*this.C+15,['#c62828','#dc7559']);
+        api.hurt(wand?'WiKi ist gegen die Wand gefahren!':'WiKi hat sich in den eigenen Schwanz gebissen!');
+        this.startSchlange(Math.max(3,this.schlange.length));
+        if(!this.items.length) return;
+        // Bausteine von der Startreihe wegräumen
+        if(this.items.some(it=>it.y===this.schlange[0].y)) this.platziere(api);
+        return;
+      }
+      this.schlange.unshift(n);
+      if(this.wachsen>0) this.wachsen--; else this.schlange.pop();
+      const it=this.items.find(it=>n.y===it.y&&n.x>=it.x&&n.x<it.x+it.b);
+      if(it){
+        api.partikel(n.x*this.C+15,n.y*this.C+15,it.korrekt?['#ffd23f','#D35230','#dc7559']:['#c62828','#ff8a80']);
+        this.items=[];
+        if(it.korrekt) this.wachsen+=2;
+        api.choose(it.korrekt,it.text);
+        return;
+      }
+    }
+  },
+  draw(c,api){
+    const W=api.W,H=api.H,C=this.C;
+    c.fillStyle='#ffffff'; c.fillRect(0,0,W,H);
+    c.strokeStyle='#e1e6ec'; c.lineWidth=1;
+    for(let x=0;x<=this.cols;x++){ c.beginPath(); c.moveTo(x*C+.5,0); c.lineTo(x*C+.5,this.rows*C); c.stroke(); }
+    for(let y=0;y<=this.rows;y++){ c.beginPath(); c.moveTo(0,y*C+.5); c.lineTo(this.cols*C,y*C+.5); c.stroke(); }
+    c.strokeStyle='#D35230'; c.lineWidth=4; c.strokeRect(2,2,this.cols*C-4,this.rows*C-4);
+    for(const it of this.items){
+      zeichneBox(c,it.x*C+1,it.y*C+1,it.b*C-2,C-2,it.text,{fill:'#fff7d6',rand:'#d4a400',groesse:17});
+    }
+    // Schlange
+    this.schlange.forEach((p,i)=>{
+      if(i===0)return;
+      c.fillStyle=i%2?'#dc7559':'#bb634c'; rundRect(c,p.x*C+3,p.y*C+3,C-6,C-6,6); c.fill();
+    });
+    const k=this.schlange[0];
+    api.wiki(c,api.pose('steh'),k.x*C-4,k.y*C-8,0.7);
+  }
+};
+
+document.getElementById('kopftitel').textContent=SPIEL.titel;
+
+/* =====================================================================
+   WiKi als Pixel-Figur
+   ===================================================================== */
+const PX=3, GW=18, GH=21;
+const FARBE={k:'#6a382b',d:'#a55843',b:'#dc7559',h:'#efc1b4',a:'#ffd23f',o:'#ff9f1c',s:'#1b1b1b',w:'#ffffff',p:'#ff8fab',m:'#7a2e3a'};
+function wikiRaster(pose){
+  const g=[...Array(GH)].map(()=>Array(GW).fill(''));
+  const cx=8.5, cy=11.5, r=7.2;
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ const dx=x-cx, dy=(y-cy)*1.05; if(dx*dx+dy*dy<=r*r) g[y][x]='b'; }
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ const dx=(x-cx)/4.3, dy=(y-14)/3.6; if(g[y][x]==='b'&&dx*dx+dy*dy<=1) g[y][x]='h'; }
+  const kopie=g.map(z=>z.slice());
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ if(!kopie[y][x])continue; if([[1,0],[-1,0],[0,1],[0,-1]].some(([a,b])=>!(kopie[y+b]&&kopie[y+b][x+a]))) g[y][x]='k'; }
+  g[3][8]='k';g[3][9]='k';g[2][9]='k';
+  [[0,9],[0,10],[1,8],[1,9],[1,10],[1,11],[2,9],[2,10]].forEach(([y,x])=>g[y][x]=(y===1&&(x===8||x===11))||y===0||y===2?'o':'a');
+  g[1][9]='a';g[1][10]='a';
+  if(pose==='autsch'){ for(const ex of [5,11]){ g[8][ex]='s';g[9][ex+1]='s';g[10][ex]='s';g[8][ex+1]='s';g[10][ex+1]='s'; } }
+  else { for(const ex of [5,11]){ for(let y=8;y<=10;y++){g[y][ex]='s';g[y][ex+1]='s';} g[8][ex]='w'; } }
+  g[11][3]='p';g[11][4]='p';g[11][13]='p';g[11][14]='p';
+  if(pose==='froh'){ g[12][7]='m';g[13][8]='m';g[13][9]='m';g[12][10]='m'; }
+  else if(pose==='autsch'){ g[13][8]='m';g[13][9]='m';g[12][8]='m';g[12][9]='m'; }
+  else { g[12][8]='m';g[12][9]='m'; }
+  if(pose==='sprung'||pose==='froh'){ g[8][0]='d';g[9][0]='d';g[9][1]='d'; g[8][17]='d';g[9][17]='d';g[9][16]='d'; }
+  else { g[12][0]='d';g[13][0]='d';g[12][1]='d'; g[12][17]='d';g[13][17]='d';g[12][16]='d'; }
+  const fuss=(x)=>{g[19][x]='d';g[19][x+1]='d';g[20][x]='d';g[20][x+1]='d';g[20][x+2]='d';};
+  if(pose==='lauf1'){fuss(4);g[19][11]='d';g[19][12]='d';}
+  else if(pose==='lauf2'){g[19][5]='d';g[19][6]='d';fuss(11);}
+  else if(pose==='sprung'){g[19][5]='d';g[19][6]='d';g[19][11]='d';g[19][12]='d';}
+  else {fuss(4);fuss(11);}
+  return g;
+}
+const SPRITES={};
+for(const pose of ['lauf1','lauf2','sprung','froh','autsch','steh']){
+  const c=document.createElement('canvas'); c.width=GW*PX; c.height=GH*PX;
+  const cx=c.getContext('2d'); const g=wikiRaster(pose);
+  for(let y=0;y<GH;y++)for(let x=0;x<GW;x++){ if(g[y][x]){cx.fillStyle=FARBE[g[y][x]];cx.fillRect(x*PX,y*PX,PX,PX);} }
+  SPRITES[pose]=c;
+}
+const WW=GW*PX, WH=GH*PX;
+
+/* =====================================================================
+   Hilfen
+   ===================================================================== */
+const app=document.getElementById('app');
+const LEVELS=SPIEL.levels;
+const FORMEL=SPIEL.modus==='formel';
+const sterneLevel=LEVELS.map(()=>0);
+const notizen=LEVELS.map(()=>'');
+let W=720; const H=420;
+let S=null, raf=null;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function mische(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function loesung(l){return l.schritte.map(b=>b.r).join(" → ");}
+function norm(s){return s.replace(/[„“”″]/g,'"').replace(/\s+(?=([^"]*"[^"]*")*[^"]*$)/g,'').toUpperCase();}
+function sterneText(n){return '⭐'.repeat(n)+'☆'.repeat(3-n);}
+function rundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
+const MONO='Consolas, "Courier New", monospace';
+function passText(c,text,maxW,groesse,min=10){
+  let g=groesse; c.font=`bold ${g}px ${MONO}`;
+  while(c.measureText(text).width>maxW&&g>min){ g--; c.font=`bold ${g}px ${MONO}`; }
+  return g;
+}
+function zeichneBox(c,x,y,w,h,text,stil={}){
+  c.fillStyle='rgba(0,0,0,.15)'; rundRect(c,x+3,y+4,w,h,8); c.fill();
+  c.fillStyle=stil.fill||'#ffffff'; rundRect(c,x,y,w,h,8); c.fill();
+  c.lineWidth=3; c.strokeStyle=stil.rand||'#D35230'; c.stroke();
+  passText(c,text,w-12,stil.groesse||20);
+  c.fillStyle=stil.farbe||'#1d2433'; c.textAlign='center'; c.textBaseline='middle';
+  c.fillText(text,x+w/2,y+h/2+1);
+}
+function tabelleHTML(t){
+  if(!t) return '';
+  const start=t.start||1;
+  return `<div class="tabwrap"><table class="tabelle"><tr><th></th>${t.kopf.map(k=>`<th>${k}</th>`).join('')}</tr>
+  ${t.zeilen.map((z,i)=>`<tr><th>${start+i}</th>${z.map(v=>`<td class="${v==='?'?'aktiv':''}">${v==='?'?'':esc(v)}</td>`).join('')}</tr>`).join('')}</table></div>`;
+}
+
+/* =====================================================================
+   Bildschirme
+   ===================================================================== */
+function stoppeSpiel(){ if(raf)cancelAnimationFrame(raf); raf=null; S=null; document.onkeydown=null; document.onkeyup=null; document.getElementById('overlay').classList.remove('an'); }
+
+function startseite(){
+  stoppeSpiel();
+  app.innerHTML=`
+  <div class="karte">
+    <h2>${SPIEL.ueberschrift}</h2>
+    ${SPIEL.intro}
+    <p class="klein">${ENGINE.hinweis} Du hast in jedem Level 3 Herzen.</p>
+    <div class="levelliste">
+      ${LEVELS.map((l,i)=>`<button class="levelknopf" onclick="levelIntro(${i})"><span class="nr">${i+1}</span><span><b>${l.titel}</b><br><span class="klein">${l.schritte.length} ${FORMEL?'Bausteine':'Fragen'}</span></span><span class="st">${sterneText(sterneLevel[i])}</span></button>`).join('')}
+    </div>
+    ${SPIEL.quiz?`<a class="btn zweit" href="${SPIEL.quiz.href}">📝 Zum Quiz: ${SPIEL.quiz.name}</a>`:''}
+  </div>`;
+}
+
+function levelIntro(i){
+  stoppeSpiel();
+  const l=LEVELS[i];
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Level ${i+1} von ${LEVELS.length} · ${l.titel}</div>
+    <h2>${FORMEL?'Das ist dein Ziel:':'Darum geht es:'}</h2>
+    <div class="ziel">${l.ziel}</div>
+    ${tabelleHTML(l.tabelle)}
+    ${FORMEL?`<p><b>Überleg dir die Lösung in Ruhe</b>, bevor du startest. Wenn du willst, schreib sie hier auf. Am Ende siehst du, ob dein Plan gestimmt hat.</p>
+    <div class="notiz"><span>✎</span><input id="notiz" placeholder="(freiwillig)" value="${esc(notizen[i])}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <p class="klein" style="margin-top:8px">Die Lösung wird in ${l.schritte.length} Bausteinen gebaut.</p>`
+    :`<p class="klein">${l.schritte.length} Fragen. Die Frage steht jeweils über dem Spielfeld.</p>`}
+    <button class="btn" id="los">Start!</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  document.getElementById('los').onclick=()=>{ if(FORMEL)notizen[i]=document.getElementById('notiz').value.trim(); spielStart(i); };
+  window.scrollTo({top:0});
+}
+
+/* =====================================================================
+   Spielkern
+   ===================================================================== */
+const TASTEN={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
+
+function spielStart(li){
+  stoppeSpiel();
+  const l0=LEVELS[li];
+  W = ((app.clientWidth||720) < 560 || window.innerHeight < 500) ? 540 : 720;
+  const ctrl=ENGINE.controls||[];
+  app.innerHTML=`
+    <div class="hud"><span class="lv">Level ${li+1}: ${l0.titel}</span><span class="herzen" id="herzen"></span></div>
+    ${l0.kurz?`<div class="zielklein">🎯 ${l0.kurz}</div>`:''}
+    <div class="fxleiste ${FORMEL?'':'frage'}" id="leiste"><div class="fx">${FORMEL?'✎':'❓'}</div><div class="inhalt" id="formel">${FORMEL?'<span class="cursor"></span>':''}</div></div>
+    ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
+    <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
+    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" style="${k.pos?'grid-area:'+k.pos:''}">${k.label}</button>`).join('')}</div>`:''}
+    <div class="steuerung">${ENGINE.hinweis}${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
+  const cv=document.getElementById('cv');
+  const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
+  const faktor=W/720;
+  const level={...l0, tempo:(l0.tempo||200)*faktor, tempoRoh:l0.tempo};
+
+  const api={
+    W,H,level,ctx, keys:{}, _druck:new Set(), animT:0, unverwundbar:0, autsch:0, froh:0,
+    schritte:l0.schritte, stepIndex:0, wahl:[], ergebnisse:[],
+    nimm(k){ if(this._druck.has(k)){this._druck.delete(k);return true;} return false; },
+    get step(){ return this.schritte[this.stepIndex]; },
+    wahlFuer(i){ const s=this.schritte[i]; return mische([{text:s.r,korrekt:true},...(s.f||[]).map(t=>({text:t,korrekt:false}))]); },
+    choose(korrekt,text){ waehle(korrekt,text); },
+    hurt(msg){ return schaden(msg); },
+    partikel(x,y,farben,n=12){ for(let k=0;k<n;k++) S.partikel.push({x,y,vx:(Math.random()-.5)*340,vy:-Math.random()*320,l:.7,c:farben[k%farben.length]}); },
+    wiki(c,pose,x,y,sk=1){ c.imageSmoothingEnabled=false; const blink=this.unverwundbar>0&&Math.floor(this.animT*12)%2===0; if(blink)return; c.drawImage(SPRITES[pose],x,y,WW*sk,WH*sk); },
+    pose(standard){ if(this.autsch>0)return 'autsch'; if(this.froh>0)return 'froh'; return standard; }
+  };
+  S={li, l:level, api, ctx, cv, herzen:3, fehler:0, treffer:0, phase:'countdown', countdown:2.4, letzte:performance.now(), partikel:[]};
+  zeigeHerzen();
+  ENGINE.init(api);
+  neuerSchritt();
+
+  // Eingaben
+  const druecke=(k)=>{ if(!S)return; if(S.phase==='pause'){ weiterNachPause(); return; } api.keys[k]=true; api._druck.add(k); };
+  const lasse=(k)=>{ if(S) api.keys[k]=false; };
+  document.onkeydown=e=>{
+    if(e.repeat&&e.code!=='ArrowLeft'&&e.code!=='ArrowRight')return;
+    let k=TASTEN[e.code]; if(e.code==='Space') k=ENGINE.spaceKey||'fire';
+    if(e.code==='Enter'&&S&&S.phase==='pause'){e.preventDefault();weiterNachPause();return;}
+    if(k){ e.preventDefault(); if(document.activeElement&&document.activeElement.tagName==='BUTTON')document.activeElement.blur(); if(!e.repeat)druecke(k); else api.keys[k]=true; }
+  };
+  document.onkeyup=e=>{ let k=TASTEN[e.code]; if(e.code==='Space') k=ENGINE.spaceKey||'fire'; if(k)lasse(k); };
+  document.querySelectorAll('#knoepfe button').forEach(b=>{
+    const k=b.dataset.k;
+    b.addEventListener('pointerdown',e=>{e.preventDefault(); b.classList.add('an'); druecke(k);});
+    const los=()=>{ b.classList.remove('an'); lasse(k); };
+    b.addEventListener('pointerup',los); b.addEventListener('pointerleave',los); b.addEventListener('pointercancel',los);
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+  });
+  const logisch=(e)=>{ const r=cv.getBoundingClientRect(); return {x:(e.clientX-r.left)/r.width*W, y:(e.clientY-r.top)/r.height*H}; };
+  let wisch=null;
+  cv.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    if(S&&S.phase==='pause'){ weiterNachPause(); return; }
+    const p=logisch(e); wisch={x:p.x,y:p.y};
+    cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+    if(ENGINE.onPointer&&S&&S.phase==='lauf') ENGINE.onPointer('down',p.x,p.y,api);
+    else if(ENGINE.tapKey) druecke(ENGINE.tapKey);
+  });
+  cv.addEventListener('pointermove',e=>{ if(!wisch)return; const p=logisch(e); if(ENGINE.onPointer&&S&&S.phase==='lauf') ENGINE.onPointer('move',p.x,p.y,api); });
+  cv.addEventListener('pointerup',e=>{
+    if(!wisch)return; const p=logisch(e);
+    if(ENGINE.swipe){ const dx=p.x-wisch.x, dy=p.y-wisch.y; if(Math.max(Math.abs(dx),Math.abs(dy))>25){ druecke(Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy>0?'down':'up')); } }
+    if(ENGINE.onPointer&&S) ENGINE.onPointer('up',p.x,p.y,api);
+    if(ENGINE.tapKey) lasse(ENGINE.tapKey);
+    wisch=null;
+  });
+
+  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  raf=requestAnimationFrame(schleife);
+  document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function neuerSchritt(){
+  const api=S.api;
+  api.wahl=api.wahlFuer(api.stepIndex);
+  if(!FORMEL){ const f=document.getElementById('formel'); f.textContent=api.step.frage||''; document.getElementById('leiste').classList.remove('ok'); }
+  ENGINE.newStep&&ENGINE.newStep(api);
+}
+function zeigeHerzen(){ const h=document.getElementById('herzen'); if(h&&S) h.textContent='❤️'.repeat(Math.max(0,S.herzen))+'🤍'.repeat(3-Math.max(0,S.herzen)); }
+function tokenHinzu(txt,korrigiert){
+  const f=document.getElementById('formel'); const c=f.querySelector('.cursor');
+  const s=document.createElement('span'); s.className='tok'+(korrigiert?' korr':''); s.textContent=txt+" → "; f.insertBefore(s,c);
+}
+function waehle(korrekt,text){
+  if(!S||S.phase!=='lauf'||S.wartet>0)return;
+  const api=S.api, st=api.step;
+  api.ergebnisse[api.stepIndex]=korrekt;
+  if(korrekt){
+    api.froh=0.6;
+    if(FORMEL) tokenHinzu(st.r,false);
+    else { const f=document.getElementById('formel'); f.textContent='✓ '+st.r; document.getElementById('leiste').classList.add('ok'); }
+    naechster(FORMEL?0:0.6);
+  } else {
+    S.fehler++; S.herzen--; zeigeHerzen(); api.autsch=0.8; api.unverwundbar=1.5;
+    if(FORMEL) tokenHinzu(st.r,true);
+    pauseMit(`<h3>${FORMEL?'Autsch! Falscher Baustein':'Leider falsch!'}</h3>
+      ${!FORMEL&&st.frage?`<p class="klein" style="color:#1d2433">${esc(st.frage)}</p>`:''}
+      <p>Du hast <code>${esc(text)}</code> erwischt.</p>
+      <p>Richtig ist: <code>${esc(st.r)}</code></p>
+      ${st.t?`<p class="klein" style="font-size:.95rem;color:#1d2433">💡 ${st.t}</p>`:''}
+      ${S.herzen<=0?'<p><b>Keine Herzen mehr!</b></p>':''}`, ()=>naechster(0));
+  }
+}
+function naechster(verzoegerung){
+  const api=S.api;
+  api.stepIndex++;
+  if(api.stepIndex>=api.schritte.length){ S.phase='ende'; S.endeZeit=1.4; api.froh=2; return; }
+  if(verzoegerung>0){ S.wartet=verzoegerung; } else neuerSchritt();
+}
+function schaden(msg){
+  const api=S.api;
+  if(api.unverwundbar>0||S.phase!=='lauf') return false;
+  S.herzen--; S.treffer++; zeigeHerzen(); api.autsch=0.8; api.unverwundbar=1.5;
+  if(S.herzen<=0) pauseMit(`<h3>Autsch!</h3><p>${msg||'Getroffen!'}</p><p><b>Keine Herzen mehr!</b></p>`);
+  return true;
+}
+function pauseMit(html,danach){
+  S.phase='pause'; S.danach=danach||null;
+  document.getElementById('obox').innerHTML=html+'<button class="btn" id="weiterknopf">Weiter</button><p class="klein" style="margin-top:6px">oder Leertaste / Enter</p>';
+  document.getElementById('weiterknopf').onclick=weiterNachPause;
+  document.getElementById('overlay').classList.add('an');
+  S.pauseSeit=performance.now();
+}
+function weiterNachPause(){
+  if(!S||S.phase!=='pause')return;
+  if(performance.now()-S.pauseSeit<500)return;
+  document.getElementById('overlay').classList.remove('an');
+  if(S.herzen<=0){ levelVerloren(); return; }
+  S.phase='lauf'; S.letzte=performance.now(); S.api.unverwundbar=1.2;
+  for(const k in S.api.keys) S.api.keys[k]=false; S.api._druck.clear();
+  const d=S.danach; S.danach=null; if(d)d();
+}
+
+function schleife(t){
+  if(!S)return;
+  const api=S.api;
+  let dt=Math.min(0.033,(t-S.letzte)/1000); S.letzte=t;
+  api.animT+=dt;
+  if(S.phase==='countdown'){ S.countdown-=dt; if(S.countdown<=0){S.phase='lauf'; api._druck.clear();} }
+  if(S.phase==='lauf'){
+    if(api.unverwundbar>0)api.unverwundbar-=dt; if(api.autsch>0)api.autsch-=dt; if(api.froh>0)api.froh-=dt;
+    if(S.wartet>0){ S.wartet-=dt; if(S.wartet<=0){ S.wartet=0; neuerSchritt(); } }
+    ENGINE.update(dt,api);
+  }
+  if(S&&S.phase==='ende'){ api.froh=1; S.endeZeit-=dt; if(S.endeZeit<=0){ levelGeschafft(); return; } }
+  if(!S)return;
+  S.partikel.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=600*dt;p.l-=dt;}); S.partikel=S.partikel.filter(p=>p.l>0);
+  const c=S.ctx;
+  c.save(); ENGINE.draw(c,api); c.restore();
+  for(const p of S.partikel){ c.globalAlpha=Math.max(0,p.l/0.7); c.fillStyle=p.c; c.fillRect(p.x-3,p.y-3,6,6); }
+  c.globalAlpha=1; c.textAlign='center'; c.textBaseline='middle';
+  if(S.phase==='countdown'){
+    const n=Math.ceil(S.countdown/0.8);
+    c.fillStyle='rgba(255,255,255,.9)'; rundRect(c,W/2-170,H/2-80,340,120,16); c.fill();
+    c.fillStyle='#D35230'; c.font='bold 54px system-ui, sans-serif'; c.fillText(n>0?String(n):'Los!',W/2,H/2-36);
+    c.font='bold 17px system-ui, sans-serif'; c.fillStyle='#1d2433'; c.fillText(ENGINE.startHinweis||'',W/2,H/2+12);
+  }
+  if(S.phase==='ende'){
+    c.fillStyle='rgba(255,255,255,.9)'; rundRect(c,W/2-150,H/2-45,300,80,16); c.fill();
+    c.fillStyle='#D35230'; c.font='bold 40px system-ui, sans-serif'; c.fillText('Geschafft!',W/2,H/2-5);
+  }
+  raf=requestAnimationFrame(schleife);
+}
+
+/* ---------- Levelende ---------- */
+function levelGeschafft(){
+  const s=S, li=s.li, l=LEVELS[li], erg=s.api.ergebnisse;
+  const sterne=Math.max(1,s.herzen);
+  sterneLevel[li]=Math.max(sterneLevel[li],sterne);
+  stoppeSpiel();
+  let mitte='';
+  if(FORMEL){
+    const f=loesung(l);
+    mitte=`<p>Deine fertige Lösung:</p><div class="loesung">${esc(f)}</div>`;
+    if(notizen[li]){
+      const ok=norm(notizen[li])===norm(f);
+      mitte+=`<div class="vergleich ${ok?'ok':'nok'}">${ok?'✅ <b>Dein Plan war genau richtig!</b>':'📝 <b>Dein Plan:</b> <code>'+esc(notizen[li])+'</code><br>Vergleiche ihn mit der Lösung oben. Wo ist der Unterschied?'}</div>`;
+    }
+  } else {
+    mitte=`<table class="antworten">${l.schritte.map((st,i)=>`<tr><td>${esc(st.frage)}<br><b>${esc(st.r)}</b></td><td>${erg[i]?'✅':'❌'}</td></tr>`).join('')}</table>`;
+  }
+  const naechstes=li+1<LEVELS.length;
+  app.innerHTML=`
+  <div class="karte">
+    <div class="station">Level ${li+1} geschafft</div>
+    <h2 style="text-align:center">Super, geschafft! 🎉</h2>
+    <div class="sterne">${sterneText(sterne)}</div>
+    <p style="text-align:center">${s.fehler===0?(FORMEL?'Alle Bausteine richtig!':'Alle Fragen richtig!'):s.fehler+' Fehler'}${s.treffer?' · '+s.treffer+'× getroffen':''}</p>
+    ${mitte}
+    ${naechstes?`<button class="btn" onclick="levelIntro(${li+1})">Weiter zu Level ${li+2}</button>`:`<button class="btn" onclick="gesamtErgebnis()">Zum Gesamtergebnis</button>`}
+    <button class="btn zweit" onclick="levelIntro(${li})">Level wiederholen</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function levelVerloren(){
+  const li=S.li; stoppeSpiel();
+  app.innerHTML=`
+  <div class="karte" style="text-align:center">
+    <h2>Oh nein, keine Herzen mehr!</h2>
+    <p>Kein Problem, WiKi probiert es gerne noch einmal.</p>
+    <button class="btn" onclick="levelIntro(${li})">Nochmal versuchen</button>
+    <button class="btn zweit" onclick="startseite()">Zur Levelauswahl</button>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function gesamtErgebnis(){
+  const summe=sterneLevel.reduce((a,b)=>a+b,0), max=LEVELS.length*3;
+  app.innerHTML=`
+  <div class="karte">
+    <h2 style="text-align:center">Alle Level geschafft! 🏆</h2>
+    <p style="text-align:center;font-size:1.3rem"><b>${summe} von ${max} Sternen</b></p>
+    <div class="levelliste">
+      ${LEVELS.map((l,i)=>`<button class="levelknopf" onclick="levelIntro(${i})"><span class="nr">${i+1}</span><span><b>${l.titel}</b>${FORMEL?`<br><code style="font-size:.8rem;word-break:break-all;white-space:normal">${esc(loesung(l))}</code>`:''}</span><span class="st">${sterneText(sterneLevel[i])}</span></button>`).join('')}
+    </div>
+    <p class="klein">Tippe auf ein Level, um es zu wiederholen und mehr Sterne zu sammeln.</p>
+    ${SPIEL.quiz?`<a class="btn" href="${SPIEL.quiz.href}">📝 Weiter zum Quiz: ${SPIEL.quiz.name}</a>`:''}
+    <a class="btn zweit" href="./">Zur Übersicht PowerPoint</a>
+  </div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+startseite();
+</script>
+</body>
+</html>

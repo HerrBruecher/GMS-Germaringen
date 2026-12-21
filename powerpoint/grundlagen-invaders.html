@@ -231,7 +231,7 @@ let W=720; const H=420;
 let S=null, raf=null;
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function mische(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function loesung(l){return l.schritte.map(b=>b.r).join(" ");}
+function loesung(l){return l.schritte.map(b=>b.r).join(" → ");}
 function norm(s){return s.replace(/[„“”″]/g,'"').replace(/\s+(?=([^"]*"[^"]*")*[^"]*$)/g,'').toUpperCase();}
 function sterneText(n){return '⭐'.repeat(n)+'☆'.repeat(3-n);}
 function rundRect(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();}
@@ -386,7 +386,7 @@ function neuerSchritt(){
 function zeigeHerzen(){ const h=document.getElementById('herzen'); if(h&&S) h.textContent='❤️'.repeat(Math.max(0,S.herzen))+'🤍'.repeat(3-Math.max(0,S.herzen)); }
 function tokenHinzu(txt,korrigiert){
   const f=document.getElementById('formel'); const c=f.querySelector('.cursor');
-  const s=document.createElement('span'); s.className='tok'+(korrigiert?' korr':''); s.textContent=txt+" "; f.insertBefore(s,c);
+  const s=document.createElement('span'); s.className='tok'+(korrigiert?' korr':''); s.textContent=txt+" → "; f.insertBefore(s,c);
 }
 function waehle(korrekt,text){
   if(!S||S.phase!=='lauf'||S.wartet>0)return;
