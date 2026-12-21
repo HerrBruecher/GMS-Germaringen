@@ -13,7 +13,7 @@ const ENGINE={
     const start=(api.W-(bw*n+gap*(n-1)))/2;
     this.aliens=api.wahl.map((w,i)=>({...w,x:start+i*(bw+gap),y:58,w:bw,h:48,tot:false}));
     this.dir=Math.random()<.5?1:-1; this.schuesse=[]; this.bomben=[];
-    this.bombT=2.2;
+    this.bombT=api.level.bombe||4;
   },
   onPointer(typ,x,y,api){
     if(typ==='down'){ this.zielX=x; api._druck.add('fire'); }
@@ -32,7 +32,10 @@ const ENGINE={
     const lebend=this.aliens.filter(a=>!a.tot);
     let rand=false;
     for(const a of lebend){ a.x+=this.dir*v*0.32*dt; if(a.x<8||a.x+a.w>W-8) rand=true; }
-    if(rand){ this.dir*=-1; for(const a of lebend){ a.x+=this.dir*v*0.32*dt*2; a.y+=16; } }
+    if(rand){ this.dir*=-1; for(const a of lebend){ a.x+=this.dir*v*0.32*dt*2; } }
+    // Sinken: l.zeit = Sekunden, bis die Antworten die rote Linie erreichen (unabhängig von Breite und Tempo)
+    const sinken=(H-110-48-58)/(api.level.zeit||35);
+    for(const a of lebend) a.y+=sinken*dt;
     if(lebend.some(a=>a.y+a.h>H-110)){
       api.hurt('Die Antworten sind unten angekommen!');
       for(const a of this.aliens) a.y=58;
@@ -51,8 +54,8 @@ const ENGINE={
     this.schuesse=this.schuesse.filter(s=>s.y>-10);
     // Bomben
     this.bombT-=dt;
-    if(this.bombT<=0&&lebend.length){ const a=lebend[Math.floor(Math.random()*lebend.length)]; this.bomben.push({x:a.x+a.w/2,y:a.y+a.h}); this.bombT=(api.level.bombe||2.4)*(0.7+Math.random()*0.6); }
-    for(const b of this.bomben){ b.y+=(150+v*0.25)*dt; if(!b.weg&&Math.abs(b.x-this.x)<26&&b.y>H-80&&b.y<H-30){ b.weg=true; api.hurt('Von einer Fehler-Bombe getroffen!'); } }
+    if(this.bombT<=0&&lebend.length){ const a=lebend[Math.floor(Math.random()*lebend.length)]; this.bomben.push({x:a.x+a.w/2,y:a.y+a.h}); this.bombT=(api.level.bombe||4)*(0.7+Math.random()*0.6); }
+    for(const b of this.bomben){ b.y+=(60+api.level.tempoRoh*0.65)*dt; if(!b.weg&&Math.abs(b.x-this.x)<26&&b.y>H-80&&b.y<H-30){ b.weg=true; api.hurt('Von einer Fehler-Bombe getroffen!'); } }
     this.bomben=this.bomben.filter(b=>b.y<H+10&&!b.weg);
   },
   draw(c,api){
