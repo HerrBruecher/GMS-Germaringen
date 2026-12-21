@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WiKi Escape – Gefangen in der Präsentation</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,"Segoe UI",sans-serif;background:#140c1c;color:#f3ecf7;font-size:17px;line-height:1.45;overflow-x:hidden}
+header{background:#D35230;display:flex;align-items:center;gap:12px;padding:8px 14px}header .logo{background:#fff;color:#D35230;font-weight:800;border-radius:7px;width:32px;height:32px;display:grid;place-items:center}header b{flex:1;font-size:1.02rem}header a,header button{color:#fff;background:none;border:0;font:inherit;font-size:.92rem;text-decoration:none;cursor:pointer;padding:6px 8px;border-radius:7px}header button:hover,header a:hover{background:#0003}
+main{max-width:1000px;margin:0 auto;padding:12px 14px 40px}
+.szene{position:relative;border:4px solid #F2703F;border-radius:12px;overflow:hidden;background:#1F2A5A;margin:0 auto;max-width:calc((100vh - 330px)*1.78);min-width:min(100%,520px);line-height:0}.szene svg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none}.szene.zieh svg{touch-action:none}
+[data-a]{cursor:pointer}svg [data-a]:hover{filter:brightness(1.18)}
+.leiste{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;font-weight:700;margin:2px 0 8px;font-size:.95rem}.leiste .w{margin-left:auto}
+.karte{background:#241632;border:2px solid #4b2f63;border-radius:12px;padding:14px 16px;margin-top:10px}.karte h2{margin:0 0 4px;color:#FFC61A;font-size:1.2rem}.karte p{margin:.35em 0}
+button.b,select,input[type=text]{font:inherit;font-weight:650;min-height:44px;border-radius:9px;border:2px solid #7d5a99;background:#38224c;color:#fff;padding:7px 13px;cursor:pointer}button.b:hover{background:#4b2f63}button.b.an{background:#FFC61A;color:#1d1128;border-color:#FFC61A}button.b.h{background:#F2703F;border-color:#F2703F;color:#1d1128;font-weight:800}button.b.h:hover{background:#ff8a5c}button.b.g{background:#2d9a55;border-color:#2d9a55}button.b:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #a9dcff;outline-offset:2px}
+.reihe{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}.reihe>label{flex:1 1 220px;display:flex;flex-direction:column;gap:3px;font-size:.92rem;font-weight:650}.reihe select{width:100%}input[type=range]{width:100%;height:34px;accent-color:#FFC61A}
+.zeile{display:flex;align-items:center;gap:8px;background:#1b1026;border-radius:9px;padding:6px 10px;margin:6px 0}.zeile>span{flex:1}
+.farbe{width:46px;height:46px;border-radius:9px;border:3px solid #7d5a99;cursor:pointer;padding:0}.farbe.an{border-color:#FFC61A;box-shadow:0 0 0 3px #FFC61A66}
+.meld{border-radius:9px;padding:9px 13px;margin-top:10px;font-weight:650}.meld.f{background:#5d1a27}.meld.r{background:#1f5f39}.meld.t{background:#3d3410;border:2px solid #FFC61A}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:9px;margin-top:10px}.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:10px}.stat button{width:100%}
+code{background:#0d0713;color:#FFC61A;border-radius:7px;padding:4px 11px;font-size:1.35rem;letter-spacing:2px;font-weight:800;user-select:all}
+.klein{font-size:.9rem;color:#cfc0da}.sprech{display:flex;gap:12px;align-items:flex-start}.sprech img{height:86px}
+@media(max-width:620px){body{font-size:16px}.szene{max-width:none;border-width:3px}.karte{padding:11px 12px}header a{font-size:.85rem}header b{font-size:.92rem}.stat{grid-template-columns:1fr}}
+</style></head><body>
+<header><span class="logo">P</span><b>WiKi Escape</b><button id="ton" aria-label="Ton an oder aus">🔊</button><a href="index.html">← Übersicht</a></header>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg><main id="app"></main>
+<script>
+/*WIKI*/
+/*PARK*/
+/*TON*/
+/*GRAFIK*/
+/*RAETSEL*/
+/*SPIEL*/
+</script></body></html>
