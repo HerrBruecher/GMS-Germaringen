@@ -71,6 +71,19 @@
   .knoepfe.kreuz{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);justify-content:center}
   .knoepfe.kreuz button{max-width:none;min-height:0}
   @media (max-height:500px){ :root{--reserve:120px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} .knoepfe{margin-top:4px} .knoepfe button{min-height:44px} }
+  /* Touch-Geräte im Querformat: Knöpfe links und rechts neben dem Spielfeld, gut mit den Daumen erreichbar */
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:308px;--reserve:178px;max-width:calc(100vw - 290px)}
+    .knoepfe,.knoepfe.kreuz{display:block;margin:0}
+    .knoepfe button,.knoepfe.kreuz button{position:fixed;z-index:5;width:66px;max-width:none;min-height:0;height:104px;padding:0;bottom:calc(16vh + var(--hoch,0)*116px)}
+    .knoepfe .allein{width:128px}
+    .knoepfe .l{left:calc(6px + var(--quer,0)*70px + env(safe-area-inset-left,0px))}
+    .knoepfe .r,.knoepfe.kreuz .r{right:calc(8px + env(safe-area-inset-right,0px));width:128px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:92px;padding-top:6px}
+    .knoepfe button,.knoepfe.kreuz button{height:76px;bottom:calc(10vh + var(--hoch,0)*84px)}
+  }
   .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
   .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
   .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
@@ -89,6 +102,10 @@
 </header>
 <main id="app"></main>
 <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/*GERAET*/
+</script>
 <script>
 const SPIEL = /*DATEN*/;
 /*ENGINE*/
@@ -214,6 +231,14 @@ function levelIntro(i){
    ===================================================================== */
 const TASTEN={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 
+/* Lage der Knöpfe neben dem Spielfeld: links/rechts laufen mit dem linken Daumen, alles andere rechts */
+function seite(k,alle){
+  if(alle.length===2) return {c:(k.key==='left'?'l':'r')+' allein',s:''};
+  if(k.key==='left'||k.key==='right') return {c:'l',s:'--quer:'+(k.key==='right'?1:0)};
+  const r=alle.filter(x=>x.key!=='left'&&x.key!=='right'), i=r.indexOf(k);
+  return {c:'r',s:'--hoch:'+(r.length-1-i)};
+}
+
 function spielStart(li){
   stoppeSpiel();
   const l0=LEVELS[li];
@@ -225,8 +250,8 @@ function spielStart(li){
     <div class="fxleiste ${FORMEL?'':'frage'}" id="leiste"><div class="fx">${FORMEL?'fx':'❓'}</div><div class="inhalt" id="formel">${FORMEL?'<span class="cursor"></span>':''}</div></div>
     ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
     <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
-    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" style="${k.pos?'grid-area:'+k.pos:''}">${k.label}</button>`).join('')}</div>`:''}
-    <div class="steuerung">${ENGINE.hinweis}${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" class="${seite(k,ctrl).c}" style="${k.pos?'grid-area:'+k.pos+';':''}${seite(k,ctrl).s}">${k.label}</button>`).join('')}</div>`:''}
+    <div class="steuerung">${ENGINE.hinweis}</div>
     <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
   const cv=document.getElementById('cv');
   const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
@@ -286,7 +311,7 @@ function spielStart(li){
     wisch=null;
   });
 
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${W/H})`;
   raf=requestAnimationFrame(schleife);
   document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
 }

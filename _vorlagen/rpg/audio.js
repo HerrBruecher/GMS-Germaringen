@@ -16,7 +16,7 @@ function audioStart(){
       const pf=c.createBiquadFilter(); pf.type='lowpass'; pf.frequency.value=900; pf.Q.value=0.7; pf.connect(AUDIO.musik); AUDIO.padFilter=pf;
       if(AUDIO.gewuenscht) musik(AUDIO.gewuenscht);
     }
-    if(AUDIO.ctx.state==='suspended') AUDIO.ctx.resume();
+    if(window.tonFrei) tonFrei(AUDIO.ctx);
   }catch(e){}
 }
 document.addEventListener('pointerdown',audioStart,true);

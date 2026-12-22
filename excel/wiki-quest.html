@@ -52,6 +52,20 @@
   @media (max-width:560px){ .knoepfe .lang{display:none} .knoepfe button{font-size:1.5rem} }
   .steuerung{text-align:center;margin-top:8px;font-size:.85rem;color:#b8c3d6}
   @media (max-height:520px){ :root{--reserve:96px} .steuerung{display:none} .knoepfe{margin-top:6px} .knoepfe button{min-height:46px} header{padding:6px 12px} }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:236px;--reserve:112px;max-width:calc(100vw - 226px)}
+    .knoepfe{display:block;margin:0}
+    .knoepfe button,.knoepfe .tonknopf{position:fixed;z-index:5;width:98px;max-width:none;min-height:0;height:92px;padding:0;font-size:1.05rem;border-radius:16px}
+    .knoepfe .lang{display:block;font-size:.85rem}
+    #kAngriff{right:calc(8px + env(safe-area-inset-right,0px));bottom:14vh;height:124px;font-size:1.6rem;background:rgba(255,255,255,.22)} #kFeuer{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(14vh + 136px);font-size:1.4rem}
+    #kInv{left:calc(8px + env(safe-area-inset-left,0px));bottom:14vh} #kKarte{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 104px)}
+    .knoepfe .tonknopf{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 208px);height:52px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:62px;padding-top:6px;padding-bottom:6px}
+    .knoepfe button,#kAngriff,#kFeuer{height:80px} #kAngriff,#kInv{bottom:8vh} #kFeuer,#kKarte{bottom:calc(8vh + 90px)} .knoepfe .tonknopf{height:38px;bottom:calc(8vh + 180px)}
+  }
+  @media (max-height:820px) and (min-width:900px){ .arena canvas{width:165px} .kampf .blase{margin-bottom:6px} .modus{padding:8px 14px} .titel canvas{width:110px} }
   .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,16,28,.7);padding:12px;overflow:auto}
   .overlay.an{display:flex}
   .overlay .box{background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:96vh;overflow:auto}
@@ -131,6 +145,52 @@
 </header>
 <main id="app"></main>
 <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/* Gemeinsamer Baustein aller Spiele: Ton auf iPad und iPhone, Hinweis zum besseren Format.
+   Wird von den Bau-Skripten in jede Seite eingefügt. Einstellung vorher: window.FORMAT={tablet:'quer',handy:'hoch'} */
+(function(){
+  /* ---------- Ton ----------
+     iPads behandeln erzeugte Klänge sonst wie Klingeltöne: Im Stumm-Modus bleibt das Spiel still, Videos aber nicht.
+     „playback“ stellt den Spielton den Videos gleich. Ältere Geräte ohne audioSession brauchen dafür eine stille Audiodatei.
+     Außerdem erlaubt Safari den Ton erst beim Loslassen des Fingers, nicht schon beim Auflegen. */
+  let ctx=null,stumm=null;
+  const apple=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  function still(){ // eine Sekunde Stille als WAV
+    const n=8000,b=new ArrayBuffer(44+n),d=new DataView(b),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+    t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+    for(let i=0;i<n;i++) d.setUint8(44+i,128);
+    const a=document.createElement('audio'); a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'})); a.loop=true; a.setAttribute('playsinline',''); return a;
+  }
+  function wecken(){
+    if(!ctx||document.hidden) return;
+    if(ctx.state!=='running') try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    if(apple&&!navigator.audioSession){ if(!stumm) stumm=still(); if(stumm.paused){ const p=stumm.play(); if(p&&p.catch) p.catch(()=>{}); } }
+  }
+  window.tonFrei=c=>{ ctx=c; wecken(); };
+  for(const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ wecken(); setTimeout(wecken,0); },true);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(stumm) stumm.pause(); } else wecken(); });
+
+  /* ---------- Hinweis zum Format ---------- */
+  const F=window.FORMAT||{tablet:'quer',handy:'hoch'}, touch=()=>matchMedia('(pointer:coarse)').matches;
+  let zu=false,kasten=null,uhr=0;
+  function pruefen(){
+    const art=Math.min(innerWidth,innerHeight)<560&&Math.min(screen.width,screen.height)<560?'handy':'tablet', soll=F[art], ist=innerWidth>innerHeight?'quer':'hoch';
+    const zeig=!zu&&touch()&&soll&&soll!==ist&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+    if(!zeig){ if(kasten) kasten.remove(); kasten=null; return; }
+    const text=`Dreh dein ${art==='handy'?'Handy':'Tablet'}: Im <b>${soll==='quer'?'Querformat':'Hochformat'}</b> klappt es hier besser.`;
+    if(!kasten){ kasten=document.createElement('div'); kasten.id='drehhinweis'; kasten.setAttribute('role','status');
+      kasten.style.cssText='position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;background:#1d2433;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:500 16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px #0008';
+      document.body.append(kasten); clearTimeout(uhr); uhr=setTimeout(()=>{ zu=true; pruefen(); },10000); }
+    kasten.innerHTML=`<span aria-hidden="true" style="font-size:24px">🔄</span><span>${text}</span><button aria-label="Hinweis schließen" style="flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font:700 18px system-ui;cursor:pointer">✕</button>`;
+    kasten.querySelector('button').onclick=()=>{ zu=true; pruefen(); };
+  }
+  addEventListener('resize',pruefen); addEventListener('orientationchange',()=>setTimeout(pruefen,250));
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',pruefen):pruefen();
+})();
+
+</script>
 <script>
 /* =====================================================================
    WiKi Quest – Inhalte: Welten, Zauberformeln, Gegner, NPCs, Bosse
@@ -368,7 +428,7 @@ function audioStart(){
       const pf=c.createBiquadFilter(); pf.type='lowpass'; pf.frequency.value=900; pf.Q.value=0.7; pf.connect(AUDIO.musik); AUDIO.padFilter=pf;
       if(AUDIO.gewuenscht) musik(AUDIO.gewuenscht);
     }
-    if(AUDIO.ctx.state==='suspended') AUDIO.ctx.resume();
+    if(window.tonFrei) tonFrei(AUDIO.ctx);
   }catch(e){}
 }
 document.addEventListener('pointerdown',audioStart,true);
@@ -1112,9 +1172,9 @@ function welt(){
   app.innerHTML=`
     <div class="buehne" id="buehne"><canvas id="cv" width="${VW}" height="${VH}"></canvas></div>
     <div class="knoepfe"><button id="kAngriff">⚔️<span class="lang"> Schwert</span></button><button id="kFeuer">🔥<span class="lang"> Feuer</span></button><button id="kKarte">🗺️<span class="lang"> Karte</span></button><button id="kInv">🎒<span class="lang"> Inventar</span></button>${tonKnopf()}</div>
-    <div class="steuerung">Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Feuerball: F · Karte: M · Inventar: I</div>`;
+    <div class="steuerung">${matchMedia('(pointer:coarse)').matches?'Laufen: auf dem Spielfeld ziehen · Schwert und Sprechen: ⚔️ oder kurz tippen':'Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Feuerball: F · Karte: M · Inventar: I'}</div>`;
   musik(SP.level);
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${VW/VH})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${VW/VH})`;
   const cv=document.getElementById('cv'), c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
   const M=genWelt();
   const blockiert=(tx,ty)=>tx<0||ty<0||tx>=M.W||ty>=M.H||M.t[ty*M.W+tx]!==0;

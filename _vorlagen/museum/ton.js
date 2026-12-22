@@ -1,8 +1,8 @@
 /* Geräusche und ruhige Hintergrundmusik, alles im Browser erzeugt */
 let A=null,aus=false,mix=null,uhr=0;
-export const tonAn=()=>{if(A)return;try{A=new(window.AudioContext||window.webkitAudioContext)();mix=A.createGain();mix.gain.value=aus?0:1;mix.connect(A.destination);A.resume();uhr=setInterval(musik,600)}catch(e){A=null}};
+export const tonAn=()=>{if(A){window.tonFrei?.(A);return}try{A=new(window.AudioContext||window.webkitAudioContext)();mix=A.createGain();mix.gain.value=aus?0:1;mix.connect(A.destination);window.tonFrei?.(A);uhr=setInterval(musik,600)}catch(e){A=null}};
 export const tonUm=()=>{aus=!aus;if(mix)mix.gain.value=aus?0:1;return !aus};
-export const tonPause=p=>{if(A)p?A.suspend():A.resume()};
+export const tonPause=p=>{if(A)p?A.suspend():window.tonFrei?.(A)};
 function note(f,t,d,v,art='sine'){if(!A)return;const o=A.createOscillator(),g=A.createGain();o.type=art;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(mix);o.start(t);o.stop(t+d+.05)}
 export function ton(n){if(!A)return;const t=A.currentTime;
   if(n==='gut')[523,659,784].forEach((f,i)=>note(f,t+i*.08,.35,.12,'triangle'));

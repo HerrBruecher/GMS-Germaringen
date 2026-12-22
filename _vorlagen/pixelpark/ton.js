@@ -1,8 +1,8 @@
 /* Jahrmarkt-Musik im Dreivierteltakt und Geräusche: selbst erzeugt, abschaltbar */
 const TON={an:true,c:null,takt:0,flott:1};
-function tonStart(){ try{ if(!TON.c){ const A=window.AudioContext||window.webkitAudioContext; if(!A)return; TON.c=new A(); TON.m=TON.c.createGain(); TON.m.gain.value=TON.an?.45:0; TON.m.connect(TON.c.destination); TON.naechst=TON.c.currentTime+.1; setInterval(musikTakt,60); } if(TON.c.state==='suspended') TON.c.resume(); }catch(e){} }
+function tonStart(){ try{ if(!TON.c){ const A=window.AudioContext||window.webkitAudioContext; if(!A)return; TON.c=new A(); TON.m=TON.c.createGain(); TON.m.gain.value=TON.an?.45:0; TON.m.connect(TON.c.destination); TON.naechst=TON.c.currentTime+.1; setInterval(musikTakt,60); } window.tonFrei?.(TON.c); }catch(e){} }
 document.addEventListener('pointerdown',tonStart,true); document.addEventListener('keydown',tonStart,true);
-document.addEventListener('visibilitychange',()=>{ if(TON.c) document.hidden?TON.c.suspend():TON.c.resume(); });
+document.addEventListener('visibilitychange',()=>{ if(TON.c) document.hidden?TON.c.suspend():window.tonFrei?.(TON.c); });
 document.getElementById('ton').onclick=()=>{ TON.an=!TON.an; document.getElementById('ton').textContent=TON.an?'🔊':'🔇'; if(TON.m) TON.m.gain.setTargetAtTime(TON.an?.45:0,TON.c.currentTime,.04); };
 const hz=n=>440*2**((n-69)/12);
 function note(typ,f,t,d,v,f2){ const o=TON.c.createOscillator(),g=TON.c.createGain(); o.type=typ; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); g.gain.setValueAtTime(.0001,t); g.gain.exponentialRampToValueAtTime(v,t+.012); g.gain.exponentialRampToValueAtTime(.0001,t+d); o.connect(g); g.connect(TON.m); o.start(t); o.stop(t+d+.03); }

@@ -215,9 +215,9 @@ function welt(){
   app.innerHTML=`
     <div class="buehne" id="buehne"><canvas id="cv" width="${VW}" height="${VH}"></canvas></div>
     <div class="knoepfe"><button id="kAngriff">⚔️<span class="lang"> Schwert</span></button><button id="kFeuer">🔥<span class="lang"> Feuer</span></button><button id="kKarte">🗺️<span class="lang"> Karte</span></button><button id="kInv">🎒<span class="lang"> Inventar</span></button>${tonKnopf()}</div>
-    <div class="steuerung">Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Feuerball: F · Karte: M · Inventar: I</div>`;
+    <div class="steuerung">${matchMedia('(pointer:coarse)').matches?'Laufen: auf dem Spielfeld ziehen · Schwert und Sprechen: ⚔️ oder kurz tippen':'Laufen: Pfeiltasten / WASD oder auf dem Spielfeld ziehen · Schwert & Sprechen: Leertaste · Feuerball: F · Karte: M · Inventar: I'}</div>`;
   musik(SP.level);
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${VW/VH})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${VW/VH})`;
   const cv=document.getElementById('cv'), c=cv.getContext('2d'); c.imageSmoothingEnabled=false;
   const M=genWelt();
   const blockiert=(tx,ty)=>tx<0||ty<0||tx>=M.W||ty>=M.H||M.t[ty*M.W+tx]!==0;

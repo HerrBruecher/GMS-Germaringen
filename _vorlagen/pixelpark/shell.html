@@ -22,9 +22,16 @@ code{background:#22304a;color:#FFC61A;border-radius:9px;padding:4px 11px;font-si
 .fort{height:12px;background:#dfeaf0;border-radius:9px;overflow:hidden}.fort i{display:block;height:100%;background:linear-gradient(90deg,#FFC61A,#2d9a55);transition:width .5s}
 @media(max-width:620px){body{font-size:16px}main{padding:8px 9px 40px}.szene,.szene.park,.szene.gross{max-width:none;border-radius:13px}.karte{padding:11px 12px;border-radius:14px}header a{font-size:.85rem}.auftraege{grid-template-columns:1fr}.laden{grid-template-columns:repeat(2,1fr)}.leiste{font-size:.85rem}.leiste .w{margin-left:0}}
 @media(prefers-reduced-motion:reduce){#dieb{transition:none}}
-.laden button.g:disabled{opacity:1}</style></head><body>
+.laden button.g:disabled{opacity:1}
+/* Querformat (iPad, Laptop): Bild links, Aufgabe rechts, alles auf einen Blick */
+@media(min-width:900px) and (min-aspect-ratio:5/4){main:has(>.szene){max-width:1500px;display:grid;grid-template-columns:minmax(0,1.32fr) minmax(330px,1fr);gap:0 16px;align-items:start;grid-auto-rows:min-content}main:has(>.szene)>.leiste{grid-column:1/-1}main:has(>.szene)>.szene{grid-column:1;grid-row:2/span 9;width:100%;position:sticky;top:8px}main>.szene:first-child{grid-row:1/span 9!important}main:has(>.szene)>.szene,main:has(>.szene)>.szene.park,main:has(>.szene)>.szene.gross{min-width:0;max-width:calc((100vh - 125px)*1.4)}main:has(>.szene)>.karte{grid-column:2;margin:0 0 13px!important}main:has(>.szene) .auftraege{grid-template-columns:1fr}main:has(>.szene) .reihe>label{flex-basis:170px}}
+</style></head><body>
 <header><span class="logo">P</span><b>Pixelpark Manager</b><button id="ton" aria-label="Ton an oder aus">🔊</button><a href="index.html">← Übersicht</a></header>
 <svg id="defs" width="0" height="0" style="position:absolute"></svg><main id="app"></main><button id="dieb" aria-label="Lord Kalkulon erwischen" tabindex="-1"></button>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/*GERAET*/
+</script>
 <script>
 /*WIKI*/
 /*BILDER*/

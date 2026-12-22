@@ -71,6 +71,19 @@
   .knoepfe.kreuz{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);justify-content:center}
   .knoepfe.kreuz button{max-width:none;min-height:0}
   @media (max-height:500px){ :root{--reserve:120px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} .knoepfe{margin-top:4px} .knoepfe button{min-height:44px} }
+  /* Touch-Geräte im Querformat: Knöpfe links und rechts neben dem Spielfeld, gut mit den Daumen erreichbar */
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:308px;--reserve:178px;max-width:calc(100vw - 290px)}
+    .knoepfe,.knoepfe.kreuz{display:block;margin:0}
+    .knoepfe button,.knoepfe.kreuz button{position:fixed;z-index:5;width:66px;max-width:none;min-height:0;height:104px;padding:0;bottom:calc(16vh + var(--hoch,0)*116px)}
+    .knoepfe .allein{width:128px}
+    .knoepfe .l{left:calc(6px + var(--quer,0)*70px + env(safe-area-inset-left,0px))}
+    .knoepfe .r,.knoepfe.kreuz .r{right:calc(8px + env(safe-area-inset-right,0px));width:128px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:92px;padding-top:6px}
+    .knoepfe button,.knoepfe.kreuz button{height:76px;bottom:calc(10vh + var(--hoch,0)*84px)}
+  }
   .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
   .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
   .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
@@ -89,6 +102,52 @@
 </header>
 <main id="app"></main>
 <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/* Gemeinsamer Baustein aller Spiele: Ton auf iPad und iPhone, Hinweis zum besseren Format.
+   Wird von den Bau-Skripten in jede Seite eingefügt. Einstellung vorher: window.FORMAT={tablet:'quer',handy:'hoch'} */
+(function(){
+  /* ---------- Ton ----------
+     iPads behandeln erzeugte Klänge sonst wie Klingeltöne: Im Stumm-Modus bleibt das Spiel still, Videos aber nicht.
+     „playback“ stellt den Spielton den Videos gleich. Ältere Geräte ohne audioSession brauchen dafür eine stille Audiodatei.
+     Außerdem erlaubt Safari den Ton erst beim Loslassen des Fingers, nicht schon beim Auflegen. */
+  let ctx=null,stumm=null;
+  const apple=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  function still(){ // eine Sekunde Stille als WAV
+    const n=8000,b=new ArrayBuffer(44+n),d=new DataView(b),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+    t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+    for(let i=0;i<n;i++) d.setUint8(44+i,128);
+    const a=document.createElement('audio'); a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'})); a.loop=true; a.setAttribute('playsinline',''); return a;
+  }
+  function wecken(){
+    if(!ctx||document.hidden) return;
+    if(ctx.state!=='running') try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    if(apple&&!navigator.audioSession){ if(!stumm) stumm=still(); if(stumm.paused){ const p=stumm.play(); if(p&&p.catch) p.catch(()=>{}); } }
+  }
+  window.tonFrei=c=>{ ctx=c; wecken(); };
+  for(const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ wecken(); setTimeout(wecken,0); },true);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(stumm) stumm.pause(); } else wecken(); });
+
+  /* ---------- Hinweis zum Format ---------- */
+  const F=window.FORMAT||{tablet:'quer',handy:'hoch'}, touch=()=>matchMedia('(pointer:coarse)').matches;
+  let zu=false,kasten=null,uhr=0;
+  function pruefen(){
+    const art=Math.min(innerWidth,innerHeight)<560&&Math.min(screen.width,screen.height)<560?'handy':'tablet', soll=F[art], ist=innerWidth>innerHeight?'quer':'hoch';
+    const zeig=!zu&&touch()&&soll&&soll!==ist&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+    if(!zeig){ if(kasten) kasten.remove(); kasten=null; return; }
+    const text=`Dreh dein ${art==='handy'?'Handy':'Tablet'}: Im <b>${soll==='quer'?'Querformat':'Hochformat'}</b> klappt es hier besser.`;
+    if(!kasten){ kasten=document.createElement('div'); kasten.id='drehhinweis'; kasten.setAttribute('role','status');
+      kasten.style.cssText='position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;background:#1d2433;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:500 16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px #0008';
+      document.body.append(kasten); clearTimeout(uhr); uhr=setTimeout(()=>{ zu=true; pruefen(); },10000); }
+    kasten.innerHTML=`<span aria-hidden="true" style="font-size:24px">🔄</span><span>${text}</span><button aria-label="Hinweis schließen" style="flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font:700 18px system-ui;cursor:pointer">✕</button>`;
+    kasten.querySelector('button').onclick=()=>{ zu=true; pruefen(); };
+  }
+  addEventListener('resize',pruefen); addEventListener('orientationchange',()=>setTimeout(pruefen,250));
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',pruefen):pruefen();
+})();
+
+</script>
 <script>
 const SPIEL = {"titel":"WiKi-Catcher – Kiosk","engine":"catcher","modus":"frage","fehlerTexte":["KLICK!","WARTE","STOPP"],"ueberschrift":"WiKi-Catcher: Kioskpräsentation","intro":"<p>Richte den Bildschirm am Parkeingang ein! <b>Fang die richtige Einstellung</b> und weich den roten Klicks aus. Im Kiosk klickt nämlich niemand.</p>","levels":[{"titel":"Was ist ein Kiosk?","tempo":90,"gefahr":4.4,"ziel":"Die Grundidee.","schritte":[{"frage":"Wer klickt weiter?","r":"niemand","f":["WiKi","Publikum"],"t":"Sie läuft von selbst."},{"frage":"Was passiert nach der letzten Folie?","r":"von vorne","f":["Ende","Pause"],"t":"Endlosschleife."},{"frage":"Wo passt eine Kioskpräsentation?","r":"Eingang","f":["Referat","Test"],"t":"Zum Beispiel am Tag der offenen Tür."},{"frage":"Womit beendest du sie?","r":"Esc","f":["Enter","Klick"],"t":"Nur Esc beendet sie."}]},{"titel":"Animationen","tempo":105,"gefahr":4,"ziel":"Alles muss von selbst starten.","schritte":[{"frage":"Diese Startart ist verboten:","r":"Beim Klicken","f":["Mit Vorh.","Nach Vorh."],"t":"Sie wartet auf einen Klick."},{"frage":"Nacheinander, aber ohne Klick:","r":"Nach Vorh.","f":["Beim Klicken","F5"],"t":"Nach Vorheriger."},{"frage":"Gleichzeitig, ohne Klick:","r":"Mit Vorh.","f":["Beim Klicken","Esc"],"t":"Mit Vorheriger."},{"frage":"Vor der Animation steht eine 1. Das heißt …","r":"wartet","f":["1 Sekunde","fertig"],"t":"Sie wartet auf Klick 1."}]},{"titel":"Zeiten","tempo":120,"gefahr":3.6,"ziel":"Wie lange bleibt die Folie stehen?","schritte":[{"frage":"Registerkarte für die Zeit?","r":"Übergänge","f":["Start","Entwurf"],"t":"Übergänge → Nach."},{"frage":"Haken weg bei …","r":"Mausklick","f":["Nach","Dauer"],"t":"Bei Mausklick ausschalten."},{"frage":"Acht Sekunden schreibt man …","r":"00:08,00","f":["08:00,00","80:00,00"],"t":"Minuten : Sekunden , Hundertstel."},{"frage":"Viel Text auf der Folie?","r":"15 s","f":["2 s","1 s"],"t":"Viel Text braucht mehr Zeit."},{"frage":"Zeit für alle Folien?","r":"Auf alle","f":["Löschen","Drucken"],"t":"„Auf alle anwenden“."}]},{"titel":"Endlos","tempo":135,"gefahr":3.2,"ziel":"Die letzte Einstellung und Fehlersuche.","schritte":[{"frage":"Welche Ansicht wählst du?","r":"Kiosk","f":["Redner","Fenster"],"t":"„Ansicht an einem Kiosk“."},{"frage":"Bleibt bei Folie 2 stehen. Es fehlt …","r":"die Zeit","f":["ein Bild","der Titel"],"t":"Bei „Nach“ steht keine Zeit."},{"frage":"5 Folien zu je 8 s dauern …","r":"40 s","f":["13 s","85 s"],"t":"5 · 8 = 40."},{"frage":"Übergänge sind auf allen Folien …","r":"gleich","f":["verschieden","aus"],"t":"Das wirkt ruhig."}]}],"quiz":{"href":"kiosk-quiz.html","name":"Kioskpräsentation"}};
 /* ===== Spiel-Engine: Catcher (Fangen) ===== */
@@ -277,6 +336,14 @@ function levelIntro(i){
    ===================================================================== */
 const TASTEN={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 
+/* Lage der Knöpfe neben dem Spielfeld: links/rechts laufen mit dem linken Daumen, alles andere rechts */
+function seite(k,alle){
+  if(alle.length===2) return {c:(k.key==='left'?'l':'r')+' allein',s:''};
+  if(k.key==='left'||k.key==='right') return {c:'l',s:'--quer:'+(k.key==='right'?1:0)};
+  const r=alle.filter(x=>x.key!=='left'&&x.key!=='right'), i=r.indexOf(k);
+  return {c:'r',s:'--hoch:'+(r.length-1-i)};
+}
+
 function spielStart(li){
   stoppeSpiel();
   const l0=LEVELS[li];
@@ -288,8 +355,8 @@ function spielStart(li){
     <div class="fxleiste ${FORMEL?'':'frage'}" id="leiste"><div class="fx">${FORMEL?'✎':'❓'}</div><div class="inhalt" id="formel">${FORMEL?'<span class="cursor"></span>':''}</div></div>
     ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
     <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
-    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" style="${k.pos?'grid-area:'+k.pos:''}">${k.label}</button>`).join('')}</div>`:''}
-    <div class="steuerung">${ENGINE.hinweis}${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" class="${seite(k,ctrl).c}" style="${k.pos?'grid-area:'+k.pos+';':''}${seite(k,ctrl).s}">${k.label}</button>`).join('')}</div>`:''}
+    <div class="steuerung">${ENGINE.hinweis}</div>
     <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
   const cv=document.getElementById('cv');
   const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
@@ -349,7 +416,7 @@ function spielStart(li){
     wisch=null;
   });
 
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${W/H})`;
   raf=requestAnimationFrame(schleife);
   document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
 }

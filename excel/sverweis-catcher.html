@@ -71,6 +71,19 @@
   .knoepfe.kreuz{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);justify-content:center}
   .knoepfe.kreuz button{max-width:none;min-height:0}
   @media (max-height:500px){ :root{--reserve:120px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} .knoepfe{margin-top:4px} .knoepfe button{min-height:44px} }
+  /* Touch-Geräte im Querformat: Knöpfe links und rechts neben dem Spielfeld, gut mit den Daumen erreichbar */
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:308px;--reserve:178px;max-width:calc(100vw - 290px)}
+    .knoepfe,.knoepfe.kreuz{display:block;margin:0}
+    .knoepfe button,.knoepfe.kreuz button{position:fixed;z-index:5;width:66px;max-width:none;min-height:0;height:104px;padding:0;bottom:calc(16vh + var(--hoch,0)*116px)}
+    .knoepfe .allein{width:128px}
+    .knoepfe .l{left:calc(6px + var(--quer,0)*70px + env(safe-area-inset-left,0px))}
+    .knoepfe .r,.knoepfe.kreuz .r{right:calc(8px + env(safe-area-inset-right,0px));width:128px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:92px;padding-top:6px}
+    .knoepfe button,.knoepfe.kreuz button{height:76px;bottom:calc(10vh + var(--hoch,0)*84px)}
+  }
   .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
   .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
   .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
@@ -89,6 +102,52 @@
 </header>
 <main id="app"></main>
 <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/* Gemeinsamer Baustein aller Spiele: Ton auf iPad und iPhone, Hinweis zum besseren Format.
+   Wird von den Bau-Skripten in jede Seite eingefügt. Einstellung vorher: window.FORMAT={tablet:'quer',handy:'hoch'} */
+(function(){
+  /* ---------- Ton ----------
+     iPads behandeln erzeugte Klänge sonst wie Klingeltöne: Im Stumm-Modus bleibt das Spiel still, Videos aber nicht.
+     „playback“ stellt den Spielton den Videos gleich. Ältere Geräte ohne audioSession brauchen dafür eine stille Audiodatei.
+     Außerdem erlaubt Safari den Ton erst beim Loslassen des Fingers, nicht schon beim Auflegen. */
+  let ctx=null,stumm=null;
+  const apple=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  function still(){ // eine Sekunde Stille als WAV
+    const n=8000,b=new ArrayBuffer(44+n),d=new DataView(b),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+    t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+    for(let i=0;i<n;i++) d.setUint8(44+i,128);
+    const a=document.createElement('audio'); a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'})); a.loop=true; a.setAttribute('playsinline',''); return a;
+  }
+  function wecken(){
+    if(!ctx||document.hidden) return;
+    if(ctx.state!=='running') try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    if(apple&&!navigator.audioSession){ if(!stumm) stumm=still(); if(stumm.paused){ const p=stumm.play(); if(p&&p.catch) p.catch(()=>{}); } }
+  }
+  window.tonFrei=c=>{ ctx=c; wecken(); };
+  for(const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ wecken(); setTimeout(wecken,0); },true);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(stumm) stumm.pause(); } else wecken(); });
+
+  /* ---------- Hinweis zum Format ---------- */
+  const F=window.FORMAT||{tablet:'quer',handy:'hoch'}, touch=()=>matchMedia('(pointer:coarse)').matches;
+  let zu=false,kasten=null,uhr=0;
+  function pruefen(){
+    const art=Math.min(innerWidth,innerHeight)<560&&Math.min(screen.width,screen.height)<560?'handy':'tablet', soll=F[art], ist=innerWidth>innerHeight?'quer':'hoch';
+    const zeig=!zu&&touch()&&soll&&soll!==ist&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+    if(!zeig){ if(kasten) kasten.remove(); kasten=null; return; }
+    const text=`Dreh dein ${art==='handy'?'Handy':'Tablet'}: Im <b>${soll==='quer'?'Querformat':'Hochformat'}</b> klappt es hier besser.`;
+    if(!kasten){ kasten=document.createElement('div'); kasten.id='drehhinweis'; kasten.setAttribute('role','status');
+      kasten.style.cssText='position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;background:#1d2433;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:500 16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px #0008';
+      document.body.append(kasten); clearTimeout(uhr); uhr=setTimeout(()=>{ zu=true; pruefen(); },10000); }
+    kasten.innerHTML=`<span aria-hidden="true" style="font-size:24px">🔄</span><span>${text}</span><button aria-label="Hinweis schließen" style="flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font:700 18px system-ui;cursor:pointer">✕</button>`;
+    kasten.querySelector('button').onclick=()=>{ zu=true; pruefen(); };
+  }
+  addEventListener('resize',pruefen); addEventListener('orientationchange',()=>setTimeout(pruefen,250));
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',pruefen):pruefen();
+})();
+
+</script>
 <script>
 const SPIEL = {"titel":"WiKi-Catcher – SVERWEIS","engine":"catcher","modus":"formel","ueberschrift":"WiKi-Catcher: SVERWEIS-Formeln bauen","intro":"<p>Es regnet Formel-Bausteine! WiKi steht mit seinem Korb unten. <b>Fang immer den nächsten richtigen Baustein</b>, dann baut sich oben die SVERWEIS-Formel auf.</p><p>🟥 Weich den roten Fehler-Tropfen wie <code>#NV</code> aus!</p>","levels":[{"titel":"Artikelname","tempo":230,"gefahr":4,"ziel":"In <b>A2</b> steht eine Artikelnummer. Die Preisliste steht in <b>E2:G5</b> (Nr, Artikel, Preis). Hole den <b>Artikelnamen</b>.","kurz":"Artikelname zur Nummer in A2 aus E2:G5","tabelle":{"kopf":["E","F","G"],"zeilen":[["Nr","Artikel","Preis"],["101","Heft","1,5"],["102","Stift","0,8"],["103","Block","2,2"],["104","Lineal","1,2"]]},"schritte":[{"r":"=SVERWEIS(","f":["=WVERWEIS(","=SUCHEN("],"t":"SVERWEIS sucht senkrecht (S), WVERWEIS waagrecht (W)."},{"r":"A2","f":["E2","B2"],"t":"Gesucht wird die Nummer, die in A2 steht."},{"r":";E2:G5","f":[";E2;G5",";A2:G5"],"t":"Die Matrix ist die Preisliste von E2 bis G5, mit Doppelpunkt."},{"r":";2","f":[";3",";F"],"t":"Der Artikelname steht in der 2. Spalte der Matrix. Gezählt wird mit Zahlen."},{"r":";FALSCH)","f":[";WAHR)",";FALSCH"],"t":"FALSCH heißt: nur genaue Treffer. Und am Ende kommt die Klammer zu."}]},{"titel":"Preis holen","tempo":250,"gefahr":3.4,"ziel":"Hole zur Artikelnummer in <b>A2</b> den <b>Preis</b> aus der Preisliste <b>E2:G5</b>.","kurz":"Preis zur Nummer in A2 aus E2:G5","tabelle":{"kopf":["E","F","G"],"zeilen":[["Nr","Artikel","Preis"],["101","Heft","1,5"],["102","Stift","0,8"],["103","Block","2,2"],["104","Lineal","1,2"]]},"schritte":[{"r":"=SVERWEIS(","f":["SVERWEIS(","=SVERWEIS["],"t":"Formeln beginnen mit =, nach dem Namen kommt „(“."},{"r":"A2","f":["\"A2\"","G2"],"t":"Gesucht wird der Inhalt von A2, also ohne Anführungszeichen."},{"r":";E2:G5","f":[";F2:G5",",E2:G5"],"t":"Die Matrix muss mit der Spalte beginnen, in der gesucht wird (E). Getrennt wird mit ;."},{"r":";3","f":[";2",";G"],"t":"Der Preis steht in der 3. Spalte der Matrix."},{"r":";FALSCH)","f":[";0;)",";FALSE)"],"t":"Im deutschen Excel heißt es FALSCH."}]},{"titel":"Zum Kopieren","tempo":270,"gefahr":3,"ziel":"Die Formel soll später <b>nach unten kopiert</b> werden. Die Preisliste <b>E2:G5</b> darf dabei nicht verrutschen. Hole den <b>Preis</b> zur Nummer in A2.","kurz":"Preis zu A2, Matrix E2:G5 absolut","tabelle":{"kopf":["E","F","G"],"zeilen":[["Nr","Artikel","Preis"],["101","Heft","1,5"],["102","Stift","0,8"],["103","Block","2,2"],["104","Lineal","1,2"]]},"schritte":[{"r":"=SVERWEIS(","f":["=SVERWEIS$(","=VERWEIS("],"t":"Die Funktion heißt SVERWEIS."},{"r":"A2","f":["$A$2","A$2"],"t":"A2 soll beim Kopieren mitwandern (A3, A4 …), also ohne $."},{"r":";$E$2:$G$5","f":[";E2:G5",";$E2:G5"],"t":"Die Matrix muss ganz fest bleiben: $E$2:$G$5."},{"r":";3","f":[";$3",";C"],"t":"Der Spaltenindex ist einfach die Zahl 3."},{"r":";FALSCH)","f":[";FALSCH))",";WAHR)"],"t":"Genaue Suche mit FALSCH, eine Klammer zu."}]},{"titel":"Rechnung schreiben","tempo":290,"gefahr":2.6,"ziel":"In <b>A2</b> steht die Artikelnummer, in <b>B2</b> die Menge. Berechne den <b>Gesamtpreis</b> (Preis aus der Liste mal Menge). Die Liste soll fest bleiben.","kurz":"SVERWEIS-Preis zu A2 mal Menge in B2","tabelle":{"kopf":["E","F","G"],"zeilen":[["Nr","Artikel","Preis"],["101","Heft","1,5"],["102","Stift","0,8"],["103","Block","2,2"],["104","Lineal","1,2"]]},"schritte":[{"r":"=SVERWEIS(","f":["=SUMME(","=SVERWEIS(B2"],"t":"Zuerst wird der Preis mit SVERWEIS geholt."},{"r":"A2","f":["B2","A2*B2"],"t":"Gesucht wird die Artikelnummer in A2."},{"r":";$E$2:$G$5","f":[";$E$2:$G$2",";$F$2:$G$5"],"t":"Die ganze Liste von E2 bis G5, fest mit $."},{"r":";3","f":[";2",";4"],"t":"Der Preis steht in Spalte 3 der Matrix."},{"r":";FALSCH)","f":[";FALSCH",";FALSCH)*"],"t":"Erst wird SVERWEIS mit „)“ geschlossen."},{"r":"*B2","f":["+B2","*$B$2"],"t":"Preis mal Menge. B2 soll beim Kopieren mitwandern, also ohne $."}]}],"quiz":{"href":"sverweis-quiz.html","name":"SVERWEIS"}};
 /* ===== Spiel-Engine: Catcher (Fangen) ===== */
@@ -126,7 +185,7 @@ const ENGINE={
     if(this.items.length&&this.items.every(it=>it.y>H)){ this.meldung={t:1.4,txt:'Verpasst! Gleich noch einmal …'}; api.wahl=api.wahlFuer(api.stepIndex); this.newStep(api); }
     // Fehler-Tropfen
     this.gT-=dt;
-    if(this.gT<=0){ this.gefahr.push({x:30+Math.random()*(W-60),y:-30,txt:['#NV','#WERT!','#NAME?'][Math.floor(Math.random()*3)]}); this.gT=(api.level.gefahr||3.2)*(0.7+Math.random()*0.6); }
+    if(this.gT<=0){ this.gefahr.push({x:30+Math.random()*(W-60),y:-30,txt:(SPIEL.fehlerTexte||['#NV','#WERT!','#NAME?'])[Math.floor(Math.random()*3)]}); this.gT=(api.level.gefahr||3.2)*(0.7+Math.random()*0.6); }
     for(const g of this.gefahr){
       g.y+=(v*0.55+40)*dt;
       if(!g.weg&&g.y>fangY&&g.y<fangY+40&&Math.abs(g.x-this.x)<34){ g.weg=true; api.partikel(g.x,g.y,['#c62828']); api.hurt('Ein Fehler-Tropfen hat WiKi erwischt!'); }
@@ -277,6 +336,14 @@ function levelIntro(i){
    ===================================================================== */
 const TASTEN={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 
+/* Lage der Knöpfe neben dem Spielfeld: links/rechts laufen mit dem linken Daumen, alles andere rechts */
+function seite(k,alle){
+  if(alle.length===2) return {c:(k.key==='left'?'l':'r')+' allein',s:''};
+  if(k.key==='left'||k.key==='right') return {c:'l',s:'--quer:'+(k.key==='right'?1:0)};
+  const r=alle.filter(x=>x.key!=='left'&&x.key!=='right'), i=r.indexOf(k);
+  return {c:'r',s:'--hoch:'+(r.length-1-i)};
+}
+
 function spielStart(li){
   stoppeSpiel();
   const l0=LEVELS[li];
@@ -288,8 +355,8 @@ function spielStart(li){
     <div class="fxleiste ${FORMEL?'':'frage'}" id="leiste"><div class="fx">${FORMEL?'fx':'❓'}</div><div class="inhalt" id="formel">${FORMEL?'<span class="cursor"></span>':''}</div></div>
     ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
     <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
-    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" style="${k.pos?'grid-area:'+k.pos:''}">${k.label}</button>`).join('')}</div>`:''}
-    <div class="steuerung">${ENGINE.hinweis}${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" class="${seite(k,ctrl).c}" style="${k.pos?'grid-area:'+k.pos+';':''}${seite(k,ctrl).s}">${k.label}</button>`).join('')}</div>`:''}
+    <div class="steuerung">${ENGINE.hinweis}</div>
     <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
   const cv=document.getElementById('cv');
   const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
@@ -349,7 +416,7 @@ function spielStart(li){
     wisch=null;
   });
 
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${W/H})`;
   raf=requestAnimationFrame(schleife);
   document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
 }

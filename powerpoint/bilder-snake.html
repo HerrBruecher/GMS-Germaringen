@@ -71,6 +71,19 @@
   .knoepfe.kreuz{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(2,52px);justify-content:center}
   .knoepfe.kreuz button{max-width:none;min-height:0}
   @media (max-height:500px){ :root{--reserve:120px} .zielklein,.steuerung,.plan{display:none} .hud{margin-bottom:4px} .fxleiste{margin-bottom:4px;min-height:38px} .fxleiste .inhalt{padding:4px 10px} .knoepfe{margin-top:4px} .knoepfe button{min-height:44px} }
+  /* Touch-Geräte im Querformat: Knöpfe links und rechts neben dem Spielfeld, gut mit den Daumen erreichbar */
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:308px;--reserve:178px;max-width:calc(100vw - 290px)}
+    .knoepfe,.knoepfe.kreuz{display:block;margin:0}
+    .knoepfe button,.knoepfe.kreuz button{position:fixed;z-index:5;width:66px;max-width:none;min-height:0;height:104px;padding:0;bottom:calc(16vh + var(--hoch,0)*116px)}
+    .knoepfe .allein{width:128px}
+    .knoepfe .l{left:calc(6px + var(--quer,0)*70px + env(safe-area-inset-left,0px))}
+    .knoepfe .r,.knoepfe.kreuz .r{right:calc(8px + env(safe-area-inset-right,0px));width:128px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:92px;padding-top:6px}
+    .knoepfe button,.knoepfe.kreuz button{height:76px;bottom:calc(10vh + var(--hoch,0)*84px)}
+  }
   .sterne{font-size:2rem;letter-spacing:4px;text-align:center}
   .loesung{font-family:Consolas,"Courier New",monospace;font-weight:700;font-size:1.05rem;background:var(--gruen-hell);border:2px solid var(--gruen);border-radius:8px;padding:10px 12px;margin:10px 0;word-break:break-all}
   .vergleich{padding:10px 12px;border-radius:8px;margin:8px 0}
@@ -89,6 +102,52 @@
 </header>
 <main id="app"></main>
 <div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/* Gemeinsamer Baustein aller Spiele: Ton auf iPad und iPhone, Hinweis zum besseren Format.
+   Wird von den Bau-Skripten in jede Seite eingefügt. Einstellung vorher: window.FORMAT={tablet:'quer',handy:'hoch'} */
+(function(){
+  /* ---------- Ton ----------
+     iPads behandeln erzeugte Klänge sonst wie Klingeltöne: Im Stumm-Modus bleibt das Spiel still, Videos aber nicht.
+     „playback“ stellt den Spielton den Videos gleich. Ältere Geräte ohne audioSession brauchen dafür eine stille Audiodatei.
+     Außerdem erlaubt Safari den Ton erst beim Loslassen des Fingers, nicht schon beim Auflegen. */
+  let ctx=null,stumm=null;
+  const apple=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+  try{ if(navigator.audioSession) navigator.audioSession.type='playback'; }catch(e){}
+  function still(){ // eine Sekunde Stille als WAV
+    const n=8000,b=new ArrayBuffer(44+n),d=new DataView(b),t=(o,s)=>[...s].forEach((c,i)=>d.setUint8(o+i,c.charCodeAt(0)));
+    t(0,'RIFF');d.setUint32(4,36+n,true);t(8,'WAVEfmt ');d.setUint32(16,16,true);d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,8000,true);d.setUint32(28,8000,true);d.setUint16(32,1,true);d.setUint16(34,8,true);t(36,'data');d.setUint32(40,n,true);
+    for(let i=0;i<n;i++) d.setUint8(44+i,128);
+    const a=document.createElement('audio'); a.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'})); a.loop=true; a.setAttribute('playsinline',''); return a;
+  }
+  function wecken(){
+    if(!ctx||document.hidden) return;
+    if(ctx.state!=='running') try{ const p=ctx.resume(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+    if(apple&&!navigator.audioSession){ if(!stumm) stumm=still(); if(stumm.paused){ const p=stumm.play(); if(p&&p.catch) p.catch(()=>{}); } }
+  }
+  window.tonFrei=c=>{ ctx=c; wecken(); };
+  for(const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ wecken(); setTimeout(wecken,0); },true);
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(stumm) stumm.pause(); } else wecken(); });
+
+  /* ---------- Hinweis zum Format ---------- */
+  const F=window.FORMAT||{tablet:'quer',handy:'hoch'}, touch=()=>matchMedia('(pointer:coarse)').matches;
+  let zu=false,kasten=null,uhr=0;
+  function pruefen(){
+    const art=Math.min(innerWidth,innerHeight)<560&&Math.min(screen.width,screen.height)<560?'handy':'tablet', soll=F[art], ist=innerWidth>innerHeight?'quer':'hoch';
+    const zeig=!zu&&touch()&&soll&&soll!==ist&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||'');
+    if(!zeig){ if(kasten) kasten.remove(); kasten=null; return; }
+    const text=`Dreh dein ${art==='handy'?'Handy':'Tablet'}: Im <b>${soll==='quer'?'Querformat':'Hochformat'}</b> klappt es hier besser.`;
+    if(!kasten){ kasten=document.createElement('div'); kasten.id='drehhinweis'; kasten.setAttribute('role','status');
+      kasten.style.cssText='position:fixed;left:50%;top:calc(5px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 20px);box-sizing:border-box;background:#1d2433;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font:500 16px/1.35 system-ui,-apple-system,sans-serif;box-shadow:0 6px 22px #0008';
+      document.body.append(kasten); clearTimeout(uhr); uhr=setTimeout(()=>{ zu=true; pruefen(); },10000); }
+    kasten.innerHTML=`<span aria-hidden="true" style="font-size:24px">🔄</span><span>${text}</span><button aria-label="Hinweis schließen" style="flex:none;width:44px;height:44px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font:700 18px system-ui;cursor:pointer">✕</button>`;
+    kasten.querySelector('button').onclick=()=>{ zu=true; pruefen(); };
+  }
+  addEventListener('resize',pruefen); addEventListener('orientationchange',()=>setTimeout(pruefen,250));
+  document.readyState==='loading'?addEventListener('DOMContentLoaded',pruefen):pruefen();
+})();
+
+</script>
 <script>
 const SPIEL = {"titel":"WiKi-Snake – Bilder in PowerPoint","engine":"snake","modus":"formel","ueberschrift":"WiKi-Snake: Schritt für Schritt","intro":"<p>WiKi schlängelt sich durch den Pixelpark! Auf dem Spielfeld liegen Arbeitsschritte. <b>Friss immer den Schritt, der als Nächstes kommt</b>, dann baut sich oben die ganze Anleitung auf. Mit jedem richtigen Schritt wird WiKis Schlange länger.</p><p>Fahr nicht gegen den Rand und nicht in deinen eigenen Schwanz!</p>","levels":[{"titel":"Bild vom Computer","tempo":5,"ziel":"Das Bild ist auf deinem Computer <b>gespeichert</b>. Füge es auf der Folie ein.","kurz":"Gespeichertes Bild einfügen","schritte":[{"r":"Einfügen","f":["Entwurf","Übergänge"],"t":"Die Registerkarte heißt Einfügen."},{"r":"Bilder","f":["Tabelle","Textfeld"],"t":"Du möchtest ein Bild einfügen, also klickst du auf Bilder."},{"r":"Dieses Gerät","f":["Onlinebilder","Archivbilder"],"t":"Das Bild ist auf deinem Computer, also auf diesem Gerät."},{"r":"Bild auswählen","f":["Bild löschen","F5 drücken"],"t":"Jetzt zeigst du PowerPoint, welches Bild du möchtest."},{"r":"Bestätigen","f":["Abbrechen","Entf drücken"],"t":"Mit einem Klick auf Einfügen bestätigst du deine Wahl."}]},{"titel":"Bild aus dem Internet","tempo":5.5,"ziel":"Du hast im Internet ein Bild gefunden. Hol es auf deine Folie und mach es <b>größer</b>.","kurz":"Bild aus dem Internet holen","schritte":[{"r":"Bild groß anklicken","f":["Seite schließen","Strg + D"],"t":"Erst groß anzeigen, sonst kopierst du nur das kleine Vorschaubild."},{"r":"Rechtsklick","f":["Linksklick","F5 drücken"],"t":"Mit Rechtsklick öffnet sich das Menü."},{"r":"Bild kopieren","f":["Neu laden","Zuschneiden"],"t":"Kopieren legt das Bild in die Zwischenablage."},{"r":"Strg + V","f":["Strg + S","Strg + D"],"t":"Strg + V fügt das Bild auf der Folie ein."},{"r":"An der Ecke ziehen","f":["An der Seite ziehen","Freistellen"],"t":"Nur an der Ecke bleibt das Bild unverzerrt."}]},{"titel":"Zuschneiden","tempo":6,"ziel":"Am Rand des Fotos steht eine <b>Mülltonne</b>. Schneide sie weg.","kurz":"Rand wegschneiden","schritte":[{"r":"Doppelklick","f":["Entf drücken","Strg + D"],"t":"Mit einem Doppelklick auf das Bild öffnet sich Bildformat."},{"r":"Zuschneiden","f":["Freistellen","Farbe"],"t":"Es stört nur etwas am Rand. Dafür gibt es Zuschneiden."},{"r":"Balken schieben","f":["Bild drehen","Bild kopieren"],"t":"Die schwarzen Balken bestimmen, was übrig bleibt."},{"r":"Grau prüfen","f":["Lila prüfen","Text prüfen"],"t":"Beim Zuschneiden ist grau, was wegkommt. Lila gibt es beim Freistellen."},{"r":"Fertig klicken","f":["Alles löschen","F5 drücken"],"t":"Mit einem zweiten Klick auf Zuschneiden bist du fertig."}]},{"titel":"Freistellen","tempo":6.5,"ziel":"Vom Foto soll nur der <b>Geist</b> übrig bleiben. Danach soll er <b>hinter</b> der Villa stehen.","kurz":"Geist freistellen und nach hinten legen","schritte":[{"r":"Doppelklick","f":["Strg + D","Entf drücken"],"t":"Zuerst das Bild mit Doppelklick auswählen."},{"r":"Freistellen","f":["Zuschneiden","Fülleffekt"],"t":"Der ganze Hintergrund soll weg, also Freistellen."},{"r":"Lila prüfen","f":["Grau prüfen","Titel prüfen"],"t":"Alles Lilafarbene wird gelöscht. Ist etwas vom Geist dabei?"},{"r":"Bereiche markieren","f":["Folie duplizieren","Bild drehen"],"t":"Mit den Stiften verbesserst du, was bleibt und was wegkommt."},{"r":"Beibehalten","f":["Verwerfen","Abbrechen"],"t":"Änderungen beibehalten speichert dein Ergebnis."},{"r":"In den Hintergrund","f":["In den Vordergrund","Neue Folie"],"t":"Der Geist soll hinter der Villa sein, also nach hinten."}]}],"quiz":{"href":"bilder-quiz.html","name":"Bilder"}};
 /* ===== Spiel-Engine: Snake ===== */
@@ -310,6 +369,14 @@ function levelIntro(i){
    ===================================================================== */
 const TASTEN={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down'};
 
+/* Lage der Knöpfe neben dem Spielfeld: links/rechts laufen mit dem linken Daumen, alles andere rechts */
+function seite(k,alle){
+  if(alle.length===2) return {c:(k.key==='left'?'l':'r')+' allein',s:''};
+  if(k.key==='left'||k.key==='right') return {c:'l',s:'--quer:'+(k.key==='right'?1:0)};
+  const r=alle.filter(x=>x.key!=='left'&&x.key!=='right'), i=r.indexOf(k);
+  return {c:'r',s:'--hoch:'+(r.length-1-i)};
+}
+
 function spielStart(li){
   stoppeSpiel();
   const l0=LEVELS[li];
@@ -321,8 +388,8 @@ function spielStart(li){
     <div class="fxleiste ${FORMEL?'':'frage'}" id="leiste"><div class="fx">${FORMEL?'✎':'❓'}</div><div class="inhalt" id="formel">${FORMEL?'<span class="cursor"></span>':''}</div></div>
     ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
     <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
-    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" style="${k.pos?'grid-area:'+k.pos:''}">${k.label}</button>`).join('')}</div>`:''}
-    <div class="steuerung">${ENGINE.hinweis}${W<720?'<br>📱 Tipp: Handy quer halten für ein größeres Spielfeld':''}</div>
+    ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" class="${seite(k,ctrl).c}" style="${k.pos?'grid-area:'+k.pos+';':''}${seite(k,ctrl).s}">${k.label}</button>`).join('')}</div>`:''}
+    <div class="steuerung">${ENGINE.hinweis}</div>
     <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
   const cv=document.getElementById('cv');
   const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;
@@ -382,7 +449,7 @@ function spielStart(li){
     wisch=null;
   });
 
-  document.getElementById('buehne').style.maxWidth=`calc((100vh - var(--reserve)) * ${W/H})`;
+  document.getElementById('buehne').style.maxWidth=`min(100vw - var(--seiten,0px), (100vh - var(--reserve)) * ${W/H})`;
   raf=requestAnimationFrame(schleife);
   document.querySelector('.hud').scrollIntoView({behavior:'smooth',block:'start'});
 }
