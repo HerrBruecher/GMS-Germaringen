@@ -3,11 +3,11 @@ import * as T from 'three';
 import {mat,radius,huelle,an} from './figuren.js';
 /* Reihenfolge nicht ändern: Sie steckt in den Codes zum Weiterspielen. */
 export const SHOP=[
- {id:'cap',name:'Baseballcap',icon:'🧢',preis:1,slots:['kopf']},{id:'party',name:'Partyhut',icon:'🎉',preis:1,slots:['kopf']},{id:'krone',name:'Krone',icon:'👑',preis:3,slots:['kopf']},
- {id:'brille',name:'Sonnenbrille',icon:'🕶️',preis:1,slots:['gesicht']},{id:'bart',name:'Schnurrbart',icon:'🥸',preis:1,slots:['bart']},
- {id:'fliege',name:'Fliege',icon:'🎀',preis:1,slots:['hals']},{id:'schal',name:'Ringelschal',icon:'🧣',preis:1,slots:['hals']},
- {id:'cape',name:'Heldenumhang',icon:'🦸',preis:2,slots:['ruecken']},{id:'pulli',name:'Pixel-Pulli',icon:'👕',preis:2,slots:['koerper']},
- {id:'pirat',name:'Pirat',icon:'🏴‍☠️',preis:3,slots:['kopf','koerper','gesicht']},{id:'dino',name:'Dino',icon:'🦖',preis:3,slots:['kopf','koerper','ruecken']},{id:'astro',name:'Astronaut',icon:'🧑‍🚀',preis:3,slots:['kopf','koerper','ruecken']}];
+ {id:'cap',name:'Baseballcap',icon:'🧢',preis:2,slots:['kopf']},{id:'party',name:'Partyhut',icon:'🎉',preis:2,slots:['kopf']},{id:'krone',name:'Krone',icon:'👑',preis:4,slots:['kopf']},
+ {id:'brille',name:'Sonnenbrille',icon:'🕶️',preis:2,slots:['gesicht']},{id:'bart',name:'Schnurrbart',icon:'🥸',preis:1,slots:['bart']},
+ {id:'fliege',name:'Fliege',icon:'🎀',preis:1,slots:['hals']},{id:'schal',name:'Ringelschal',icon:'🧣',preis:2,slots:['hals']},
+ {id:'cape',name:'Heldenumhang',icon:'🦸',preis:3,slots:['ruecken']},{id:'pulli',name:'Pixel-Pulli',icon:'👕',preis:3,slots:['koerper']},
+ {id:'pirat',name:'Pirat',icon:'🏴‍☠️',preis:4,slots:['kopf','koerper','gesicht']},{id:'dino',name:'Dino',icon:'🦖',preis:5,slots:['kopf','koerper','ruecken']},{id:'astro',name:'Astronaut',icon:'🧑‍🚀',preis:5,slots:['kopf','koerper','ruecken']}];
 const bild=(b,h,f,rx=1,ry=1)=>{const c=document.createElement('canvas');c.width=b;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);return t};
 const M=(g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;return o};
 const kug=(r,s=20)=>new T.SphereGeometry(r,s,s);

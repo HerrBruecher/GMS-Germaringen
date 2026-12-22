@@ -2,10 +2,13 @@
 import * as T from 'three';
 import {mat,klotzWiki,figur} from './figuren.js';
 import {SAELE,BILDER} from './daten.js';
+import {STATIONEN,tafelBild,bereit} from './lernraum.js';
 import {kroneBau,schnurrbart,fliegeBau} from './kleidung.js';
-export const RAUM=[{x0:-9,x1:9,z0:-9,z1:9,h:7,f:'#eadfcb'},{x0:-25.6,x1:-9.6,z0:-7,z1:7,h:5.4,f:'#2c7a7b'},{x0:-8,x1:8,z0:-23.6,z1:-9.6,h:5.4,f:'#94404c'},{x0:9.6,x1:25.6,z0:-7,z1:7,h:5.4,f:'#3a5a94'},{x0:-7,x1:7,z0:-36.2,z1:-24.2,h:5.4,f:'#3d3350'}];
+export const RAUM=[{x0:-9,x1:9,z0:-9,z1:9,h:7,f:'#eadfcb'},{x0:-25.6,x1:-9.6,z0:-7,z1:7,h:5.4,f:'#2c7a7b'},{x0:-8,x1:8,z0:-23.6,z1:-9.6,h:5.4,f:'#94404c'},{x0:9.6,x1:25.6,z0:-7,z1:7,h:5.4,f:'#3a5a94'},{x0:-7,x1:7,z0:-36.2,z1:-24.2,h:5.4,f:'#3d3350'},{x0:-19.4,x1:-3.4,z0:9.6,z1:23,h:5.4,f:'#e7b765'}];
 const TB=3.2,TH=3.5; // Türbreite, -höhe
-export const TUER=[{x:-9.3,z:0,q:'x'},{x:0,z:-9.3,q:'z'},{x:9.3,z:0,q:'x'},{x:0,z:-23.9,q:'z'}];
+export const TUER=[{x:-9.3,z:0,q:'x'},{x:0,z:-9.3,q:'z'},{x:9.3,z:0,q:'x'},{x:0,z:-23.9,q:'z'},{x:-5.9,z:9.3,q:'z'}];
+export const LERN=5; // Raumnummer des Lernraums
+const TNAME=[...SAELE.map(s=>[s.name,s.titel]),['Lernraum','Schau dich um!']];
 const N={n:[0,1],s:[0,-1],w:[1,0],o:[-1,0]};
 const PLATZ=[[['n',-17.6,-7],['w',-25.6,-3.4],['s',-17.6,7],['w',-25.6,3.4]],[['w',-8,-13.2],['o',8,-13.2],['o',8,-20],['w',-8,-20]],[['n',17.6,-7],['o',25.6,-3.4],['s',17.6,7],['o',25.6,3.4]],[['n',0,-36.2],['w',-7,-30.2],['o',7,-30.2]]];
 const TAFEL=[['o',-9.6,-4.6],['s',4.6,-9.6],['w',9.6,4.6]];
@@ -26,14 +29,14 @@ export function bauWelt(scene,B,ordnung){
   const kreise=[];                                       // Hindernisse {x,z,r}
   const wandM=RAUM.map(r=>mat(r.f,{map:wv,roughness:.92,side:T.DoubleSide}));
   RAUM.forEach((r,i)=>{const b=r.x1-r.x0,l=r.z1-r.z0,cx=(r.x0+r.x1)/2,cz=(r.z0+r.z1)/2;
-    const bt=(i?holz:mar).clone();bt.repeat.set(b/(i?4:6),l/(i?4:6));bt.needsUpdate=true;const bo=add(new T.PlaneGeometry(b,l),mat(i===4?'#a58c86':'#fff',{map:bt,roughness:i?.42:.22,envMapIntensity:i?.7:1}),cx,0,cz);bo.rotation.x=-Math.PI/2;
+    const bt=(i?holz:mar).clone();bt.repeat.set(b/(i?4:6),l/(i?4:6));bt.needsUpdate=true;const bo=add(new T.PlaneGeometry(b,l),mat(i===4?'#a58c86':i===5?'#ffe9cf':'#fff',{map:bt,roughness:i?.42:.22,envMapIntensity:i?.7:1}),cx,0,cz);bo.rotation.x=-Math.PI/2;
     const rd=add(new T.PlaneGeometry(b,l),randM,cx,.006,cz);rd.rotation.x=-Math.PI/2;
     // Wände mit Türlücken
     for(const s of'nsow'){const quer=s==='n'||s==='s',w=quer?b:l,mx=quer?cx:(s==='w'?r.x0:r.x1),mz=quer?(s==='n'?r.z0:r.z1):cz,ry=blick(N[s]);
-      const tuer=TUER.find(t=>Math.abs(t.x-mx)<.35&&Math.abs(t.z-mz)<.35);const ein=!i&&s==='s';
+      const lk=TUER.filter(t=>(t.q==='z')===quer).map(t=>[(t.x-mx)*Math.cos(ry)-(t.z-mz)*Math.sin(ry),TB/2,TH,Math.abs((t.x-mx)*N[s][0]+(t.z-mz)*N[s][1])]).filter(q=>q[3]<.35&&Math.abs(q[0])<w/2);if(!i&&s==='s')lk.push([0,2.6,4.4]);lk.sort((a,b)=>a[0]-b[0]);
       const teil=(u0,u1,y0,y1)=>{const g=new T.PlaneGeometry(u1-u0,y1-y0),uv=g.attributes.uv;for(let k=0;k<uv.count;k++)uv.setY(k,(y0+uv.getY(k)*(y1-y0))/r.h);const u=(u0+u1)/2,c=Math.cos(ry),q=Math.sin(ry);add(g,wandM[i],mx+u*c,(y0+y1)/2,mz-u*q,ry);
         if(y0===0){for(const[h,d,y,m]of[[.32,.07,.16,i?braun:weiss],[.05,.05,1.0,i?gold:weiss]]){if(y===1&&i)continue;add(new T.BoxGeometry(u1-u0,h,d),m,mx+u*c+N[s][0]*d/2,y,mz-u*q+N[s][1]*d/2,ry)}}};
-      if(tuer||ein){const hb=ein?2.6:TB/2,hh=ein?4.4:TH;teil(-w/2,-hb,0,r.h);teil(hb,w/2,0,r.h);teil(-hb,hb,hh,r.h)}else teil(-w/2,w/2,0,r.h);
+      let von=-w/2;for(const[u,hb,hh]of lk){teil(von,u-hb,0,r.h);teil(u-hb,u+hb,hh,r.h);von=u+hb}teil(von,w/2,0,r.h);
       add(new T.BoxGeometry(w,.22,.2),i?gold:weiss,mx+N[s][0]*.1,r.h-.11,mz+N[s][1]*.1,ry)}
     // Decken
     if(i){const d=add(new T.PlaneGeometry(b,l),mat('#efe8da',{side:T.DoubleSide}),cx,r.h,cz);d.rotation.x=Math.PI/2;for(const u of[-1,1])for(const v of[-1,1]){const p=add(new T.PlaneGeometry(b*.3,l*.24),lampe,cx+u*b*.22,r.h-.03,cz+v*l*.22);p.rotation.x=Math.PI/2;const k=add(new T.BoxGeometry(b*.3+.2,.08,l*.24+.2),gold,cx+u*b*.22,r.h+.02,cz+v*l*.22);k.scale.y=.9}}
@@ -41,17 +44,17 @@ export function bauWelt(scene,B,ordnung){
   });
   // Eingang mit Abendhimmel
   const himmel=tex(leinwand(1024,512,(x,b,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#345a93');g.addColorStop(.55,'#e79a72');g.addColorStop(.8,'#ffd9a0');x.fillStyle=g;x.fillRect(0,0,b,h);x.fillStyle='#39506e';x.beginPath();x.moveTo(0,h);for(let i=0;i<=b;i+=8)x.lineTo(i,h*.74-Math.abs(Math.sin(i*.011)*48+Math.sin(i*.031)*22));x.lineTo(b,h);x.fill();x.fillStyle='#2f5a3c';x.fillRect(0,h*.78,b,h)}));
-  add(new T.PlaneGeometry(13,6.5),new T.MeshBasicMaterial({map:himmel}),0,2.4,11.5,Math.PI);
+  add(new T.PlaneGeometry(12,6.5),new T.MeshBasicMaterial({map:himmel}),2.65,2.4,11.5,Math.PI);
   for(const x of[-2.6,-1.3,0,1.3,2.6])add(new T.BoxGeometry(.1,4.4,.12),dunkel,x,2.2,9);for(const y of[2.7,4.4])add(new T.BoxGeometry(5.3,.1,.12),dunkel,0,y,9);
   add(new T.PlaneGeometry(5.2,4.4),new T.MeshPhysicalMaterial({color:'#cfe6f2',transparent:true,opacity:.16,roughness:.05}),0,2.2,9.02,Math.PI);
   // Türen
   const tueren=TUER.map((t,i)=>{const ry=t.q==='x'?Math.PI/2:0,g=new T.Group();g.position.set(t.x,0,t.z);g.rotation.y=ry;scene.add(g);const m=(geo,ma,x,y,z)=>{const o=new T.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
     for(const s of[-1,1])m(new T.BoxGeometry(.22,TH+.1,.78),braun,s*(TB/2+.02),TH/2,0);m(new T.BoxGeometry(TB+.5,.24,.78),braun,0,TH+.02,0);m(new T.PlaneGeometry(TB,.7),holzBoden(),0,.004,0).rotation.x=-Math.PI/2;
     const fl=[-1,1].map(s=>{const f=new T.Group();f.position.x=s*TB/4;g.add(f);const p=new T.Mesh(new T.BoxGeometry(TB/2-.02,TH-.1,.1),mat('#6b4128',{roughness:.45}));p.position.y=TH/2-.03;f.add(p);for(const y of[.85,2.35]){const q=new T.Mesh(new T.BoxGeometry(TB/2-.42,y<1?1.05:1.5,.14),mat('#7d4f32',{roughness:.45}));q.position.y=y;f.add(q)}for(const z of[-.12,.12]){const k=new T.Mesh(new T.SphereGeometry(.07,14,10),gold);k.position.set(-s*(TB/4-.16),1.5,z);f.add(k)}return f});
-    const lamp=m(new T.SphereGeometry(.1,14,10),new T.MeshBasicMaterial({color:'#ff4d4d'}),0,TH+.24,t.q==='x'?(t.x<0?.42:-.42):.42);
+    const lamp=m(new T.SphereGeometry(.1,14,10),new T.MeshBasicMaterial({color:'#ff4d4d'}),0,TH+.24,(t.q==='x'?t.x>0:t.z>0)?-.42:.42);
     // Schild über der Tür, auf der Seite, von der man kommt
-    const vz=t.q==='x'&&t.x>0?-1:1,schild=(z,dreh,gross,klein,f)=>{const o=m(new T.PlaneGeometry(3,.72),new T.MeshBasicMaterial({map:tex(leinwand(1000,240,(x,b,h)=>{x.fillStyle=f;x.fillRect(0,0,b,h);x.strokeStyle='#d9b45e';x.lineWidth=10;x.strokeRect(10,10,b-20,h-20);x.textAlign='center';x.fillStyle='#fff';x.font='800 92px system-ui,sans-serif';x.fillText(gross,b/2,klein?112:152);x.font='500 62px system-ui,sans-serif';x.fillText(klein,b/2,192)}))}),0,TH+.72,z);o.rotation.y=dreh;o.castShadow=false};
-    const ab=.36+(i===3?0:0);schild(vz*ab,vz>0?0:Math.PI,SAELE[i].name,SAELE[i].titel,'#0c5f66');schild(-vz*ab,vz>0?Math.PI:0,i===3?'Saal 2':'Eingangshalle','','#3b3f4a');
+    const vz=(t.q==='x'?t.x>0:t.z>0)?-1:1,schild=(z,dreh,gross,klein,f)=>{const o=m(new T.PlaneGeometry(3,.72),new T.MeshBasicMaterial({map:tex(leinwand(1000,240,(x,b,h)=>{x.fillStyle=f;x.fillRect(0,0,b,h);x.strokeStyle='#d9b45e';x.lineWidth=10;x.strokeRect(10,10,b-20,h-20);x.textAlign='center';x.fillStyle='#fff';x.font='800 92px system-ui,sans-serif';x.fillText(gross,b/2,klein?112:152);x.font='500 62px system-ui,sans-serif';x.fillText(klein,b/2,192)}))}),0,TH+.72,z);o.rotation.y=dreh;o.castShadow=false};
+    const ab=.36+(i===3?0:0);schild(vz*ab,vz>0?0:Math.PI,...TNAME[i],i===4?'#b35400':'#0c5f66');schild(-vz*ab,vz>0?Math.PI:0,i===3?'Saal 2':'Eingangshalle','','#3b3f4a');
     return{...t,auf:0,ziel:0,setz(z){this.ziel=z;lamp.material.color.set(z?'#4be07d':'#ff4d4d')},update(dt){if(this.auf===this.ziel)return;this.auf=Math.min(1,this.auf+dt*.8);const e=1-Math.pow(1-this.auf,3);fl.forEach((f,k)=>f.position.x=(k?1:-1)*(TB/4+e*TB/2*.985));fl.forEach(f=>f.scale.x=1)}}});
   function holzBoden(){const h=holz.clone();h.repeat.set(.8,.2);h.needsUpdate=true;return mat('#fff',{map:h,roughness:.45})}
   // Halle: zwei WiKi-Statuen, Bänke, Pflanzen
@@ -60,9 +63,9 @@ export function bauWelt(scene,B,ordnung){
   sockel(4.7,-4.7);const gl=figur({haut:'#2aa198'});gl.g.position.set(4.7,.76,-4.7);gl.g.rotation.y=-.6;gl.g.scale.setScalar(1.15);gl.g.traverse(o=>{if(o.material&&o.material.bumpMap){o.material.bumpMap=null;o.material.roughness=.12}});scene.add(gl.g);
   for(const[x,t]of[[-4.7,'Pixel-WiKi: aus Quadraten'],[4.7,'Vektor-WiKi: aus glatten Formen']]){const s=add(new T.PlaneGeometry(1.5,.36),new T.MeshBasicMaterial({map:tex(leinwand(600,144,(c,b,h)=>{c.fillStyle='#22303a';c.fillRect(0,0,b,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 38px system-ui,sans-serif';const[a,d]=t.split(': ');c.fillText(a,b/2,60);c.font='400 34px system-ui,sans-serif';c.fillText(d,b/2,108)}))}),x-Math.sign(x)*.6,.38,-3.82,x<0?.6:-.6)}
   const bank=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry);add(new T.BoxGeometry(2.2,.16,.7),mat('#7b2f35',{roughness:.8}),x,.5,z,ry,true);for(const u of[-.85,.85])add(new T.BoxGeometry(.12,.42,.6),dunkel,x+u*c,.21,z-u*s,ry,true);for(const u of[-.6,.6])kreise.push({x:x+u*c,z:z-u*s,r:.62})};
-  bank(-6.6,5,Math.PI/2);bank(-17.6,0,0);bank(17.6,0,0);bank(0,-16.6,Math.PI/2);
+  bank(-7.9,4.6,Math.PI/2);bank(-17.6,0,0);bank(17.6,0,0);bank(0,-16.6,Math.PI/2);
   const blatt=mat('#2f7d46',{roughness:.6,side:T.DoubleSide}),bg=new T.SphereGeometry(.5,10,8);bg.scale(.16,1,.04);bg.translate(0,.5,0);
-  for(const[x,z]of[[-8,8],[8,8],[-8,-8],[8,-8],[-24.8,-6.2],[24.8,6.2],[-7.2,-22.8],[7.2,-10.4],[-6.2,-35.4],[6.2,-35.4]]){add(new T.CylinderGeometry(.42,.32,.62,24),mat('#d9d2c4'),x,.31,z,0,true);const im=new T.InstancedMesh(bg,blatt,22),o=new T.Object3D();for(let i=0;i<22;i++){o.position.set(x,.58,z);o.rotation.set(.25+(i%3)*.26,i*2.4,0,'YXZ');o.scale.setScalar(1.05+(i%4)*.18);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.castShadow=true;scene.add(im);kreise.push({x,z,r:.55})}
+  for(const[x,z]of[[-8.2,7.2],[-18.7,10.3],[-18.6,22.2],[-4.2,22.2],[8,8],[-8,-8],[8,-8],[-24.8,-6.2],[24.8,6.2],[-7.2,-22.8],[7.2,-10.4],[-6.2,-35.4],[6.2,-35.4]]){add(new T.CylinderGeometry(.42,.32,.62,24),mat('#d9d2c4'),x,.31,z,0,true);const im=new T.InstancedMesh(bg,blatt,22),o=new T.Object3D();for(let i=0;i<22;i++){o.position.set(x,.58,z);o.rotation.set(.25+(i%3)*.26,i*2.4,0,'YXZ');o.scale.setScalar(1.05+(i%4)*.18);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.castShadow=true;scene.add(im);kreise.push({x,z,r:.55})}
   // Museumsshop: Theke, Markise, Hüte
   {const g=new T.Group();g.position.set(7.35,0,5);g.rotation.y=-Math.PI/2;scene.add(g);const m=(geo,ma,x,y,z)=>{const o=new T.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
     m(new T.BoxGeometry(3,.95,.6),mat('#0b6b72',{roughness:.5}),0,.475,0);m(new T.BoxGeometry(3.2,.08,.8),mat('#7d4f32',{roughness:.4}),0,.99,0);for(const s of[-1,1])m(new T.CylinderGeometry(.045,.045,2.9,14),gold,s*1.5,1.45,-.25);
@@ -93,11 +96,29 @@ export function bauWelt(scene,B,ordnung){
     const l=m(new T.CylinderGeometry(.05,.05,1.1,12),gold,0,cy+bh/2+.5,.34);l.rotation.z=Math.PI/2;for(const u of[-.35,.35]){const st=m(new T.CylinderGeometry(.015,.015,.36,6),gold,u,cy+bh/2+.48,.17);st.rotation.x=Math.PI/2}
     const titel=si===3&&pi?`Bergsee, Nummer ${pi}`:BILDER[id].t;const sm=new T.MeshBasicMaterial({map:tex(schildBild(titel,''))});m(new T.PlaneGeometry(.8,.5),sm,bw/2+.85,1.5,.03);m(new T.BoxGeometry(.86,.56,.03),dunkel,bw/2+.85,1.5,.012);
     const o={id,titel,saal:si,platz:pi,x,z,n,ry,cy,bw,bh,art:d.art,fertig:false,sperre:null,setz(){this.fertig=true;sm.map=tex(schildBild(titel,d.art));sm.needsUpdate=true}};bilder.push(o)}));
+  // Lernraum: Tafeln an Wänden und frei hängend, Leseecke, Mobile
+  const lern=[],haenger=[];
+  {const mk=(i,x,z,n)=>{const ry=blick(n),g=new T.Group();g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);const bw=3.2,bh=bw*800/1120,cy=2.05,m=new T.MeshBasicMaterial({map:tex(tafelBild(i)),toneMapped:false}),f=new T.Mesh(new T.PlaneGeometry(bw,bh),m);f.position.set(0,cy,.07);g.add(f);lern.push({i,x,z,n,ry,cy,bw,bh,m,t:STATIONEN[i].t});return g};
+    const holzR=mat('#8a5a34',{roughness:.5}),wand=(i,s,x,z)=>{const g=mk(i,x,z,N[s]),r=new T.Mesh(new T.BoxGeometry(3.42,2.51,.06),holzR);r.position.set(0,2.05,.032);g.add(r);const sc_=new T.Mesh(new T.PlaneGeometry(6,4.6),scheinM);sc_.position.set(0,2.4,.012);g.add(sc_)};
+    const frei=(i,j,x,z,n)=>{const g=mk(i,x,z,n);mk(j,x,z,[-n[0],-n[1]]);const r=new T.Mesh(new T.BoxGeometry(3.42,2.51,.11),holzR);r.position.y=2.05;r.castShadow=true;g.add(r);for(const u of[-1.35,1.35]){const d=new T.Mesh(new T.CylinderGeometry(.014,.014,2.2,8),dunkel);d.position.set(u,4.35,0);g.add(d)}const c=-n[1],q=n[0];for(const u of[-1.4,-.7,0,.7,1.4])kreise.push({x:x+u*c,z:z+u*q,r:.38});haenger.push({x,z,n})};
+    frei(0,1,-7.2,14.6,[0,-1]);wand(2,'o',-3.4,18.4);wand(3,'s',-7.4,23);wand(5,'s',-14.6,23);wand(6,'w',-19.4,17.6);frei(9,4,-11.6,18.4,[0,-1]);frei(7,8,-14.75,13.5,[-1,0]);
+    bereit.then(()=>{lern.forEach(q=>{q.m.map.dispose();q.m.map=tex(tafelBild(q.i));q.m.needsUpdate=true});lern.fertig=true});
+    // Leseecke mit Regal (Lexikon), Teppich und Sitzsäcken
+    const rx=-11.4,rz=9.6;add(new T.BoxGeometry(2.7,2.5,.06),holzR,rx,1.25,rz+.05,0,true);for(const u of[-1.35,1.35])add(new T.BoxGeometry(.07,2.5,.42),holzR,rx+u,1.25,rz+.23,0,true);for(let k=0;k<5;k++)add(new T.BoxGeometry(2.7,.06,.42),holzR,rx,.05+k*.6,rz+.23);
+    const bf=['#c0392b','#0b7a80','#f5b52f','#7a3fb5','#3f9b4a','#2468c9','#e8577e','#f5912f'],bu=new T.InstancedMesh(new T.BoxGeometry(1,1,1),mat('#fff',{roughness:.7}),84),o=new T.Object3D(),fc=new T.Color();let k=0;for(let r=0;r<4;r++){let u=-1.24;while(u<1.16&&k<84){const b=.07+((k*37)%7)*.012,hh=.36+((k*53)%9)*.018;o.position.set(rx+u+b/2,.08+r*.6+hh/2,rz+.24);o.rotation.z=(k%11===7)?.12:0;o.scale.set(b,hh,.27);o.updateMatrix();bu.setMatrixAt(k,o.matrix);bu.setColorAt(k,fc.set(bf[(k*5+r)%8]));u+=b+.012;k++}}bu.count=k;scene.add(bu);for(const u of[-.9,0,.9])kreise.push({x:rx+u,z:rz+.1,r:.5});
+    const sch=add(new T.PlaneGeometry(1.7,.4),new T.MeshBasicMaterial({map:tex(leinwand(680,160,(x,b,h)=>{x.fillStyle='#b35400';x.fillRect(0,0,b,h);x.fillStyle='#fff';x.textAlign='center';x.font='800 84px system-ui,sans-serif';x.fillText('Lexikon',b/2,110)}))}),rx,2.78,rz+.1);sch.receiveShadow=false;
+    const te=add(new T.CircleGeometry(2,56),mat('#fff',{roughness:.95,map:tex(leinwand(512,512,x=>{['#0b6b72','#fdf3dc','#f5912f','#fdf3dc','#0b6b72'].forEach((f,i)=>{x.fillStyle=f;x.beginPath();x.arc(256,256,256-i*48,0,7);x.fill()})}))}),-10.9,.012,12.6);te.rotation.x=-Math.PI/2;
+    for(const[x,z,f]of[[-12.2,12.3,'#e8577e'],[-10.9,13.6,'#2aa198'],[-9.6,12.3,'#f5b52f']]){const s=add(new T.SphereGeometry(.62,28,20),mat(f,{roughness:.95}),x,.36,z,0,true);s.scale.y=.62;const l=add(new T.SphereGeometry(.42,24,16),mat(f,{roughness:.95}),x+(x+10.9)*.28,.68,z+(z>13?.3:0),0,true);l.scale.set(1,.9,1);kreise.push({x,z,r:.55})}
+    // Mobile: Pixel-Herz und Vektor-Herz
+    const mo=new T.Group();mo.position.set(-10.9,3.5,12.6);scene.add(mo);const st=new T.Mesh(new T.CylinderGeometry(.018,.018,2.2,8),gold);st.rotation.z=Math.PI/2;st.position.y=.75;mo.add(st);const se=new T.Mesh(new T.CylinderGeometry(.01,.01,1.2,6),dunkel);se.position.y=1.32;mo.add(se);
+    const H=['0110110','1111111','1111111','0111110','0011100','0001000'],wu=new T.InstancedMesh(new T.BoxGeometry(.125,.125,.125),mat('#d62f3c',{roughness:.4}),30);let c=0;H.forEach((z,j)=>[...z].forEach((q,i)=>{if(q==='1'){o.rotation.set(0,0,0);o.scale.set(1,1,1);o.position.set((i-3)*.132,(2.5-j)*.132,0);o.updateMatrix();wu.setMatrixAt(c++,o.matrix)}}));wu.count=c;const ha=new T.Group();ha.add(wu);ha.position.x=-1.05;
+    const s=new T.Shape();s.moveTo(0,-.42);s.bezierCurveTo(-.5,-.08,-.5,.38,-.22,.4);s.bezierCurveTo(-.08,.4,0,.3,0,.2);s.bezierCurveTo(0,.3,.08,.4,.22,.4);s.bezierCurveTo(.5,.38,.5,-.08,0,-.42);const vg=new T.ExtrudeGeometry(s,{depth:.06,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:6,curveSegments:28});vg.center();const hb=new T.Group();hb.add(new T.Mesh(vg,mat('#d62f3c',{roughness:.25})));hb.position.x=1.05;
+    for(const q of[ha,hb]){const f=new T.Mesh(new T.CylinderGeometry(.008,.008,.4,6),dunkel);f.position.y=.56;q.add(f);mo.add(q)}lern.mobile=[mo,ha,hb];lern.lexikon={x:rx,z:rz+.9}}
   // Absperrung
   function sperre(b){const g=new T.Group();g.position.set(b.x,0,b.z);g.rotation.y=b.ry;scene.add(g);const R=3,samt=mat('#a11d2c',{roughness:.8}),ps=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+.08+i*(Math.PI-.16)/5,p=new T.Vector3(Math.sin(a)*R,0,Math.cos(a)*R);ps.push(p);for(const[r0,r1,h,y]of[[.04,.04,1,.5],[.2,.22,.05,.03]]){const q=new T.Mesh(new T.CylinderGeometry(r0,r1,h,16),gold);q.position.set(p.x,y,p.z);q.castShadow=true;g.add(q)}const k=new T.Mesh(new T.SphereGeometry(.075,14,10),gold);k.position.set(p.x,1.04,p.z);g.add(k)}
     for(let i=0;i<5;i++){const a=ps[i].clone().setY(.94),c=ps[i+1].clone().setY(.94),m=a.clone().lerp(c,.5).setY(.62);const s=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a,m,c),14,.035,8),samt);s.castShadow=true;g.add(s)}
     const kr={x:b.x,z:b.z,r:3.1};kreise.push(kr);let t=-1;return{weg(sofort){kreise.splice(kreise.indexOf(kr),1);t=sofort?9:0},update(dt){if(t<0||!g.visible)return;t+=dt;g.position.y=-t*1.1;if(t>1.2)g.visible=false}}}
-  return{tueren,bilder,tafeln,kreise,sperre,statue:gl,klotz:kl,stat}}
+  return{tueren,bilder,lern,haenger,tafeln,kreise,sperre,statue:gl,klotz:kl,stat}}
 /* Begehbar? Vereinigung der Räume und der offenen Türdurchgänge */
 export function begehbar(x,z,r,tueren){if(RAUM.some(q=>x>q.x0+r&&x<q.x1-r&&z>q.z0+r&&z<q.z1-r))return true;return TUER.some((t,i)=>{if(tueren&&tueren[i].auf<.55)return false;const u=t.q==='x'?z-t.z:x-t.x,v=t.q==='x'?x-t.x:z-t.z;return Math.abs(u)<TB/2-Math.min(r,.5)&&Math.abs(v)<.3+r+.05})}
 export const raumVon=(x,z)=>{let b=0,d=1e9;RAUM.forEach((q,i)=>{const e=Math.max(q.x0-x,x-q.x1,q.z0-z,z-q.z1,0);if(e<d){d=e;b=i}});return b};
