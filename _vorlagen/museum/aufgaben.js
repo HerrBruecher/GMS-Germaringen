@@ -11,10 +11,10 @@ function fragen(el,w,fertig,titel){
     const a=el.querySelector('.antworten');
     misch(q.o).forEach(o=>{const b=h(`<button class="b antwort">${o}</button>`);const ok=o===q.o[0];if(ok)b.dataset.ok=1;
       b.onclick=()=>{if(ok){a.querySelectorAll('button').forEach(x=>x.disabled=true);b.classList.add('richtig');meld(el,true,'Richtig! '+q.e);weiter(el,i<qs.length-1?'Nächste Frage':'Fertig',()=>{++i<qs.length?zeig():fertig(!fehler)})}
-        else{fehler++;b.disabled=true;b.classList.add('falsch');meld(el,false,'Das stimmt nicht. Lies die Frage noch einmal und versuch es wieder.')}};a.append(b)})};
+        else{fehler++;w.notiz?.('f',w.quelle.indexOf(q));b.disabled=true;b.classList.add('falsch');meld(el,false,'Das stimmt nicht. Lies die Frage noch einmal und versuch es wieder.')}};a.append(b)})};
   zeig()}
 
-const HERZ=['0011001100','0122113110','1221111311','1211111131','1111111131','0111111310','0011113100','0001131000','0000310000','0000000000'],HF=['#cfeeff','#e63946','#ffc2cc','#a4161a'],HN=['Hellblau','Rot','Rosa','Dunkelrot'];
+export const HERZ=['0011001100','0122113110','1221111311','1211111131','1111111131','0111111310','0011113100','0001131000','0000310000','0000000000'],HF=['#cfeeff','#e63946','#ffc2cc','#a4161a'],HN=['Hellblau','Rot','Rosa','Dunkelrot'];
 const LOCH=[[1,1],[1,6],[2,3],[2,8],[3,1],[4,4],[5,7],[6,6],[7,3],[3,0],[8,4],[8,7]];
 function pixel(el,w,fertig){
   let farbe=null,fehler=0;const offen=new Set(LOCH.map(([y,x])=>y*10+x));
@@ -55,11 +55,11 @@ function aufloesung(el,w,fertig,_t,B){
     else{e.target.remove();el.querySelector('input').disabled=true;meld(el,true,'Passt! Merk dir: <b>Mehr Pixel = mehr Einzelheiten, aber auch mehr Speicherplatz.</b> Doppelt so breit und doppelt so hoch braucht viermal so viel Platz.');weiter(el,'Fertig',()=>fertig(!fehler))}}}
 
 function sortieren(el,w,fertig){
-  let st=misch(w.karten),gut=0,fehler=0;const n=st.length;
+  let st=misch(w.karten),gut=0,fehler=0;const daneben=new Set();const n=st.length;
   const zeig=()=>{const k=st[0];el.innerHTML=`<h2>${w.texte[0]}</h2><p>${w.texte[1]} <span class="klein">(${gut} von ${n} sortiert)</span></p><div class="auftrag" data-a="${k[0]}">${k[1]}</div><div class="koerbe"><button class="b korb p" data-a="p"><i></i>Pixelgrafik</button><button class="b korb v" data-a="v"><i></i>Vektorgrafik</button></div>`;
     el.querySelectorAll('.korb').forEach(b=>b.onclick=()=>{el.querySelectorAll('.korb').forEach(x=>x.disabled=true);const ok=b.dataset.a===k[0];st.shift();
-      if(ok){gut++;meld(el,true,'Richtig! '+k[2])}else{fehler++;st.push(k);meld(el,false,`Das gehört zur ${k[0]==='p'?'Pixelgrafik':'Vektorgrafik'}. ${k[2]} Die Karte kommt noch einmal.`)}
-      weiter(el,st.length?'Nächste Karte':'Fertig',()=>st.length?zeig():w.dann?AUFGABEN[w.dann.art](el,{...w,...w.dann},g=>fertig(g&&fehler<=1),'Die Chef-Prüfung, Teil 2'):fertig(fehler<=1))})};
+      if(ok){gut++;meld(el,true,'Richtig! '+k[2])}else{daneben.add(k);fehler=daneben.size;w.notiz?.('k',w.quelleK.indexOf(k));st.push(k);meld(el,false,`Das gehört zur ${k[0]==='p'?'Pixelgrafik':'Vektorgrafik'}. ${k[2]} Die Karte kommt noch einmal.`)}
+      weiter(el,st.length?'Nächste Karte':'Fertig',()=>st.length?zeig():w.dann?AUFGABEN[w.dann.art](el,{...w,...w.dann,quelle:w.dann.pool},g=>fertig(g&&fehler<=1),'Die Chef-Prüfung, Teil 2'):fertig(fehler<=1))})};
   zeig()}
 
 function kreis(el,w,fertig){

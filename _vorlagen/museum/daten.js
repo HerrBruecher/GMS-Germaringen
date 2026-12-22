@@ -62,4 +62,11 @@ export const WACHEN=[
    ['p','.jpg','JPG ist das übliche Format für Fotos.'],['v','.svg','SVG speichert Formen.'],['p','hat eine Auflösung, z. B. 800 × 600','Breite × Höhe gibt es nur bei Pixeln.'],
    ['v','bleibt beim Vergrößern scharf','Die Formen werden neu berechnet.'],['p','jeder Bildpunkt wird gespeichert','Jeder Bildpunkt hat seine eigene Farbe.'],['v','wird aus Formen neu gezeichnet','Punkte, Linien, Kurven und Flächen.']]}
 ];
+/* Lord Kalkulon im Finale. wer: k = Kalkulon, s = Spielfigur, f = Freund */
+export const FINALE={
+ auftritt:n=>[['k','Halt! Niemand feiert hier, bevor ICH es erlaube. Ich bin der, ähm, neue Museumsdirektor: Karl Kulon!'],['f','Komisch. Der Direktor hat Tasten auf dem Bauch. Und einen angeklebten Schnurrbart …'],['k',n?'Papperlapapp! Ich habe alles beobachtet. Du hast unterwegs Fehler gemacht, hähä! Genau diese Aufgaben stelle ich dir jetzt noch einmal.':'Papperlapapp! Ich habe alles beobachtet. Aber … du hast keinen einzigen Fehler gemacht?! Das kann nicht sein! Dann stelle ich dir eben drei Überraschungsfragen.']],
+ geschafft:[['k','WAS? Alles richtig?! Das war nicht berechnet! Mein schöner Plan! Mein schöner Schnurrbart!']],
+ enttarnt:[['f','Ich wusste es! Das ist Lord Kalkulon!'],['k','Na gut. Ich wollte das Museum schließen, weil mich nie jemand zu einer Party einlädt …'],['s','Dann feier doch einfach mit uns!'],['k','Wirklich? Ich? Eingeladen? Dann … MUSIK AN!']]};
+/* Abspann: Hinter jeder Aufgabe steht Herr Brücher */
+export const ABSPANN=['Regie','Drehbuch','Spielidee','Produktion','Programmierung','3D-Grafik','Museumsarchitektur','Gemälde und Bilderrahmen','Pixel einzeln angemalt von','Vektoren gerade gebogen von','Kamera','Licht','Ton','Partymusik','Choreografie','Kostüme und Maske','Schnurrbart von Lord Kalkulon','Stunts','Ausbildung der Security','Pflanzen gegossen von','Böden gewischt von','Kaffee und Kuchen','Testspieler Nummer 1','Pädagogische Leitung','Idee für diesen Abspann'];
 export const RANG=[[20,'Museumsdirektor*in','Fast alles beim ersten Mal richtig. Unglaublich!'],[15,'Bilder-Profi','Du erkennst Pixel und Vektoren sicher.'],[9,'Kunst-Kenner*in','Gut gemacht! Mit der Lupe wirst du noch sicherer.'],[0,'Museums-Entdecker*in','Du hast alle Bilder geschafft. Spiel noch einmal und hol dir mehr Sterne!']];

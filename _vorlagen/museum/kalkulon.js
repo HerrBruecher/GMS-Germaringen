@@ -1,0 +1,29 @@
+/* Lord Kalkulon: lebender Taschenrechner, hier (schlecht) als Museumsdirektor verkleidet */
+import * as T from 'three';
+import {mat} from './figuren.js';
+import {schnurrbart,fliegeBau,kroneBau} from './kleidung.js';
+const lw=(b,h,f)=>{const c=document.createElement('canvas');c.width=b;c.height=h;f(c.getContext('2d'));const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;return t};
+const gesicht=froh=>lw(512,360,x=>{const g=x.createRadialGradient(256,180,20,256,180,300);g.addColorStop(0,'#3a0508');g.addColorStop(1,'#0c0204');x.fillStyle=g;x.fillRect(0,0,512,360);x.strokeStyle='#ff4a3d';x.fillStyle='#ff4a3d';x.shadowColor='#ff2a1c';x.shadowBlur=22;x.lineWidth=13;x.lineJoin=x.lineCap='round';
+  for(const s of[-1,1]){const c=256+s*100;x.beginPath();if(froh)x.arc(c,130,38,Math.PI*1.08,Math.PI*1.92);else{x.moveTo(c-s*52,132);x.lineTo(c+s*50,82);x.quadraticCurveTo(c+s*36,160,c-s*52,132)}x.stroke();if(!froh){x.beginPath();x.arc(c-s*4,122,9,0,7);x.fill()}}
+  x.beginPath();if(froh){x.moveTo(140,200);x.quadraticCurveTo(256,350,372,200);x.closePath()}else{x.moveTo(118,205);for(let i=0;i<=8;i++)x.lineTo(118+i*34.5,(i%2?262:226)+Math.sin(i/8*Math.PI)*34);x.lineTo(394,205);x.quadraticCurveTo(256,262,118,205)}x.stroke();x.shadowBlur=0;x.fillStyle='#0003';for(let i=0;i<360;i+=5)x.fillRect(0,i,512,2)});
+const M=(e,g,m,x=0,y=0,z=0)=>{const o=new T.Mesh(g,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;e.add(o);return o};
+const rund=(b,h,t,r=.06)=>{const s=new T.Shape(),x=b/2-r,y=h/2-r;s.absarc(x,y,r,0,Math.PI/2);s.absarc(-x,y,r,Math.PI/2,Math.PI);s.absarc(-x,-y,r,Math.PI,Math.PI*1.5);s.absarc(x,-y,r,Math.PI*1.5,Math.PI*2);const g=new T.ExtrudeGeometry(s,{depth:t-.06,bevelSize:.03,bevelThickness:.03,bevelSegments:3});g.translate(0,0,-(t-.06)/2);return g};
+export function kalkulon(){
+  const g=new T.Group(),k=new T.Group();g.add(k);const schw=mat('#1c1d24',{metalness:.6,roughness:.38}),dkl=mat('#0d0d12',{metalness:.4,roughness:.5}),rot=mat('#8c1220',{side:T.DoubleSide,roughness:.75}),jack=mat('#7b5a38',{roughness:.95}),hell=mat('#93714b',{roughness:.95});
+  M(k,rund(1.12,1.15,.56,.1),schw,0,1.05,0);
+  M(k,rund(.86,.7,.06),dkl,0,1.02,.29);const ta=lw(400,320,x=>{x.fillStyle='#15161c';x.fillRect(0,0,400,320);x.textAlign='center';x.font='700 46px system-ui';['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','=','+'].forEach((z,i)=>{const a=i%4,b=i/4|0;x.fillStyle=a===3?'#b01826':'#3a3d49';x.beginPath();x.roundRect(a*98+8,b*78+8,88,66,12);x.fill();x.fillStyle='#fff';x.fillText(z,a*98+52,b*78+58)})});M(k,new T.PlaneGeometry(.78,.62),new T.MeshStandardMaterial({map:ta,roughness:.5}),0,1.02,.36);
+  const ko=new T.Group();ko.position.set(0,2.02,.02);k.add(ko);M(ko,rund(1.12,.84,.62,.12),schw);const boese=gesicht(false),froh=gesicht(true),sm=new T.MeshBasicMaterial({map:boese,toneMapped:false});M(ko,new T.PlaneGeometry(.94,.66),sm,0,0,.345);
+  M(k,new T.CylinderGeometry(.2,.24,.16,20),dkl,0,1.63,0);const kr=kroneBau(.38,.32);kr.position.y=.5;ko.add(kr);
+  const p=[];for(let i=0;i<=12;i++){const s=i/12;p.push(new T.Vector2(.5+s*s*.34,1.62-s*1.5))}const um=M(k,new T.LatheGeometry(p,32,Math.PI-1.15,2.3),rot);um.scale.z=.85;
+  const arm=s=>{const a=new T.Group();a.position.set(s*.7,1.47,0);k.add(a);M(a,new T.SphereGeometry(.23,20,16),schw).scale.y=.85;M(a,new T.CapsuleGeometry(.12,.42,6,14),jack,0,-.36,0);M(a,new T.CylinderGeometry(.155,.14,.12,20),hell,0,-.6,0);M(a,new T.SphereGeometry(.15,18,14),dkl,0,-.74,0);a.rotation.z=s*.2;return a},L=arm(-1),R=arm(1);
+  const bein=s=>{const a=new T.Group();a.position.set(s*.29,.52,0);g.add(a);M(a,new T.CapsuleGeometry(.15,.2,6,14),schw,0,-.16,0);M(a,rund(.32,.17,.5,.06),dkl,0,-.42,.07);return a},BL=bein(-1),BR=bein(1);
+  // Verkleidung
+  const v=new T.Group();k.add(v);for(const s of[-1,1]){const j=M(v,rund(.36,1.18,.62,.08),jack,s*.44,1.04,.02);j.scale.z=1.08;const re=M(v,new T.BoxGeometry(.13,.62,.03),hell,s*.29,1.28,.375);re.rotation.z=s*.17;for(const y of[.72,.95])M(v,new T.SphereGeometry(.035,12,10),mat('#d8a83a',{metalness:.8,roughness:.3}),s*.32,y,.38)}
+  const fl=fliegeBau(1.7,mat('#2d7a4f'));fl.position.set(0,1.56,.36);v.add(fl);const na=lw(420,190,x=>{x.fillStyle='#fff';x.fillRect(0,0,420,190);x.fillStyle='#0b6b72';x.fillRect(0,0,420,58);x.textAlign='center';x.fillStyle='#fff';x.font='700 38px system-ui';x.fillText('MUSEUMSDIREKTOR',210,43);x.fillStyle='#222';x.font='600 46px system-ui';x.fillText('Karl Kulon',210,115);x.font='400 34px system-ui';x.fillText('(ganz echt!)',210,163)});M(v,new T.PlaneGeometry(.4,.18),new T.MeshStandardMaterial({map:na}),.46,1.3,.4);
+  const ba=schnurrbart(1.75,'#5a3a22');ba.position.set(0,1.93,.41);v.add(ba);const go=mat('#d8a83a',{metalness:.8,roughness:.3});for(const s of[-1,1]){M(v,new T.TorusGeometry(.17,.02,10,36),go,s*.2,2.13,.41)}M(v,new T.BoxGeometry(.08,.02,.02),go,0,2.15,.42);
+  const hut=new T.Group();hut.position.set(.05,2.68,0);hut.rotation.z=-.13;v.add(hut);const hs=mat('#26222b',{roughness:.6});M(hut,new T.CylinderGeometry(.62,.62,.05,40),hs);M(hut,new T.CylinderGeometry(.4,.37,.56,40),hs,0,.29,0);M(hut,new T.CylinderGeometry(.385,.38,.11,40),mat('#2d7a4f'),0,.09,0);
+  let weg=-1,laut=0;const F={g,k,L,R,BL,BR,grundY:0,armZ:.2,froh(){sm.map=froh},
+    enttarnen(){weg=0;[L,R].forEach(a=>a.children.forEach(c=>{if(c.material===jack)c.material=schw;else if(c.material===hell)c.material=dkl}))},
+    sprich(d){laut=d},
+    update(dt,_v,t){k.position.y=Math.sin(t*1.8)*.012;L.rotation.x=Math.sin(t*1.4)*.08;R.rotation.x=laut>0?-1+Math.sin(t*7)*.25:-Math.sin(t*1.4)*.08;R.rotation.z=.2;laut-=dt;ko.rotation.z=Math.sin(t*1.1)*.035;
+      if(weg>=0&&v.visible){weg+=dt;v.position.y=weg*2.4-weg*weg*.6;v.position.z=weg*1.3;v.rotation.x=weg*.9;v.rotation.z=weg*.6;v.scale.setScalar(Math.max(.01,1-weg*.55));if(weg>1.7)v.visible=false}}};return F}

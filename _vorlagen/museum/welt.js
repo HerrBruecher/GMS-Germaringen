@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {mat,klotzWiki,figur} from './figuren.js';
 import {SAELE,BILDER} from './daten.js';
+import {kroneBau,schnurrbart,fliegeBau} from './kleidung.js';
 export const RAUM=[{x0:-9,x1:9,z0:-9,z1:9,h:7,f:'#eadfcb'},{x0:-25.6,x1:-9.6,z0:-7,z1:7,h:5.4,f:'#2c7a7b'},{x0:-8,x1:8,z0:-23.6,z1:-9.6,h:5.4,f:'#94404c'},{x0:9.6,x1:25.6,z0:-7,z1:7,h:5.4,f:'#3a5a94'},{x0:-7,x1:7,z0:-36.2,z1:-24.2,h:5.4,f:'#3d3350'}];
 const TB=3.2,TH=3.5; // Türbreite, -höhe
 export const TUER=[{x:-9.3,z:0,q:'x'},{x:0,z:-9.3,q:'z'},{x:9.3,z:0,q:'x'},{x:0,z:-23.9,q:'z'}];
@@ -59,9 +60,19 @@ export function bauWelt(scene,B,ordnung){
   sockel(4.7,-4.7);const gl=figur({haut:'#2aa198'});gl.g.position.set(4.7,.76,-4.7);gl.g.rotation.y=-.6;gl.g.scale.setScalar(1.15);gl.g.traverse(o=>{if(o.material&&o.material.bumpMap){o.material.bumpMap=null;o.material.roughness=.12}});scene.add(gl.g);
   for(const[x,t]of[[-4.7,'Pixel-WiKi: aus Quadraten'],[4.7,'Vektor-WiKi: aus glatten Formen']]){const s=add(new T.PlaneGeometry(1.5,.36),new T.MeshBasicMaterial({map:tex(leinwand(600,144,(c,b,h)=>{c.fillStyle='#22303a';c.fillRect(0,0,b,h);c.fillStyle='#fff';c.textAlign='center';c.font='700 38px system-ui,sans-serif';const[a,d]=t.split(': ');c.fillText(a,b/2,60);c.font='400 34px system-ui,sans-serif';c.fillText(d,b/2,108)}))}),x-Math.sign(x)*.6,.38,-3.82,x<0?.6:-.6)}
   const bank=(x,z,ry)=>{const c=Math.cos(ry),s=Math.sin(ry);add(new T.BoxGeometry(2.2,.16,.7),mat('#7b2f35',{roughness:.8}),x,.5,z,ry,true);for(const u of[-.85,.85])add(new T.BoxGeometry(.12,.42,.6),dunkel,x+u*c,.21,z-u*s,ry,true);for(const u of[-.6,.6])kreise.push({x:x+u*c,z:z-u*s,r:.62})};
-  bank(-6.6,5,Math.PI/2);bank(6.6,5,Math.PI/2);bank(-17.6,0,0);bank(17.6,0,0);bank(0,-16.6,Math.PI/2);
+  bank(-6.6,5,Math.PI/2);bank(-17.6,0,0);bank(17.6,0,0);bank(0,-16.6,Math.PI/2);
   const blatt=mat('#2f7d46',{roughness:.6,side:T.DoubleSide}),bg=new T.SphereGeometry(.5,10,8);bg.scale(.16,1,.04);bg.translate(0,.5,0);
   for(const[x,z]of[[-8,8],[8,8],[-8,-8],[8,-8],[-24.8,-6.2],[24.8,6.2],[-7.2,-22.8],[7.2,-10.4],[-6.2,-35.4],[6.2,-35.4]]){add(new T.CylinderGeometry(.42,.32,.62,24),mat('#d9d2c4'),x,.31,z,0,true);const im=new T.InstancedMesh(bg,blatt,22),o=new T.Object3D();for(let i=0;i<22;i++){o.position.set(x,.58,z);o.rotation.set(.25+(i%3)*.26,i*2.4,0,'YXZ');o.scale.setScalar(1.05+(i%4)*.18);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.castShadow=true;scene.add(im);kreise.push({x,z,r:.55})}
+  // Museumsshop: Theke, Markise, Hüte
+  {const g=new T.Group();g.position.set(7.35,0,5);g.rotation.y=-Math.PI/2;scene.add(g);const m=(geo,ma,x,y,z)=>{const o=new T.Mesh(geo,ma);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o};
+    m(new T.BoxGeometry(3,.95,.6),mat('#0b6b72',{roughness:.5}),0,.475,0);m(new T.BoxGeometry(3.2,.08,.8),mat('#7d4f32',{roughness:.4}),0,.99,0);for(const s of[-1,1])m(new T.CylinderGeometry(.045,.045,2.9,14),gold,s*1.5,1.45,-.25);
+    m(new T.BoxGeometry(3,2.3,.1),mat('#6b4128'),0,1.15,-1.2);for(const y of[1.25,1.9])m(new T.BoxGeometry(2.9,.06,.4),mat('#7d4f32'),0,y,-1);
+    const st=tex(leinwand(512,64,(x)=>{for(let i=0;i<16;i++){x.fillStyle=i%2?'#fff':'#f5912f';x.fillRect(i*32,0,32,64)}}));const ma=m(new T.BoxGeometry(3.4,.06,1.7),mat('#fff',{map:st}),0,2.92,-.35);ma.rotation.x=.2;m(new T.BoxGeometry(3.4,.24,.03),mat('#fff',{map:st}),0,2.66,.49);
+    const sch=m(new T.PlaneGeometry(2.7,.56),new T.MeshBasicMaterial({map:tex(leinwand(900,188,(x,b,h)=>{x.fillStyle='#10303a';x.fillRect(0,0,b,h);x.strokeStyle='#d9b45e';x.lineWidth=8;x.strokeRect(8,8,b-16,h-16);x.fillStyle='#ffd45c';x.textAlign='center';x.font='800 96px system-ui,sans-serif';x.fillText('Museumsshop',b/2,126)}))}),0,3.36,.35);sch.castShadow=false;
+    const kr=kroneBau(.24,.26);kr.position.set(-1,1.42,-.95);g.add(kr);const ze=m(new T.ConeGeometry(.2,.46,28),mat('#ff4f8b'),-.3,1.5,-.95);ze.castShadow=false;const ze2=m(new T.ConeGeometry(.2,.46,28),mat('#36c5d8'),.25,1.5,-.95);ze2.castShadow=false;const sb=schnurrbart(1.6);sb.position.set(.95,1.42,-.78);g.add(sb);
+    m(new T.CylinderGeometry(.2,.2,.34,28),mat('#26222b'),-.7,2.1,-.95);m(new T.CylinderGeometry(.33,.33,.03,28),mat('#26222b'),-.7,1.95,-.95);m(new T.SphereGeometry(.25,24,14,0,6.3,0,1.6),mat('#d62f3c'),.1,1.94,-.95);const fl=fliegeBau(1.9,mat('#e0218a'));fl.position.set(.95,2.08,-.85);g.add(fl);
+    m(new T.BoxGeometry(.5,.28,.36),dunkel,.9,1.17,0);const di=m(new T.PlaneGeometry(.38,.14),new T.MeshBasicMaterial({color:'#8ff0c0'}),.9,1.22,.185);di.castShadow=false;
+    for(const z of[-1.1,-.4,.4,1.1])kreise.push({x:7.3,z:5+z,r:.75})}
   // Teppich mit Kompassstern
   const tp=add(new T.CircleGeometry(3.1,64),mat('#fff',{map:tex(leinwand(1024,1024,x=>{x.fillStyle='#0c5f66';x.fillRect(0,0,1024,1024);x.translate(512,512);x.strokeStyle='#d9b45e';for(const[r,w]of[[480,14],[440,5]]){x.lineWidth=w;x.beginPath();x.arc(0,0,r,0,7);x.stroke()}for(let i=0;i<16;i++){x.rotate(Math.PI/8);const l=i%2?250:i%4===1?380:380;x.fillStyle='#d9b45e';x.beginPath();x.moveTo(0,-l);x.lineTo(46,-70);x.lineTo(0,0);x.fill();x.fillStyle='#f3e2b0';x.beginPath();x.moveTo(0,-l);x.lineTo(-46,-70);x.lineTo(0,0);x.fill()}x.fillStyle='#0c5f66';x.beginPath();x.arc(0,0,64,0,7);x.fill()})),roughness:.95}),0,.012,0);tp.rotation.x=-Math.PI/2;
   // Infotafeln
@@ -86,7 +97,7 @@ export function bauWelt(scene,B,ordnung){
   function sperre(b){const g=new T.Group();g.position.set(b.x,0,b.z);g.rotation.y=b.ry;scene.add(g);const R=3,samt=mat('#a11d2c',{roughness:.8}),ps=[];for(let i=0;i<=5;i++){const a=-Math.PI/2+.08+i*(Math.PI-.16)/5,p=new T.Vector3(Math.sin(a)*R,0,Math.cos(a)*R);ps.push(p);for(const[r0,r1,h,y]of[[.04,.04,1,.5],[.2,.22,.05,.03]]){const q=new T.Mesh(new T.CylinderGeometry(r0,r1,h,16),gold);q.position.set(p.x,y,p.z);q.castShadow=true;g.add(q)}const k=new T.Mesh(new T.SphereGeometry(.075,14,10),gold);k.position.set(p.x,1.04,p.z);g.add(k)}
     for(let i=0;i<5;i++){const a=ps[i].clone().setY(.94),c=ps[i+1].clone().setY(.94),m=a.clone().lerp(c,.5).setY(.62);const s=new T.Mesh(new T.TubeGeometry(new T.QuadraticBezierCurve3(a,m,c),14,.035,8),samt);s.castShadow=true;g.add(s)}
     const kr={x:b.x,z:b.z,r:3.1};kreise.push(kr);let t=-1;return{weg(sofort){kreise.splice(kreise.indexOf(kr),1);t=sofort?9:0},update(dt){if(t<0||!g.visible)return;t+=dt;g.position.y=-t*1.1;if(t>1.2)g.visible=false}}}
-  return{tueren,bilder,tafeln,kreise,sperre,statue:gl,stat}}
+  return{tueren,bilder,tafeln,kreise,sperre,statue:gl,klotz:kl,stat}}
 /* Begehbar? Vereinigung der Räume und der offenen Türdurchgänge */
 export function begehbar(x,z,r,tueren){if(RAUM.some(q=>x>q.x0+r&&x<q.x1-r&&z>q.z0+r&&z<q.z1-r))return true;return TUER.some((t,i)=>{if(tueren&&tueren[i].auf<.55)return false;const u=t.q==='x'?z-t.z:x-t.x,v=t.q==='x'?x-t.x:z-t.z;return Math.abs(u)<TB/2-Math.min(r,.5)&&Math.abs(v)<.3+r+.05})}
 export const raumVon=(x,z)=>{let b=0,d=1e9;RAUM.forEach((q,i)=>{const e=Math.max(q.x0-x,x-q.x1,q.z0-z,z-q.z1,0);if(e<d){d=e;b=i}});return b};
