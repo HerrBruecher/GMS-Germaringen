@@ -13,3 +13,7 @@ Die Quizze und Retro-Spiele im Ordner `excel/` werden aus Bausteinen erzeugt:
 `formel.js` (Mini-Formelrechner), `quiz.html`, `spiel.html` (Spielkern mit WiKi),
 `engines/` (invaders, asteroids, snake, flappy, jump, catcher) und `daten/` (Inhalte je Bereich).
 Neu erzeugen: `node _vorlagen/build.js`
+
+Das 3D-Museum `pixel-und-vektorgrafiken/wiki-museum.html` entsteht aus `_vorlagen/museum/`:
+`daten.js` (alle Texte, Fragen, Lösungen), `vektorbilder.py` und `bilder_bauen.py` (Gemälde), `welt.js`, `figuren.js`,
+`aufgaben.js`, `spiel.js`. Neu bauen: `bash _vorlagen/museum/bauen.sh`. 3D-Technik: three.js (MIT-Lizenz), in der Datei enthalten.
