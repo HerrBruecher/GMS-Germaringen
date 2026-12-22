@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pixelpark Manager</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0}body{font-family:system-ui,"Segoe UI",sans-serif;background:linear-gradient(#bfeaf5,#e9f8ef 70%) fixed;color:#22304a;font-size:17px;line-height:1.45;overflow-x:hidden}
+header{background:#D35230;color:#fff;display:flex;align-items:center;gap:12px;padding:8px 14px}header .logo{background:#fff;color:#D35230;font-weight:800;border-radius:7px;width:32px;height:32px;display:grid;place-items:center}header b{flex:1}header a,header button{color:#fff;background:none;border:0;font:inherit;font-size:.92rem;text-decoration:none;cursor:pointer;padding:6px 8px;border-radius:7px}header button:hover,header a:hover{background:#0002}
+main{max-width:1060px;margin:0 auto;padding:10px 14px 40px;position:relative}
+.szene{position:relative;border-radius:18px;overflow:hidden;background:#cfeef6;margin:0 auto;max-width:calc((100vh - 320px)*1.78);min-width:min(100%,520px);line-height:0;box-shadow:0 6px 0 #9fc9d6,0 16px 28px #2a5a6e33}.szene svg,.szene canvas{width:100%;height:auto;display:block;user-select:none;touch-action:manipulation}.szene.park{max-width:calc((100vh - 400px)*1.4)}.szene.gross{max-width:calc((100vh - 285px)*1.4)}
+[data-a]{cursor:pointer}svg [data-a]:hover{filter:brightness(1.08)}
+.leiste{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-weight:750;margin:0 0 9px;font-size:.95rem}.leiste span{background:#fff;border-radius:99px;padding:4px 13px;box-shadow:0 3px 0 #bcd8e0}.leiste .w{margin-left:auto}
+.karte{background:#fff;border-radius:18px;padding:14px 17px;margin-top:13px;box-shadow:0 5px 0 #bcd8e0,0 12px 22px #2a5a6e22}.karte h2{margin:0 0 4px;color:#C2421F;font-size:1.25rem}.karte p{margin:.35em 0}
+button.b,select,input[type=text]{font:inherit;font-weight:700;min-height:44px;border-radius:12px;border:2px solid #c9dbe4;background:#f3f9fc;color:#22304a;padding:7px 13px}button.b{cursor:pointer;border:0;background:#e4eff5;box-shadow:0 4px 0 #b9cfda}button.b:hover{filter:brightness(1.04)}button.b:active{transform:translateY(3px);box-shadow:0 1px 0 #b9cfda}button.b.an{background:#FFC61A;box-shadow:0 4px 0 #cf9900}button.b.h{background:#D9502C;color:#fff;box-shadow:0 4px 0 #9c3315}button.b.g{background:#2d9a55;color:#fff;box-shadow:0 4px 0 #1d6b3a}button.b:disabled{opacity:.5;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid #1a6fd0;outline-offset:2px}
+.reihe{display:flex;flex-wrap:wrap;gap:10px 9px;margin:10px 0;align-items:center}.reihe>label{flex:1 1 220px;display:flex;flex-direction:column;gap:3px;font-size:.93rem;font-weight:700}.reihe select{width:100%}input[type=range]{width:100%;height:34px;accent-color:#D9502C}
+.zeile{display:flex;align-items:center;gap:8px;background:#f1f7fa;border-radius:11px;padding:6px 10px;margin:7px 0}.zeile>span{flex:1}.wort{padding:5px 9px!important;min-height:38px!important}.wort.weg{text-decoration:line-through;opacity:.45;box-shadow:none!important}
+.farbe{width:46px;height:46px;border-radius:12px;border:3px solid #c9dbe4;cursor:pointer;padding:0}.farbe.an{border-color:#D9502C;box-shadow:0 0 0 3px #D9502C55}
+.meld{border-radius:12px;padding:9px 13px;margin-top:10px;font-weight:650}.meld.f{background:#ffe1dc;color:#8a1f10}.meld.r{background:#d9f5e2;color:#14522c}.meld.t{background:#fff3c9;color:#5c4300}
+.auftraege{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;margin-top:10px}.auftraege button{width:100%}.laden{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:11px;margin:10px 0 4px}.laden button{display:flex;flex-direction:column;align-items:center;gap:1px;width:100%;line-height:1.2;padding:8px 6px;font-size:.93rem}.laden canvas{width:92px;height:78px}.laden small{font-weight:600;opacity:.8}
+code{background:#22304a;color:#FFC61A;border-radius:9px;padding:4px 11px;font-size:1.25rem;letter-spacing:1.5px;font-weight:800;user-select:all;white-space:nowrap}
+.klein{font-size:.9rem;color:#50627c}.sprech{display:flex;gap:13px;align-items:center}.sprech img{height:92px;flex:none}.sprech svg{height:100px;width:86px;flex:none}.sprech>div{flex:1}
+#dieb{position:fixed;right:-130px;bottom:90px;width:120px;height:150px;background:none;border:0;cursor:pointer;z-index:9;transition:right .7s;padding:0}#dieb.da{right:4px}#dieb svg{width:100%;height:100%;overflow:visible}
+.fort{height:12px;background:#dfeaf0;border-radius:9px;overflow:hidden}.fort i{display:block;height:100%;background:linear-gradient(90deg,#FFC61A,#2d9a55);transition:width .5s}
+@media(max-width:620px){body{font-size:16px}main{padding:8px 9px 40px}.szene,.szene.park,.szene.gross{max-width:none;border-radius:13px}.karte{padding:11px 12px;border-radius:14px}header a{font-size:.85rem}.auftraege{grid-template-columns:1fr}.laden{grid-template-columns:repeat(2,1fr)}.leiste{font-size:.85rem}.leiste .w{margin-left:0}}
+@media(prefers-reduced-motion:reduce){#dieb{transition:none}}
+.laden button.g:disabled{opacity:1}</style></head><body>
+<header><span class="logo">P</span><b>Pixelpark Manager</b><button id="ton" aria-label="Ton an oder aus">🔊</button><a href="index.html">← Übersicht</a></header>
+<svg id="defs" width="0" height="0" style="position:absolute"></svg><main id="app"></main><button id="dieb" aria-label="Lord Kalkulon erwischen" tabindex="-1"></button>
+<script>
+/*WIKI*/
+/*BILDER*/
+/*TON*/
+/*ZEICHNEN*/
+/*AUFGABEN*/
+/*FEHLER*/
+/*SPIEL*/
+</script></body></html>

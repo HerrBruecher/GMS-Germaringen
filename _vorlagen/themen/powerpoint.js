@@ -1,6 +1,7 @@
 module.exports = {
   name:'PowerPoint', icon:'🎬', logo:'P', farbe:'#D35230', formeln:false, trenner:' → ',
   beschreibung:'Spiele und Quizze rund um Präsentationen mit PowerPoint',
+  game:{datei:'pixelpark-manager.html', titel:'🎡 Pixelpark Manager', ueberschrift:'Das große Abenteuer', text:'Bau mit WiKi einen verlassenen Freizeitpark wieder auf! Acht Parktage mit Aufgaben aus allen acht Bereichen. Aber Achtung: Lord Kalkulon schleicht verkleidet durch den Park und baut Fehler ein.'},
   bereiche:[
     {id:'grundlagen', name:'Grundlagen', quizText:'Folien, Design, Listen und Speichern', spielText:'Triff die richtige Antwort'},
     {id:'bilder', name:'Bilder', quizText:'Einfügen, Zuschneiden, Freistellen, Reihenfolge', spielText:'Friss die Schritte in der richtigen Reihenfolge'},
