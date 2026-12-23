@@ -84,6 +84,15 @@ table{border-collapse:collapse;margin:8px 0}th{text-align:left;vertical-align:to
   for(const e of ['pointerup','touchend','click','keydown']) document.addEventListener(e,()=>{ wecken(); setTimeout(wecken,0); },true);
   document.addEventListener('visibilitychange',()=>{ if(document.hidden){ if(stumm) stumm.pause(); } else wecken(); });
 
+  /* ---------- Kein versehentliches Heranzoomen ----------
+     Doppeltippen neben einen Knopf zoomt sonst auf dem iPad die ganze Seite heran. Auf Spielseiten auch kein Zoomen mit zwei Fingern,
+     weil man dort mit beiden Daumen spielt. Quizze dürfen weiter vergrößert werden. */
+  const stil=document.createElement('style'); stil.textContent='html,body,body *{touch-action:manipulation}'; document.head.prepend(stil);
+  let letzter=0;
+  document.addEventListener('touchend',e=>{ const jetzt=Date.now(), frei=!(e.target.closest&&e.target.closest('a,button,input,select,textarea,label,summary,canvas,svg,[onclick]')); if(frei&&jetzt-letzter<450&&e.cancelable) e.preventDefault(); letzter=jetzt; },{passive:false});
+  document.addEventListener('dblclick',e=>{ if(!/INPUT|TEXTAREA/.test(e.target.tagName)) e.preventDefault(); });
+  if((window.FORMAT||{}).tablet) for(const e of ['gesturestart','gesturechange']) document.addEventListener(e,x=>x.preventDefault(),{passive:false});
+
   /* ---------- Hinweis zum Format ---------- */
   const F=window.FORMAT||{tablet:'quer',handy:'hoch'}, touch=()=>matchMedia('(pointer:coarse)').matches;
   let zu=false,kasten=null,uhr=0;

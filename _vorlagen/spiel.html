@@ -243,7 +243,8 @@ function spielStart(li){
   stoppeSpiel();
   const l0=LEVELS[li];
   W = ((app.clientWidth||720) < 560 || window.innerHeight < 500) ? 540 : 720;
-  const ctrl=ENGINE.controls||[];
+  const tippen=ENGINE.tippen&&matchMedia('(pointer:coarse)').matches;
+  const ctrl=tippen?[]:ENGINE.controls||[];
   app.innerHTML=`
     <div class="hud"><span class="lv">Level ${li+1}: ${l0.titel}</span><span class="herzen" id="herzen"></span></div>
     ${l0.kurz?`<div class="zielklein">🎯 ${l0.kurz}</div>`:''}
@@ -251,7 +252,7 @@ function spielStart(li){
     ${FORMEL&&notizen[li]?`<div class="plan">Dein Plan: <code>${esc(notizen[li])}</code></div>`:''}
     <div class="buehne" id="buehne"><canvas id="cv" width="${W}" height="${H}"></canvas></div>
     ${ctrl.length?`<div class="knoepfe ${ENGINE.kreuz?'kreuz':''}" id="knoepfe">${ctrl.map(k=>`<button data-k="${k.key}" class="${seite(k,ctrl).c}" style="${k.pos?'grid-area:'+k.pos+';':''}${seite(k,ctrl).s}">${k.label}</button>`).join('')}</div>`:''}
-    <div class="steuerung">${ENGINE.hinweis}</div>
+    <div class="steuerung">${tippen?ENGINE.hinweisTouch:ENGINE.hinweis}</div>
     <button class="btn zweit" style="margin-top:14px" onclick="levelIntro(${li})">Level abbrechen</button>`;
   const cv=document.getElementById('cv');
   const ctx=cv.getContext('2d'); ctx.imageSmoothingEnabled=false;

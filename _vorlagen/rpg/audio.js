@@ -58,6 +58,8 @@ function sfx(name){
     case 'autsch': osz('square',380,t,0.22,0.22,z,70); rauschen(t,0.1,0.3,z,900,300,'lowpass'); break;
     case 'block': osz('square',1200,t,0.05,0.1,z); osz('triangle',1800,t+0.03,0.08,0.15,z); break;
     case 'feuer': rauschen(t,0.35,0.45,z,600,2400,'lowpass'); osz('sawtooth',160,t,0.25,0.08,z,520); break;
+    case 'bogen': rauschen(t,0.12,0.35,z,2600,5200); osz('triangle',420,t,0.1,0.2,z,180); break;
+    case 'spucken': osz('square',300,t,0.1,0.07,z,620); break;
     case 'explosion': rauschen(t,0.35,0.6,z,1500,120,'lowpass'); osz('square',140,t,0.2,0.12,z,40); break;
     case 'schritt': rauschen(t,0.03,0.05,z,1200,800,'lowpass'); break;
     case 'portal': osz('triangle',220,t,0.9,0.25,z,1760); osz('square',110,t,0.9,0.05,z,880); break;

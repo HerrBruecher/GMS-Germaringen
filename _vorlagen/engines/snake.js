@@ -1,8 +1,9 @@
 /* ===== Spiel-Engine: Snake ===== */
 const ENGINE={
   controls:[{key:'up',label:'▲',pos:'1 / 2'},{key:'left',label:'◀',pos:'2 / 1'},{key:'down',label:'▼',pos:'2 / 2'},{key:'right',label:'▶',pos:'2 / 3'}],
-  kreuz:true, swipe:true,
-  hinweis:'Steuern: Pfeiltasten, die Knöpfe oder über das Spielfeld wischen.',
+  kreuz:true, tippen:true, // auf Touch-Geräten: Tippen auf das Spielfeld statt Knöpfe
+  hinweis:'Steuern: Pfeiltasten, die Knöpfe oder auf das Spielfeld klicken.',
+  hinweisTouch:'Tippe auf das Spielfeld: WiKi biegt in die Richtung ab, in die du tippst.',
   startHinweis:'Friss die Bausteine in der richtigen Reihenfolge!',
   C:30,
   init(api){
@@ -38,7 +39,19 @@ const ENGINE={
       this.items.push({...w,x,y,b:breite});
     }
   },
+  /* Tippen: WiKi biegt zu der Seite ab, auf der getippt wurde (vom Kopf aus gesehen). Umdrehen geht nicht. */
+  onPointer(art,x,y,api){
+    if(art!=='down') return;
+    const C=this.C, k=this.schlange[0], dx=x-(k.x+.5)*C, dy=y-(k.y+.5)*C;
+    const letzte=this.puffer.length?this.puffer[this.puffer.length-1]:this.dir;
+    const quer=Math.abs(dx)>=Math.abs(dy), r=dx<0?'left':'right', h=dy<0?'up':'down';
+    const zurueck=quer?(letzte.x!==0&&Math.sign(dx)===-letzte.x):(letzte.y!==0&&Math.sign(dy)===-letzte.y);
+    let taste=quer?r:h;
+    if(zurueck){ if(Math.abs(quer?dy:dx)<C*.5) return; taste=quer?h:r; } // hinter WiKi getippt: zur Seite abbiegen
+    this.tipp={x,y,t:.35}; api._druck.add(taste);
+  },
   update(dt,api){
+    if(this.tipp&&(this.tipp.t-=dt)<=0) this.tipp=null;
     for(const k of ['up','down','left','right']){
       if(api.nimm(k)){
         const d={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}}[k];
@@ -85,6 +98,7 @@ const ENGINE={
     for(const it of this.items){
       zeichneBox(c,it.x*C+1,it.y*C+1,it.b*C-2,C-2,it.text,{fill:'#fff7d6',rand:'#d4a400',groesse:17});
     }
+    if(this.tipp){ c.strokeStyle='rgba(33,115,70,'+this.tipp.t/.35+')'; c.lineWidth=4; c.beginPath(); c.arc(this.tipp.x,this.tipp.y,30-this.tipp.t*45,0,Math.PI*2); c.stroke(); }
     // Schlange
     this.schlange.forEach((p,i)=>{
       if(i===0)return;

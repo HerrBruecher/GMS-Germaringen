@@ -6,7 +6,7 @@ const WELTEN=[
   story:'Auf der Zellwiese wachsen Blumen in ordentlichen Spalten und Zeilen. Doch Graf Zellula hat die Wiese besetzt und will jede Zelle für sich allein.',
   farben:{boden:'#7ec850',boden2:'#74bd47',raster:'rgba(0,0,0,.06)',hind:'baum',fluessig:'wasser'},
   formel:{aufgabe:'Addiere die Zellen A1, B1 und C1.', tokens:['=','A1','+','B1','+','C1'], ablenker:['x','#','C2']},
-  gegner:['schleim','kaefer'], gegnerHP:2, tempo:52, maxGegner:5,
+  gegner:['schleim','kaefer','wurm','igel'], gegnerHP:2, tempo:52, maxGegner:8,
   npcs:[
     {name:'Oma Zelle', farbe:'#d98cb3', frage:'Wie heißt ein einzelnes Kästchen in einer Tabelle?', o:['Zelle','Spalte','Zeile'], e:'Ein einzelnes Kästchen ist eine Zelle, z. B. B4.'},
     {name:'Bauer Spaltinger', farbe:'#c98b4a', frage:'Was bedeutet die Adresse C5?', o:['Spalte C, Zeile 5','Zeile C, Spalte 5','5 Zellen in Spalte C'], e:'Erst der Buchstabe der Spalte, dann die Zahl der Zeile.'}
@@ -21,7 +21,7 @@ const WELTEN=[
   story:'In den goldenen Dünen hält jedes Sandkorn seinen festen Platz – dank der $-Zeichen. Der Dollar-Desperado hat alle Bezüge festgenagelt, sogar die Oasen.',
   farben:{boden:'#ecd590',boden2:'#e3ca80',raster:'rgba(120,80,0,.07)',hind:'kaktus',fluessig:'wasser'},
   formel:{aufgabe:'Berechne in D2 den Gesamtpreis: Preis (B2) mal Menge (C2).', tokens:['=','B2','*','C2'], ablenker:['x','B3','C1']},
-  gegner:['krabbe','schleim'], gegnerHP:2, tempo:58, maxGegner:5,
+  gegner:['krabbe','igel','wurm','skorpion'], gegnerHP:2, tempo:58, maxGegner:8,
   npcs:[
     {name:'Karawanen-Karl', farbe:'#b5651d', frage:'Welches Zeichen hält einen Zellbezug beim Kopieren fest?', o:['$','€','#'], e:'Das Dollarzeichen $ hält fest, z. B. $E$1.'},
     {name:'Oasen-Olga', farbe:'#3aa0c8', frage:'Womit multipliziert man in Excel?', o:['*','x','·'], e:'In Excel multipliziert man mit dem Sternchen *.'}
@@ -36,7 +36,7 @@ const WELTEN=[
   story:'Im Summenwald summt und brummt es. Jeder Baum zählt seine Blätter zusammen. Die Summen-Hummel Summerus will alle Ergebnisse für sich behalten.',
   farben:{boden:'#4f8a3c',boden2:'#4a8338',raster:'rgba(0,0,0,.07)',hind:'tanne',fluessig:'wasser'},
   formel:{aufgabe:'Addiere alle Zahlen von B2 bis B8.', tokens:['=','SUMME','(','B2',':','B8',')'], ablenker:[';','SUM','B9']},
-  gegner:['kaefer','fledermaus'], gegnerHP:3, tempo:60, maxGegner:6,
+  gegner:['kaefer','fledermaus','spinne','pflanze'], gegnerHP:3, tempo:60, maxGegner:9,
   npcs:[
     {name:'Förster Summwald', farbe:'#6b8e23', frage:'Was bedeutet der Doppelpunkt in B2:B8?', o:['„bis“','„und“','„geteilt durch“'], e:'B2:B8 heißt: alle Zellen von B2 bis B8.'},
     {name:'Eichhörnchen Ecki', farbe:'#c0632b', frage:'Was addiert =SUMME(B2;B6)?', o:['nur B2 und B6','B2 bis B6','gar nichts'], e:'Das Semikolon trennt einzelne Teile: nur B2 und B6.'}
@@ -51,7 +51,7 @@ const WELTEN=[
   story:'Tief unter der Erde funkeln Kristalle. Die Zählgräfin Numerella zählt jeden einzelnen davon – und bestimmt, wer hier überhaupt mitzählt.',
   farben:{boden:'#4d4760',boden2:'#47415a',raster:'rgba(255,255,255,.05)',hind:'kristall',fluessig:'tiefwasser'},
   formel:{aufgabe:'Zähle, wie oft „Ja“ in den Zellen C2 bis C9 steht.', tokens:['=','ZÄHLENWENN','(','C2:C9',';','"Ja"',')'], ablenker:['ANZAHL','Ja',',']},
-  gegner:['fledermaus','geist'], gegnerHP:3, tempo:64, maxGegner:6,
+  gegner:['fledermaus','geist','irrlicht','golem'], gegnerHP:3, tempo:64, maxGegner:9,
   npcs:[
     {name:'Bergmann Zähli', farbe:'#8a8a8a', frage:'Welche Funktion zählt nur Zellen mit Zahlen?', o:['ANZAHL','ANZAHL2','SUMME'], e:'ANZAHL zählt nur Zahlen, ANZAHL2 alle gefüllten Zellen.'},
     {name:'Kristallfee Kiki', farbe:'#b48cff', frage:'Welche Funktion zählt leere Zellen?', o:['ANZAHLLEEREZELLEN','ANZAHL','ZÄHLENWENN'], e:'ANZAHLLEEREZELLEN zählt die leeren Zellen.'}
@@ -66,7 +66,7 @@ const WELTEN=[
   story:'In den nebligen Sümpfen hängen Buchstaben an langen Ketten. Konkatenatus hat alle Wörter zusammengeklebt – ganz ohne Leerzeichen!',
   farben:{boden:'#617d4b',boden2:'#5b7646',raster:'rgba(0,0,0,.07)',hind:'schilf',fluessig:'sumpf'},
   formel:{aufgabe:'Verbinde Vorname (A2) und Nachname (B2) mit einem Leerzeichen dazwischen.', tokens:['=','A2','&','" "','&','B2'], ablenker:['+','""','"B2"']},
-  gegner:['schleim','geist'], gegnerHP:4, tempo:66, maxGegner:6,
+  gegner:['kroete','kopie','pflanze','geist','spinne'], gegnerHP:4, tempo:66, maxGegner:9,
   npcs:[
     {name:'Frosch Ferdinand', farbe:'#3e9b4f', frage:'Mit welchem Zeichen verbindet man Texte?', o:['&','+','#'], e:'Das &-Zeichen verbindet Texte: =A2&B2.'},
     {name:'Nebelhexe Nora', farbe:'#7a6b8c', frage:'A2 = „Anna“, B2 = „Berg“. Was ergibt =A2&B2?', o:['AnnaBerg','Anna Berg','Anna&Berg'], e:'Ohne Leerzeichen kleben die Texte direkt aneinander.'}
@@ -81,7 +81,7 @@ const WELTEN=[
   story:'Hoch über den Wolken thront ein Schloss voller Entscheidungen. König WENN-Dann-Sonst, ein Diener Kalkulons, hat beschlossen: WENN jemand kommt, DANN wird verloren – SONST auch.',
   farben:{boden:'#e8f0fb',boden2:'#dfe9f7',raster:'rgba(60,90,160,.07)',hind:'saeule',fluessig:'himmel'},
   formel:{aufgabe:'WENN in B2 mindestens 50 steht, DANN „bestanden“, SONST „nicht bestanden“.', tokens:['=WENN(','B2','>=','50',';','"bestanden"',';','"nicht bestanden"',')'], ablenker:['>','bestanden','IF(']},
-  gegner:['geist','fledermaus','kaefer'], gegnerHP:4, tempo:70, maxGegner:7,
+  gegner:['geist','fledermaus','wolke','irrlicht','kopie'], gegnerHP:4, tempo:70, maxGegner:10,
   npcs:[
     {name:'Hofnarr Wendolin', farbe:'#e05d9c', frage:'Was steht bei =WENN(…) an erster Stelle?', o:['die Prüfung','der Dann_Wert','der Sonst_Wert'], e:'Zuerst die Prüfung, dann Dann_Wert, dann Sonst_Wert.'},
     {name:'Wolkenwächterin Wanda', farbe:'#5b8def', frage:'„Mindestens 50“ schreibt man in Excel als …', o:['>=50','>50','=>50'], e:'Mindestens heißt: 50 zählt mit, also >=50.'}
@@ -96,7 +96,7 @@ const WELTEN=[
   story:'Am Verweis-Vulkan brodelt die Lava in sauberen Spalten. Lord Nichtgefunden bewacht den letzten Weg zu Kalkulons Rechenturm. Wer hier etwas sucht, bekommt nur eine Antwort: #NV.',
   farben:{boden:'#5c4a45',boden2:'#56443f',raster:'rgba(255,120,0,.06)',hind:'basalt',fluessig:'lava'},
   formel:{aufgabe:'Suche die Nummer aus A2 in der Liste E2:G5 und hole den Preis aus der 3. Spalte – genaue Suche!', tokens:['=SVERWEIS(','A2',';','E2:G5',';','3',';','FALSCH',')'], ablenker:['WAHR','2','E2;G5']},
-  gegner:['krabbe','fledermaus'], gegnerHP:5, tempo:74, maxGegner:7,
+  gegner:['krabbe','flamme','skorpion','fledermaus','golem'], gegnerHP:5, tempo:74, maxGegner:10,
   npcs:[
     {name:'Lavagnom Lupo', farbe:'#d9541e', frage:'In welcher Spalte der Matrix sucht SVERWEIS?', o:['in der ersten','in der letzten','in jeder'], e:'SVERWEIS sucht immer in der ersten (linken) Spalte.'},
     {name:'Archivarin Ada', farbe:'#a0522d', frage:'Was bedeutet FALSCH am Ende von SVERWEIS?', o:['genaue Übereinstimmung','ungefährer Wert','Fehler anzeigen'], e:'Mit FALSCH sucht Excel nur genaue Treffer.'}
@@ -182,26 +182,63 @@ const EXTRA={
 };
 WELTEN.forEach(w=>{ const e=EXTRA[w.name]; w.formel.tabelle=e.tabelle; w.mc=e.mc.map(([f,...o])=>({f,o})); });
 
+/* art = Aussehen und Verhalten. Reihenfolge der Liste „gegner“ je Welt: Die ersten beiden sind sofort da,
+   die anderen kommen dazu, je mehr Magiebausteine gefunden sind. */
 const GEGNER={
   schleim:{name:'#WERT!-Schleim', farbe:'#5ecb6b', dunkel:'#2f8f3b', text:'#WERT!', art:'hopsen', hp:1, tempo:1, schaden:1},
   kaefer:{name:'Makro-Käfer', farbe:'#6b5ca5', dunkel:'#3f3470', text:'MAKRO', art:'laufen', hp:1.2, tempo:0.9, schaden:1},
   fledermaus:{name:'Teilfledermaus', farbe:'#8a6bbf', dunkel:'#4a347a', text:'/0!', art:'flattern', hp:0.8, tempo:1.25, schaden:1},
   geist:{name:'Leerzellen-Geist', farbe:'#eef3fb', dunkel:'#9aa7b8', text:'leer', art:'schweben', hp:1, tempo:0.85, schaden:1},
-  krabbe:{name:'Rundungskrabbe', farbe:'#ef7b56', dunkel:'#a8452a', text:'≈', art:'seitwaerts', hp:1.4, tempo:0.95, schaden:1}
+  krabbe:{name:'Rundungskrabbe', farbe:'#ef7b56', dunkel:'#a8452a', text:'≈', art:'seitwaerts', hp:1.4, tempo:0.95, schaden:1},
+  wurm:{name:'Zeilenwurm', farbe:'#f09aa8', dunkel:'#b65a6c', text:'123', art:'wurm', hp:1, tempo:0.95, schaden:1},
+  igel:{name:'Dollar-Igel', farbe:'#c99a3a', dunkel:'#6e4a1c', text:'$', art:'sturm', hp:1.3, tempo:0.6, schaden:1},
+  skorpion:{name:'Semikolon-Skorpion', farbe:'#b5533c', dunkel:'#6d2a20', text:';', art:'skorpion', hp:1.2, tempo:0.75, schaden:1, schuss:{farbe:'#c6ff5e',pause:2.8,weit:220}},
+  spinne:{name:'Bezugsspinne', farbe:'#4b4a66', dunkel:'#22223a', text:'#BEZUG!', art:'spinne', hp:0.9, tempo:1.1, schaden:1},
+  pflanze:{name:'Klammerpflanze', farbe:'#d8436b', dunkel:'#2f7d3a', text:'( )', art:'pflanze', hp:1.3, tempo:0, schaden:1, schuss:{farbe:'#ffb3d1',pause:2.3,weit:240}},
+  irrlicht:{name:'Zirkel-Irrlicht', farbe:'#7ad7ff', dunkel:'#2b6fb0', text:'↻', art:'kreisen', hp:0.8, tempo:1.35, schaden:1},
+  golem:{name:'Rauten-Golem', farbe:'#8f9bab', dunkel:'#4f5b6b', text:'####', art:'golem', hp:2.4, tempo:0.55, schaden:2},
+  kroete:{name:'Zeilensprung-Kröte', farbe:'#7fae3c', dunkel:'#466a1c', text:'↵', art:'springen', hp:1.1, tempo:1, schaden:1},
+  kopie:{name:'Kopierschleim', farbe:'#ff8fc0', dunkel:'#b83f7c', text:'STRG+C', art:'hopsen', hp:1, tempo:1, schaden:1, teilt:true},
+  wolke:{name:'Textwolke', farbe:'#ffffff', dunkel:'#8fa6c8', text:'"abc"', art:'wolke', hp:1, tempo:0.9, schaden:1, schuss:{farbe:'#ffe066',pause:2.6,weit:230}},
+  flamme:{name:'#NAME?-Flamme', farbe:'#ff8a2b', dunkel:'#c92a2a', text:'#NAME?', art:'flackern', hp:1, tempo:1.1, schaden:1}
 };
 
-const WAFFEN=[
-  {name:'Holzschwert', schaden:1, reichweite:26, farbe:'#b07a3c'},
-  {name:'Eisenschwert', schaden:2, reichweite:30, farbe:'#c8d2dc'},
-  {name:'Kristallschwert', schaden:3, reichweite:33, farbe:'#8ff0e2'},
-  {name:'Formel-Klinge', schaden:4, reichweite:36, farbe:'#ffd23f'}
+/* Nahkampf: Schwert = ausgewogen, Axt = viel Schaden und kurz, Speer = weniger Schaden und lang */
+const WAFFENARTEN={
+  s:{name:'Schwert', was:'ausgewogen', cool:0.32, breite:30, stufen:[
+    {name:'Holzschwert', schaden:1, reichweite:26, farbe:'#b07a3c'},
+    {name:'Eisenschwert', schaden:2, reichweite:30, farbe:'#c8d2dc'},
+    {name:'Kristallschwert', schaden:3, reichweite:33, farbe:'#8ff0e2'},
+    {name:'Formel-Klinge', schaden:4, reichweite:36, farbe:'#ffd23f'}]},
+  a:{name:'Axt', was:'viel Schaden, kurze Reichweite', cool:0.4, breite:42, stufen:[null,
+    {name:'Eisenaxt', schaden:3, reichweite:21, farbe:'#c8d2dc'},
+    {name:'Kristallaxt', schaden:4.5, reichweite:23, farbe:'#8ff0e2'},
+    {name:'Formel-Axt', schaden:6, reichweite:25, farbe:'#ffd23f'}]},
+  p:{name:'Speer', was:'weniger Schaden, große Reichweite', cool:0.34, breite:24, stufen:[null,
+    {name:'Eisenspeer', schaden:1.5, reichweite:50, farbe:'#c8d2dc'},
+    {name:'Kristallspeer', schaden:2.5, reichweite:55, farbe:'#8ff0e2'},
+    {name:'Formel-Speer', schaden:3.5, reichweite:60, farbe:'#ffd23f'}]}
+};
+/* Fernkampf (Taste F): felder = Reichweite in Spielfeldern */
+const FERNKAMPF=[
+  {name:'Bogen', icon:'🏹', kurz:'Bogen', schaden:1, felder:3, cool:1.1},
+  {name:'Feuerball', icon:'🔥', kurz:'Feuer', schaden:2, felder:4, cool:1.65, farben:['#fff3bf','#ff9f1c','#e8394a']},
+  {name:'Feuerball II', icon:'🔥', kurz:'Feuer', schaden:3, felder:5, cool:1.65, farben:['#ffffff','#ffd43b','#ff6b00']},
+  {name:'Feuerball III', icon:'🔥', kurz:'Feuer', schaden:4, felder:6, cool:1.65, farben:['#ffffff','#74c0fc','#1c6fe0']},
+  {name:'Feuerball IV', icon:'🔥', kurz:'Feuer', schaden:5, felder:7, cool:1.65, farben:['#ffffff','#d0a2ff','#8a3ffc']}
 ];
-
+const RUNDUM_COOL=5;
+/* preise: ein Wert je Stufe. feld = Name im Spielstand */
 const SHOP=[
-  {id:'leben', name:'Extraleben', icon:'💚', preis:40, text:'+1 Leben'},
-  {id:'herz', name:'Herzcontainer', icon:'❤️', preis:30, text:'+1 Herz Maximum'},
-  {id:'waffe', name:'Stärkere Waffe', icon:'⚔️', preis:50, text:'nächste Schwertstufe'},
-  {id:'rolle', name:'Hinweis-Schriftrolle', icon:'📜', preis:15, text:'zeigt im nächsten Bosskampf die Position eines Bausteins'}
+  {gruppe:'⚔️ Waffen', id:'s', feld:'waffe', preise:[50,75,100]},
+  {gruppe:'⚔️ Waffen', id:'a', feld:'axt', preise:[60,80,105]},
+  {gruppe:'⚔️ Waffen', id:'p', feld:'speer', preise:[60,80,105]},
+  {gruppe:'🎯 Schießen und Können', id:'fern', feld:'fern', preise:[55,70,90,110]},
+  {gruppe:'🎯 Schießen und Können', id:'rundum', feld:'rundum', preise:[85], name:'Rundumschlag', icon:'🌀', text:'WiKi dreht sich einmal und trifft alle Gegner ringsum. Taste R, lädt 5 Sekunden.'},
+  {gruppe:'🎯 Schießen und Können', id:'wasser', feld:'wasser', preise:[75], name:'Wasserläufer', icon:'🌊', text:'Damit läufst du über Wasser, Sumpf, Lava und Himmel.'},
+  {gruppe:'🎒 Vorräte', id:'leben', name:'Extraleben', icon:'💚', preis:40, text:'+1 Leben'},
+  {gruppe:'🎒 Vorräte', id:'herz', name:'Herzcontainer', icon:'❤️', preis:30, text:'+1 Herz Maximum'},
+  {gruppe:'🎒 Vorräte', id:'rolle', name:'Hinweis-Schriftrolle', icon:'📜', preis:15, text:'zeigt im nächsten Bosskampf die Position eines Bausteins'}
 ];
 
 const RUESTUNG=[

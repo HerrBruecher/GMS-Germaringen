@@ -57,13 +57,16 @@
     .knoepfe{display:block;margin:0}
     .knoepfe button,.knoepfe .tonknopf{position:fixed;z-index:5;width:98px;max-width:none;min-height:0;height:92px;padding:0;font-size:1.05rem;border-radius:16px}
     .knoepfe .lang{display:block;font-size:.85rem}
-    #kAngriff{right:calc(8px + env(safe-area-inset-right,0px));bottom:14vh;height:124px;font-size:1.6rem;background:rgba(255,255,255,.22)} #kFeuer{right:calc(8px + env(safe-area-inset-right,0px));bottom:calc(14vh + 136px);font-size:1.4rem}
+    .knoepfe #kAngriff,.knoepfe #kFeuer,.knoepfe #kRundum{right:calc(6px + env(safe-area-inset-right,0px));width:104px}
+    .knoepfe #kAngriff{bottom:10vh;height:140px;font-size:1.9rem;background:rgba(255,255,255,.22)} #kFeuer{bottom:calc(10vh + 156px);font-size:1.6rem} #kRundum{bottom:calc(10vh + 264px);font-size:1.6rem}
+    /* unsichtbar größere Trefferfläche rund um jeden Knopf */
+    .knoepfe button::after{content:'';position:absolute;inset:-8px -14px} .knoepfe #kAngriff::after{inset:-8px -14px -10vh -20px}
     #kInv{left:calc(8px + env(safe-area-inset-left,0px));bottom:14vh} #kKarte{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 104px)}
     .knoepfe .tonknopf{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 208px);height:52px}
   }
   @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
     main:has(.knoepfe){--reserve:62px;padding-top:6px;padding-bottom:6px}
-    .knoepfe button,#kAngriff,#kFeuer{height:80px} #kAngriff,#kInv{bottom:8vh} #kFeuer,#kKarte{bottom:calc(8vh + 90px)} .knoepfe .tonknopf{height:38px;bottom:calc(8vh + 180px)}
+    .knoepfe button,.knoepfe #kAngriff,.knoepfe #kFeuer,.knoepfe #kRundum{height:72px} .knoepfe #kAngriff,#kInv{bottom:6vh} .knoepfe #kFeuer,#kKarte{bottom:calc(6vh + 82px)} .knoepfe #kRundum{bottom:calc(6vh + 164px)} .knoepfe .tonknopf{height:38px;bottom:calc(8vh + 180px)}
   }
   @media (max-height:820px) and (min-width:900px){ .arena canvas{width:165px} .kampf .blase{margin-bottom:6px} .modus{padding:8px 14px} .titel canvas{width:110px} }
   .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,16,28,.7);padding:12px;overflow:auto}
@@ -131,7 +134,22 @@
   .mangafuss{display:flex;gap:8px;align-items:center;margin-top:10px}
   .mangafuss span{font-weight:700;color:#5b6577;white-space:nowrap}
   .mangafuss .btn{margin:0}
-  .shop{display:grid;gap:8px;margin:10px 0}
+  .shoptitel{margin:14px 0 6px;font-size:1.05rem}
+  .shop{display:grid;gap:8px;margin:0 0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+  .wbild{width:1.5em;height:1.5em;vertical-align:-.4em}
+  .shop .ic{flex:none;width:1.4em;text-align:center} .shop .wbild{width:1.35em;height:1.35em;vertical-align:middle}
+  .overlay .box.breit{max-width:760px}
+  @media (min-width:640px){ .box.breit .inv{grid-template-columns:1fr 1fr 1fr} }
+  .invfuss{position:sticky;bottom:-18px;background:#fff;display:flex;gap:10px;padding:2px 0 14px;margin-bottom:-14px} .invfuss .btn{margin-top:6px}
+  #kAngriff .wbild{width:1.7em;height:1.7em}
+  .waffenwahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px;margin-bottom:12px}
+  .waffenwahl button{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--rand);border-radius:12px;background:#fff;padding:7px 9px;font:inherit;color:var(--text);cursor:pointer;min-height:58px}
+  .waffenwahl button.an{border-color:var(--gruen);background:var(--gruen-hell)} .waffenwahl button:disabled{opacity:.5;cursor:default}
+  .waffenwahl .wbild{width:36px;height:36px;flex:none} .waffenwahl small{display:block;color:var(--muted)}
+  .tasten{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:12px} .tasten th{text-align:left;color:var(--muted);font-weight:600} .tasten td,.tasten th{padding:4px 6px;border-bottom:1px solid var(--rand)}
+  kbd{background:#f1f3f6;border:1px solid #c8ced6;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font:700 .85rem Consolas,monospace;white-space:nowrap}
+  .knoepfe button.laedt{opacity:.45}
+  @media (max-width:560px){ kbd{white-space:normal} .tasten{font-size:.82rem} }
   .shop .ware{display:flex;align-items:center;gap:12px;border:2px solid var(--rand);border-radius:12px;padding:10px 12px}
   .shop .ware .ic{font-size:1.8rem}
   .shop .ware .btn{width:auto;margin:0 0 0 auto;padding:10px 14px;font-size:.95rem;white-space:nowrap}
