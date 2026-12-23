@@ -79,6 +79,9 @@ const komma=z=>String(z).replace('.',',');
 function schadenNehmen(d,mitRuestung=true){ const sch=mitRuestung?RUESTUNG[SP.ruestung].schutz:0; SP.schadenRest=(SP.schadenRest||0)+d*(1-sch); const voll=Math.floor(SP.schadenRest+1e-9); SP.schadenRest-=voll; SP.hp-=voll; return voll; }
 
 /* ---------- Steuerung: Übersicht für das Inventar ---------- */
+const farbZahl=(m=>f=>m[f]??=f[0]==='#'?[1,3,5].map(i=>parseInt(f.length===4?f[(i+1)/2]+f[(i+1)/2]:f.slice(i,i+2),16)/255):(f.match(/[\d.]+/g)||[255,255,255]).slice(0,3).map(z=>z/255))({});
+function grafikWahl(){ return `<div class="grafikwahl"><span>🖥️ Grafik</span>${GRAFIK.namen.map((n,i)=>`<button data-g="${i}" class="${GRAFIK.stufe===i?'an':''}">${n}</button>`).join('')}</div>`; }
+function grafikKnoepfe(){ document.querySelectorAll('.grafikwahl button').forEach(b=>b.onclick=()=>{ GRAFIK.stufe=+b.dataset.g; document.querySelectorAll('.grafikwahl button').forEach(x=>x.classList.toggle('an',x===b)); sfx('npc'); grafikVorladen(); if(laufend) laufend.grafikAnwenden(); }); }
 function tastenHTML(){
   const f=FERNKAMPF[SP.fern], z=[['👆 auf dem Spielfeld ziehen','Pfeiltasten / W A S D','laufen'],[waffenBild(SP.hand,SP[WFELD[SP.hand]])+' antippen','Leertaste','mit der Waffe zuschlagen, Bewohner ansprechen'],[f.icon+' antippen','F',f.name+(SP.fern?' werfen':': Pfeil schießen')],
     ...(SP.rundum?[['🌀 antippen','R','Rundumschlag (alle 5 Sekunden)']]:[]),...(meineWaffen().length>1?[['hier im Inventar','Q','Waffe wechseln']]:[]),['🗺️ antippen','M','große Karte'],['🎒 antippen','I','Inventar']];
@@ -133,12 +136,14 @@ function titel(){
     <h2>WiKi Quest</h2>
     <div class="unter">Das Reich der Formeln</div>
     <p style="max-width:520px;margin:0 auto 14px">Der böse Lord Kalkulon hat WiKis Kind Info entführt! Kämpfe dich mit WiKi durch sieben fantastische Länder, sammle Magiebausteine und besiege Kalkulons Wächter mit der Macht der Formeln.</p>
+    ${grafikWahl()}
     <button class="btn" id="neu">⚔️ Neues Spiel</button>
     <button class="btn zweit" id="tut">📖 Tutorial ansehen</button>
     <div class="codezeile"><input id="codein" placeholder="WQ-XXXX-XXXX-XX" maxlength="17" autocomplete="off" spellcheck="false"><button class="btn gold" id="codeok">Code laden</button></div>
     <div id="codemeld" class="klein" style="color:#ffd9d9;min-height:20px;margin-top:6px"></div>
     <p class="klein" style="color:#cfe;margin-top:8px">Es wird nichts gespeichert. Merk dir nach jedem Level deinen Code!</p>
   </div>`;
+  grafikKnoepfe(); grafikVorladen();
   document.getElementById('titelwiki').getContext('2d').drawImage(SPRITES.froh,0,0);
   document.getElementById('neu').onclick=()=>{ zeigeOverlay(`<h3>Tutorial?</h3><p>Möchtest du vor dem ersten Level kurz lernen, wie das Spiel funktioniert?</p><button class="btn" id="mitTut">Ja, Tutorial zeigen</button><button class="btn zweit" id="ohneTut">Überspringen, direkt los!</button>`);
     document.getElementById('mitTut').onclick=()=>{ schliesseOverlay(); SP=neuerSpielstand(0); zwischensequenz('prolog',()=>tutorial(0,true)); };
@@ -455,13 +460,14 @@ function welt(){
       <p style="margin:0 0 4px"><b>Waffe wechseln</b></p>
       <div class="waffenwahl">${['s','a','p'].map(a=>{ const w=waffeVon(a), A=WAFFENARTEN[a]; return `<button data-w="${a}" class="${SP.hand===a?'an':''}" ${w?'':'disabled'}>${waffenBild(a,SP[WFELD[a]])}<span><b>${w?w.name:A.name}</b><small>${w?`Schaden ${komma(w.schaden)} · ${w.reichweite<26?'kurz':w.reichweite<45?'mittel':'lang'}${SP.hand===a?' · in der Hand':''}`:'noch nicht gefunden'}</small></span></button>`; }).join('')}</div>
       ${tastenHTML()}
+      ${grafikWahl()}
       <p><b>✨ Magiebausteine (${SP.tokens.length}/${n})</b><br><span class="klein">Zauber gegen ${esc(L.boss.name)}: ${esc(L.formel.aufgabe)}</span></p>
       <div class="slots">${SP.tokens.map(t=>`<span class="slot voll">${esc(t.text)}</span>`).join('')}${Array(n-SP.tokens.length).fill('<span class="slot">?</span>').join('')}</div>
       <p class="klein">Die Bausteine sind in der Reihenfolge, in der du sie gefunden hast. Die richtige Reihenfolge musst du im Bosskampf selbst finden.</p>
       ${SP.code?`<p class="klein">Code für dieses Level: <code>${SP.code}</code></p>`:''}
       <div class="invfuss"><button class="btn" id="invzu">Weiterspielen</button><button class="btn zweit" id="invtitel">Zum Startbildschirm</button></div>`);
     document.querySelectorAll('.waffenwahl button').forEach(b=>b.onclick=()=>{ const o=document.getElementById('obox').scrollTop; waffeWechseln(b.dataset.w); inventar(); document.getElementById('obox').scrollTop=o; });
-    document.getElementById('obox').classList.add('breit');
+    document.getElementById('obox').classList.add('breit'); grafikKnoepfe();
     document.getElementById('invzu').onclick=()=>{ schliesseOverlay(); pause=false; };
     document.getElementById('invtitel').onclick=()=>{ if(confirm('Wirklich zum Startbildschirm? Der Fortschritt in diesem Level geht verloren.')) titel(); };
   }
@@ -810,12 +816,82 @@ function welt(){
     // Feuerball-Ladeanzeige
     const lade=(icon,farbe,fb)=>{ c.fillStyle=farbe; c.beginPath(); c.moveTo(x+8,15); c.arc(x+8,15,9,-Math.PI/2,-Math.PI/2+Math.PI*2*(1-fb)); c.fill(); c.fillStyle=fb>0?'#555':'#fff'; c.font='10px system-ui'; c.textAlign='center'; c.fillText(icon,x+8,16); c.textAlign='left'; x+=24; };
     lade(FERNKAMPF[SP.fern].icon,'#ff9f1c',Math.max(0,pl.feuerCool)/FERNKAMPF[SP.fern].cool); if(SP.rundum) lade('🌀','#8ff0e2',Math.max(0,pl.rundCool)/RUNDUM_COOL);
-    c.textAlign='right'; c.fillStyle='#9fb0c8'; c.font='bold 11px system-ui'; if(x<VW-150) c.fillText('Level '+(SP.level+1)+': '+L.name,VW-8,15);
+    c.textAlign='right'; c.fillStyle='#9fb0c8'; c.font='bold 11px system-ui'; for(const n of ['Level '+(SP.level+1)+': '+L.name,'Level '+(SP.level+1)]) if(x+c.measureText(n).width+14<VW){ c.fillText(n,VW-8,15); break; }
   }
 
   let kamX=0, kamY=0;
+  /* --- Grafikstufen Mittel und Hoch: Welt zeichnet der Maler (WebGL), darüber liegen Schrift und Anzeigen --- */
+  let maler=null, malerLeinwand=null, langsam=0, bilderZahl=0;
+  function malerWeg(){ if(maler){ maler.weg(); maler=null; } if(malerLeinwand){ malerLeinwand.remove(); malerLeinwand=null; } cv.width=VW; cv.height=VH; cv.classList.remove('oben'); c.imageSmoothingEnabled=false; }
+  async function grafikAnwenden(){
+    if(!GRAFIK.stufe){ malerWeg(); return; } if(maler) return;
+    const g=document.createElement('canvas'); g.id='gl'; g.className='gl'; malerLeinwand=g;
+    try{ const m=await malerBauen(g,VW,VH,L.farben.hind,L.farben.fluessig,M); if(!aktiv||malerLeinwand!==g||!GRAFIK.stufe){ m.weg(); return; }
+      const breit=cv.getBoundingClientRect().width*(window.devicePixelRatio||1), k=Math.max(1,Math.min(2,Math.round(breit/m.W))); g.width=m.W*k; g.height=m.H*k; document.getElementById('buehne').prepend(g); maler=m; cv.width=VW*2; cv.height=VH*2; cv.classList.add('oben'); bilderZahl=0; langsam=0; }
+    catch(e){ console.warn('Grafik:',e.message); if(aktiv){ malerWeg(); GRAFIK.stufe=0; GRAFIK.kaputt=true; toast('Dieses Gerät kann die bessere Grafik nicht anzeigen. Es geht mit „Niedrig“ weiter.',4); } }
+  }
+  const LICHT={kristall:[[.7,.45,1],[.35,.7,1],[1,.45,.8],[.4,1,.9]]};
+  const jitter=(i,k)=>((i*(k?7919:104729)+13)%11)-5;
+  function zeichneMaler(){
+    const m=maler, Q=L.farben.hind, st=STIMMUNG[Q]; m.neu(kamX,kamY,zeit,GRAFIK.stufe); m.held(pl.x,pl.y+11);
+    const z=[], x0=Math.floor(kamX/T)-2, y0=Math.floor(kamY/T)-1, x1=x0+Math.ceil(VW/T)+4, y1=y0+Math.ceil(VH/T)+4;
+    for(let ty=y0;ty<=y1;ty++)for(let tx=x0;tx<=x1;tx++){ if(tx<0||ty<0||tx>=M.W||ty>=M.H) continue; const i=ty*M.W+tx, v=M.t[i], a=M.varianten[i], x=(tx+.5)*T, y=(ty+.5)*T;
+      if(v===1){ const X=x+jitter(i,0)*.5, Y=y+9+jitter(i,1)*.35; z.push([Y,()=>m.sprite('h_'+Q,a,X,Y,{sicht:-1,flip:i%2===0&&Q!=='saeule'})]);
+        if(Q==='kristall') m.licht(X,Y,26,95,LICHT.kristall[a],1.25); else if(Q==='basalt'&&a%2===0) m.licht(X,Y,20,70,[1,.45,.12],.6); else if(Q==='tanne'&&a===2) m.licht(X,Y,8,62,[.3,.9,1],.7); else if(Q==='saeule'&&a===3) m.licht(X,Y,40,85,[1,.85,.5],.55); else if(Q==='schilf'&&a===2) m.licht(X,Y,8,60,[.95,.9,.3],.5); }
+      else if(v===0&&M.deko[i]){ const X=x+jitter(i,0), Y=y+6+jitter(i,1); z.push([Y-6,()=>m.sprite('d_'+Q,(M.deko[i]-1)*2+a%2,X,Y,{schatten:.45,wurf:0})]); }
+      else if(v===2&&L.farben.fluessig==='lava'&&(tx+ty*3)%5===0) m.licht(x,y,10,105,[1,.42,.12],.5); }
+    { const o=alleDa(), y=portal.y+20; z.push([y-16,()=>{ m.sprite(o?'portal_auf':'portal_zu',0,portal.x,y); if(o) for(let k=0;k<14;k++){ const a=zeit*2.4+k*.45, r=16-((zeit*9+k*1.2)%16); m.punkt(portal.x+Math.cos(a)*r,y,[.75,.55,1],2.4,1,21+Math.sin(a)*r*1.1); } }]); if(o) m.licht(portal.x,portal.y+30,20,170,[.62,.35,1],1.5); }
+    for(const it of items){ const h=5+Math.sin(it.t*4)*3, y=it.y+9; if(it.art!=='token'&&it.t>20&&Math.floor(it.t*8)%2) continue;
+      z.push([y,()=>{ if(it.art==='token'){ m.sprite('token',0,it.x,y,{h}); m.licht(it.x,y,20,90,[.7,.45,1],1); }
+        else if(it.art==='coin') m.sprite('muenze',it.t*10,it.x,y,{h,gross:it.wert>1?1.35:1}); else if(it.art==='herz') m.sprite('herz',0,it.x,y,{h});
+        else if(it.art==='leben'){ m.sprite('w_su',zeit*4,it.x,y,{h,gross:.7}); m.licht(it.x,y,16,60,[.4,1,.6],.9); }
+        else { m.licht(it.x,y,18,70,[1,.85,.4],.9); if(it.art==='ruestung') m.sprite('i_ruest'+Math.min(3,SP.ruestung+1),0,it.x,y+10,{h}); else if(it.art==='schuhe') m.sprite('i_schuh'+Math.min(2,SP.schuhe+1),0,it.x,y,{h}); else m.sprite(it.typ+Math.min(3,SP[WFELD[it.typ]]+1),0,it.x-10,y,{h:h+2,dreh:-Math.PI/4}); } }]); }
+    npcs.forEach((n,i)=>{ const y=n.y+12; z.push([y,()=>{ m.sprite('npc'+(SP.level*2+i),zeit*3+i,n.x,y,{flip:pl.x<n.x}); if((SP.level*2+i)%3===0) m.licht(n.x+(pl.x<n.x?-13:13),y+4,34,80,[1,.85,.4],.8); }]); });
+    for(const g of gegner){ const G=g.g, A=G.art, y=g.y+11, bl=g.inv>0&&!g.tot?Math.max(0,Math.min(1,g.inv*3.2)):0, fl=pl.x<g.x, gr=g.gr/(A==='golem'?1.4:1), o={flip:fl,blitz:bl,gross:gr};
+      if(g.gold){ o.farbe=[1.35,1.15,.5]; o.leucht=.12; m.licht(g.x,y,16,75,[1,.8,.3],.9); }
+      let name=g.typ, f=g.t*({flattern:15,golem:5,schweben:6,kreisen:9,flackern:12,wolke:5,laufen:12,seitwaerts:11,spinne:14}[A]||9);
+      if(A==='sturm'){ if(g.rollt>0){ name='igel_rollt'; f=g.t*22; } else if(g.lauert>0){ name='igel_lauert'; o.leucht=.1+.1*Math.sin(zeit*40); } }
+      else if(A==='springen'&&g.sprung>.12){ name='kroete_sprung'; f=g.sprung>.55?1:0; o.h=g.sprung*15; }
+      else if(A==='pflanze'&&g.cd<.4) name='pflanze_auf'; else if(A==='wolke'&&g.cd<.5) name='wolke_zorn';
+      else if(A==='flackern') o.sicht=g.sicht??1; else if(A==='schweben') o.sicht=.86;
+      if(A==='spinne'&&Math.sin(g.t*3.2)<=.1) f=0;
+      if(A==='kreisen') m.licht(g.x,y,20,95,[.35,.75,1],1.1); if(A==='flackern') m.licht(g.x,y,18,110,[1,.5,.15],1.3*(g.sicht??1)); if(A==='skorpion') m.licht(g.x+(fl?8:-8),y,34,45,[.7,1,.25],.6);
+      z.push([y,()=>{ if(A==='wurm') for(let k=3;k>=1;k--) if(g.spur.length){ const p=g.spur[Math.min(g.spur.length-1,k*7)]; m.sprite('wurmteil',k-1,p.x,p.y+11,{blitz:bl,gross:gr,basis:y-p.y-11,farbe:o.farbe}); } m.sprite(name,f,g.x,y,o); }]); }
+    // WiKi
+    { const y=pl.y+11, w=aktWaffe(), wn=w.art+SP[WFELD[w.art]], lauf=Math.hypot((keys.r?1:0)-(keys.l?1:0),(keys.d?1:0)-(keys.u?1:0))>0||joy, blink=pl.inv>0&&pl.inv<50&&Math.floor(zeit*12)%2===0;
+      let r=pl.dir.y<0?'h':pl.dir.y>0?'u':'s', fl=pl.dir.x<0; if(pl.rund>0) [r,fl]=[['s',false],['u',false],['s',true],['h',false]][Math.floor((1-pl.rund/.42)*8)%4];
+      const art=pl.autsch>0?'a':lauf?'l':'s', f=lauf?pl.anim*11:zeit*4, bo=[]; bo.push(()=>{ const o={flip:fl,schatten:pl.nass?.5:1}; if(art==='s'&&r!=='h'&&zeit%3.4<.12) m.sprite('w_z'+r,0,pl.x,y,o); else m.sprite('w_'+art+r,f,pl.x,y,o); const u={flip:fl,schatten:0,wurf:0}, k=art==='l'?'l':'s'; if(SP.schuhe) m.sprite('f'+SP.schuhe+'_'+k+r,f,pl.x,y,u); if(SP.ruestung) m.sprite('r'+SP.ruestung+'_'+k+r,f,pl.x,y,u); });
+      const wa=(a,dx,dy,h,gross=1)=>m.sprite(wn,0,pl.x+dx,y+dy,{dreh:a,h,schatten:0,gross,basis:-dy});
+      let vorn=true, W_; const basis=Math.atan2(pl.dir.y,pl.dir.x);
+      if(pl.rund>0){ const a=basis+(1-pl.rund/.42)*Math.PI*2; W_=()=>wa(a,Math.cos(a)*9,Math.sin(a)*7,12); vorn=Math.sin(a)>-.2; }
+      else if(pl.schlag>0){ const t=1-pl.schlag/.22; if(w.art==='p'){ const s=Math.sin(t*Math.PI)*18-14; W_=()=>wa(basis,Math.cos(basis)*(s+6),Math.sin(basis)*(s+6),12); vorn=pl.dir.y>=0; } else { const q=w.art==='a'?1.6:1.2, a=basis-q+t*q*2; W_=()=>wa(a,Math.cos(a)*7,Math.sin(a)*6,12); vorn=Math.sin(a)>-.3; } }
+      else { const s=fl?-1:1; if(r==='s'){ W_=()=>wa(-Math.PI/2+s*.5,s*4,2,9,.8); } else { W_=()=>wa(-Math.PI/2+(r==='u'?-.35:.35),r==='u'?-15:15,1,8,.8); vorn=r==='u'; } }
+      if(!blink) z.push([y,()=>{ if(!vorn) W_(); bo[0](); if(vorn) W_(); }]);
+      m.licht(pl.x+4,y+6,42,165,[1,.84,.52],st.licht); }
+    if(tier){ const t=tier, y=t.y+9, an=t.angriff>0; z.push([y,()=>{ let n=t.id+(t.lauf?'_l':''), f=t.lauf?t.anim*13:zeit*4, h=0, x=t.x; if(an){ n=t.id+'_a'; f=t.kampf==='stampfen'?(1-t.angriff/.45)*4:0; if(t.kampf==='beissen'||t.kampf==='kratzen') x+=t.seite*6; }
+        if(an&&t.kampf==='zunge'&&t.opfer){ const q=Math.sin(Math.min(1,1-t.angriff/.25)*Math.PI), dx=(t.opfer.x-t.x)*q, dy=(t.opfer.y-t.y)*q, n2=Math.ceil(Math.hypot(dx,dy)/3); for(let k=0;k<=n2;k++) m.punkt(t.x+t.seite*7+dx*k/n2,y+dy*k/n2,[1,.35,.5],k===n2?7:3.4,0,9); }
+        m.sprite(n,f,x,y,{flip:t.seite<0,h}); }]); }
+    z.sort((a,b)=>a[0]-b[0]); for(const o of z) o[1]();
+    for(const s of feindSchuesse){ const f=farbZahl(s.farbe); m.sprite('ball',0,s.x,s.y+10,{h:12,gross:.85,farbe:f,schatten:.5,wurf:0}); m.licht(s.x,s.y+10,12,60,f,.9); }
+    for(const gs of geschosse){ if(!gs.f.farben) m.sprite('pfeil',0,gs.x,gs.y+10,{h:12,dreh:Math.atan2(gs.vy,gs.vx),schatten:.4}); else { const [a,b,e]=gs.f.farben.map(farbZahl), r=1.1+SP.fern*.14+Math.sin(gs.t*30)*.12; m.sprite('ball',0,gs.x,gs.y+10,{h:12,gross:r*1.5,farbe:e,sicht:.55,wurf:0}); m.sprite('ball',0,gs.x,gs.y+10.1,{h:12,gross:r*1.1,farbe:b,schatten:0,wurf:0}); m.sprite('ball',0,gs.x,gs.y+10.2,{h:12,gross:r*.6,farbe:a,schatten:0,wurf:0}); m.licht(gs.x,gs.y+8,14,150+SP.fern*15,b,2); } }
+    for(const q of partikel){ const f=farbZahl(q.c); m.punkt(q.x,q.y+4,f,q.l>.3?3:2,.75,4,Math.min(1,q.l*3)); }
+    for(const a of ambient){ const g=.5+.5*Math.sin(a.p*3), al=Math.min(1,a.l)*(.35+.65*g); m.punkt(a.x+kamX,a.y+kamY,st.punkt,a.s>1.1?2.6:1.8,1,0,al); if(Q==='tanne'&&a.s>1.15) m.licht(a.x+kamX,a.y+kamY,6,42,st.punkt,.5*al); }
+    m.fertig();
+    /* Darüber: Schrift und Balken */
+    c.setTransform(2,0,0,2,0,0); c.clearRect(0,0,VW,VH); c.textAlign='center'; c.textBaseline='middle';
+    const schrift=(t,x,y,f='#fff',g=9)=>{ c.font='bold '+g+'px system-ui'; c.lineWidth=3; c.lineJoin='round'; c.strokeStyle='rgba(8,6,20,.85)'; c.strokeText(t,x,y); c.fillStyle=f; c.fillText(t,x,y); };
+    if(pl.schlag>0&&aktWaffe().art!=='p'||pl.rund>0){ const w=aktWaffe(), x=pl.x-kamX, y=pl.y-kamY, ru=pl.rund>0, t=ru?1-pl.rund/.42:1-pl.schlag/.22, q=w.art==='a'?1.6:1.2, b=Math.atan2(pl.dir.y,pl.dir.x), a=ru?b+t*Math.PI*2:b-q+t*q*2, r=w.reichweite+(ru?20:12), len=ru?Math.min(t*Math.PI*2,3.4):t*q*2; for(let k=0;k<7;k++){ const u=k/7; c.strokeStyle=`rgba(${ru?'150,245,230':'255,250,225'},${(1-u)*.5})`; c.lineWidth=(1-u)*11; c.beginPath(); c.ellipse(x,y,r-5,(r-5)*.86,0,a-len*(u+1/7),a-len*u); c.stroke(); } }
+    if(tier&&tier.angriff>0&&tier.kampf==='stampfen'){ const f=1-tier.angriff/.45; if(f>.45){ c.strokeStyle='rgba(255,235,200,'+(1.5-f*1.5)+')'; c.lineWidth=4; c.beginPath(); c.ellipse(tier.x-kamX,tier.y+9-kamY,(f-.4)*tier.weite*1.7,(f-.4)*tier.weite*1.1,0,0,Math.PI*2); c.stroke(); } }
+    if(pl.nass){ c.lineWidth=1.5; for(let k=0;k<2;k++){ const r=(zeit*1.4+k*.5)%1; c.strokeStyle='rgba(255,255,255,'+(.8-r*.8)+')'; c.beginPath(); c.ellipse(pl.x-kamX,pl.y+12-kamY,10+r*14,4+r*5,0,0,Math.PI*2); c.stroke(); } }
+    for(const g of gegner){ const x=g.x-kamX, y=g.y-kamY; if(x<-40||y<0||x>VW+40||y>VH+40) continue; if(!(g.rollt>0)) schrift(g.g.text,x,y+19,'#ffe9c4',7.5); if(g.hp<g.maxhp){ const h=(g.g.art==='golem'?34:27)*(g.gold?1.2:1); c.fillStyle='rgba(8,6,20,.85)'; c.fillRect(x-14,y-h-1,28,5); c.fillStyle='#ff4d5e'; c.fillRect(x-13,y-h,26*Math.max(0,g.hp/g.maxhp),3); } if(g.lauert>0) schrift('!',x,y-30,'#ff4d5e',18); }
+    for(const it of items) if(it.art==='token') schrift(it.text,it.x-kamX,it.y-13-kamY-Math.sin(it.t*4)*3,'#fff',10);
+    for(const n of npcs){ const x=n.x-kamX, y=n.y-kamY; schrift(n.name,x,y+22); if(!n.fertig){ schrift('!',x,y-48+Math.sin(zeit*4)*2,'#ffd23f',22); if(Math.hypot(n.x-pl.x,n.y-pl.y)<46){ c.fillStyle='rgba(255,255,255,.95)'; rundRect(c,x-72,y-84,144,20,6); c.fill(); c.fillStyle='#217346'; c.font='bold 10px system-ui'; c.fillText('Leertaste / Waffe: Sprechen',x,y-74); } } }
+    if(alleDa()) schrift('BOSS',portal.x-kamX,portal.y-46-kamY,'#e0ccff',12);
+  }
   function zeichne(){
     kamX=Math.max(0,Math.min(M.W*T-VW,pl.x-VW/2)); kamY=Math.max(-HUDH,Math.min(M.H*T-VH,pl.y-(VH+HUDH)/2));
+    if(maler&&maler.tot){ malerWeg(); if(++GRAFIK.verlust>3) GRAFIK.stufe=0; else setTimeout(()=>{ if(aktiv) grafikAnwenden(); },300); }
+    if(maler) zeichneMaler(); else {
     const x0=Math.floor(kamX/T), y0=Math.floor(kamY/T);
     for(let ty=y0;ty<=y0+Math.ceil(VH/T)+1;ty++)for(let tx=x0;tx<=x0+Math.ceil(VW/T)+1;tx++){
       if(tx<0||ty<0||tx>=M.W||ty>=M.H) continue;
@@ -837,6 +913,7 @@ function welt(){
       gr.addColorStop(0,'rgba(10,6,25,0)'); gr.addColorStop(1,'rgba(10,6,25,.72)'); c.fillStyle=gr; c.fillRect(0,0,VW,VH);
     } else if(L.farben.hind==='basalt'){ c.fillStyle='rgba(255,80,0,.06)'; c.fillRect(0,0,VW,VH); }
     else { const gr=c.createRadialGradient(VW/2,VH/2,Math.min(VW,VH)*0.45,VW/2,VH/2,Math.max(VW,VH)*0.75); gr.addColorStop(0,'rgba(0,0,0,0)'); gr.addColorStop(1,'rgba(0,0,0,.22)'); c.fillStyle=gr; c.fillRect(0,0,VW,VH); }
+    }
     c.textAlign='center'; c.textBaseline='middle';
     for(const t of texte){ c.globalAlpha=Math.min(1,t.t*1.5); c.font='bold 12px system-ui'; c.strokeStyle='rgba(0,0,0,.7)'; c.lineWidth=3; c.strokeText(t.text,t.x-kamX,t.y-kamY); c.fillStyle=t.farbe; c.fillText(t.text,t.x-kamX,t.y-kamY); } c.globalAlpha=1;
     // Pfeil zum Portal
@@ -863,7 +940,9 @@ function welt(){
   let letzte=performance.now(), raf=null, aktiv=true;
   function schleife(t){
     if(!aktiv) return;
-    const dt=Math.min(0.05,(t-letzte)/1000); letzte=t;
+    const echt=(t-letzte)/1000, dt=Math.min(0.05,echt); letzte=t;
+    // Ruckelt es dauerhaft, schaltet das Spiel von selbst eine Stufe herunter
+    if(maler&&GRAFIK.auto!==false&&echt<2&&!pause){ langsam+=echt; if(++bilderZahl>=20&&langsam>=4){ if(langsam/bilderZahl>.042){ GRAFIK.stufe--; toast('Die Grafik war zu schwer für dieses Gerät. Jetzt: '+GRAFIK.namen[GRAFIK.stufe]+'.',4); grafikAnwenden(); } bilderZahl=0; langsam=0; } }
     if(!pause&&!ende) update(dt);
     else if(!ende){ /* Pause: Stimmung weiterzeichnen */ }
     zeichne();
@@ -871,7 +950,8 @@ function welt(){
   }
   toast(`✨ Sammle ${L.formel.tokens.length} Magiebausteine! Monster und Bewohner mit „!“ haben sie.`,5);
   raf=requestAnimationFrame(schleife);
-  laufend={ stopp(){ aktiv=false; cancelAnimationFrame(raf); }, intern:{tier,feuerball,rundumschlag,waffeWechseln,inventar,neuerGegner,droppe,get schuesse(){return feindSchuesse;},get grosseKarte(){return grosseKarte;},erkundet,pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
+  grafikAnwenden();
+  laufend={ grafikAnwenden, stopp(){ aktiv=false; cancelAnimationFrame(raf); if(maler){ maler.weg(); maler=null; } }, intern:{get maler(){return maler;},get geschosse(){return geschosse;},tier,feuerball,rundumschlag,waffeWechseln,inventar,neuerGegner,droppe,get schuesse(){return feindSchuesse;},get grosseKarte(){return grosseKarte;},erkundet,pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
   document.getElementById('buehne').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
