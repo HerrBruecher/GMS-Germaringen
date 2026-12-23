@@ -70,7 +70,7 @@ function waffenBild(art,stufe){ // kleines Bild für Knöpfe, Inventar und Shop
 
 /* ---------- Spielstand ---------- */
 let SP=null; // Spieler-Zustand (bleibt über Level)
-function neuerSpielstand(level=0){ return {level, leben:3, maxHp:6, hp:6, waffe:0, coins:0, rollen:0, tokens:[], code:SP?SP.code:null, kills:0, start:Date.now(), ruestung:0, schuhe:0, schadenRest:0, axt:0, speer:0, hand:'s', fern:0, wasser:0, rundum:0}; }
+function neuerSpielstand(level=0){ return {level, leben:3, maxHp:6, hp:6, waffe:0, coins:0, rollen:0, tokens:[], code:SP?SP.code:null, kills:0, start:Date.now(), ruestung:0, schuhe:0, schadenRest:0, axt:0, speer:0, hand:'s', fern:0, wasser:0, rundum:0, tier:0}; }
 const WFELD={s:'waffe',a:'axt',p:'speer'};
 const waffeVon=(art,st=SP)=>WAFFENARTEN[art].stufen[st[WFELD[art]]]||null;
 const aktWaffe=()=>({...WAFFENARTEN[SP.hand],...waffeVon(SP.hand),art:SP.hand});
@@ -86,7 +86,7 @@ function tastenHTML(){
 }
 
 /* ---------- Codes ---------- */
-const CODE_MOD=36**5, CODE_MOD6=36**6, CODE_MOD8=36**8, CODE_MUL=7919;
+const CODE_MOD=36**5, CODE_MOD6=36**6, CODE_MOD8=36**8, CODE_TIER=8*10*6*4*1000*10*12*960, CODE_MUL=7919;
 function modInv(a,m){ let [r0,r1]=[a,m],[s0,s1]=[1,0]; while(r1){ const q=Math.floor(r0/r1); [r0,r1]=[r1,r0-q*r1]; [s0,s1]=[s1,s0-q*s1]; } return ((s0%m)+m)%m; }
 function mulMod(a,b,m){ return Number((BigInt(a)*BigInt(b))%BigInt(m)); }
 function pruef(n){ let s=0, k=n; for(let i=1;i<=8;i++){ s+=(k%36)*(i*7+3); k=Math.floor(k/36); } return (s*37+11)%1296; }
@@ -94,6 +94,7 @@ function codeErzeugen(st){
   let n=(((((st.level*10+Math.min(9,st.leben))*6+Math.min(5,Math.max(0,st.maxHp/2-3)))*4+st.waffe)*1000+Math.min(999,st.coins))*10+Math.min(9,st.rollen));
   n=n*12+(st.ruestung||0)*3+(st.schuhe||0);
   n=((((((n*4+(st.axt||0))*4+(st.speer||0))*3+'sap'.indexOf(st.hand||'s'))*5+(st.fern||0))*2+(st.wasser||0))*2+(st.rundum||0));
+  n+=(st.tier||0)*CODE_TIER; // Begleiter ganz vorn, dadurch bleiben ältere Codes gültig
   const v=(mulMod(n,CODE_MUL,CODE_MOD8)+123456789)%CODE_MOD8, z=v.toString(36).toUpperCase().padStart(8,'0');
   return 'WQ-'+z.slice(0,4)+'-'+z.slice(4)+'-'+pruef(v).toString(36).toUpperCase().padStart(2,'0');
 }
@@ -101,12 +102,12 @@ function codeLesen(code){
   // 8 Zeichen: aktuelle Codes. 5 und 6 Zeichen: ältere Codes, sie bleiben gültig (mit Feuerball, den es damals von Anfang an gab).
   const m=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'').match(/^WQ([0-9A-Z]{5}|[0-9A-Z]{6}|[0-9A-Z]{8})([0-9A-Z]{2})$/);
   if(!m) return null;
-  let neu={axt:0,speer:0,hand:'s',fern:1,wasser:0,rundum:0};
+  let neu={axt:0,speer:0,hand:'s',fern:1,wasser:0,rundum:0,tier:0};
   const v=parseInt(m[1],36); if(pruef(v)!==parseInt(m[2],36)) return null;
   let n, ruestung=0, schuhe=0;
   if(m[1].length>=6){
     if(m[1].length===8){ n=mulMod((v-123456789+CODE_MOD8)%CODE_MOD8,modInv(CODE_MUL,CODE_MOD8),CODE_MOD8); const ab=k=>{ const r=n%k; n=Math.floor(n/k); return r; };
-      neu={}; neu.rundum=ab(2); neu.wasser=ab(2); neu.fern=ab(5); neu.hand='sap'[ab(3)]; neu.speer=ab(4); neu.axt=ab(4); if(!waffeVon(neu.hand,{waffe:0,...neu})) return null; }
+      neu={tier:Math.floor(n/CODE_TIER)}; n%=CODE_TIER; if(neu.tier>=BEGLEITER.length) return null; neu.rundum=ab(2); neu.wasser=ab(2); neu.fern=ab(5); neu.hand='sap'[ab(3)]; neu.speer=ab(4); neu.axt=ab(4); if(!waffeVon(neu.hand,{waffe:0,...neu})) return null; }
     else n=mulMod((v-1234567+CODE_MOD6)%CODE_MOD6,modInv(CODE_MUL,CODE_MOD6),CODE_MOD6);
     const rs=n%12; n=Math.floor(n/12); ruestung=Math.floor(rs/3); schuhe=rs%3; if(ruestung>3) return null; }
   else n=mulMod((v-123457+CODE_MOD)%CODE_MOD,modInv(CODE_MUL,CODE_MOD),CODE_MOD);
@@ -156,7 +157,7 @@ const TUTORIAL=[
   {bild:'🎁', titel:'Loot!', text:'<p>Besiegte Monster lassen manchmal etwas fallen:</p><p>✨ <b>Magiebausteine</b>: Teile der Zauberformel<br>🪙 <b>Münzen</b>: für den Shop<br>❤️ <b>Herzen</b>: heilen dich<br>⚔️ <b>Waffen</b>: Schwert, Axt oder Speer. Im Inventar kannst du wechseln.<br>⛑️ <b>Rüstung</b>: WiKi zieht sie sofort an und nimmt weniger Schaden<br>👟 <b>Schnelle Schuhe</b>: WiKi läuft schneller<br>💚 <b>Extraleben</b>: ganz selten!</p><p>Es tauchen so lange Monster auf, bis alle Bausteine eines Levels gefunden sind.</p>'},
   {bild:'❗', titel:'Bewohner mit Fragen', text:'<p>Bewohner mit einem <b>!</b> über dem Kopf stellen dir eine Excel-Frage. Geh zu ihnen hin und drück die Leertaste (Handy: ⚔️).</p><p>Nur bei der <b>richtigen Antwort</b> bekommst du eine Belohnung, oft sogar einen Magiebaustein. Du hast nur <b>einen Versuch</b>!</p>'},
   {bild:'🌀', titel:'Portal und Bosskampf', text:'<p>Hast du alle Bausteine, öffnet sich das <b>Portal</b>. Ein Pfeil zeigt dir den Weg.</p><p>Vor jedem Bosskampf wählst du die Schwierigkeit: <b>🟢 Einfach</b> (Multiple-Choice-Fragen, 20 🪙), <b>🟡 Mittel</b> (die Hälfte der Formel ist vorgegeben, 40 🪙) oder <b>🔴 Schwer</b> (die ganze Formel selbst bauen, 60 🪙).</p><p>Tippe die Bausteine in der <b>richtigen Reihenfolge</b> an. <b>Je schneller, desto mehr Schaden!</b> Ein falscher Baustein kostet dich Lebenspunkte. Danach greift der Boss an.</p>'},
-  {bild:'🔑', titel:'Leben, Shop und Codes', text:'<p>Du hast <b>3 Leben</b> (plus Extraleben). Sind alle weg, geht es zurück zu Level 1.</p><p>Nach jedem Boss kannst du im <b>Shop</b> Münzen ausgeben: neue Waffen, den Feuerball, den Rundumschlag, Wasserläufer, Extraleben und <b>Hinweis-Schriftrollen</b> für den nächsten Bosskampf.</p><p>Danach bekommst du einen <b>Code</b>. Mit ihm kommst du jederzeit mit deiner Ausrüstung zu diesem Level zurück. Schreib ihn dir auf!</p>'}
+  {bild:'🔑', titel:'Leben, Shop und Codes', text:'<p>Du hast <b>3 Leben</b> (plus Extraleben). Sind alle weg, geht es zurück zu Level 1.</p><p>Nach jedem Boss kannst du im <b>Shop</b> Münzen ausgeben: neue Waffen, den Feuerball, den Rundumschlag, Wasserläufer, einen <b>tierischen Begleiter</b>, Extraleben und <b>Hinweis-Schriftrollen</b> für den nächsten Bosskampf. Mit richtigen Antworten handelst du dort <b>Rabatt</b> aus.</p><p>Danach bekommst du einen <b>Code</b>. Mit ihm kommst du jederzeit mit deiner Ausrüstung zu diesem Level zurück. Schreib ihn dir auf!</p>'}
 ];
 function tutorial(i,danachSpiel){
   stoppeAlles(); musik('titel');
@@ -190,7 +191,7 @@ function levelIntro(){
       <div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>
       <div>${waffenBild(SP.hand,SP[WFELD[SP.hand]])} ${aktWaffe().name}</div><div>🪙 Münzen: <b>${SP.coins}</b></div>
       ${SP.ruestung?`<div>⛑️ ${RUESTUNG[SP.ruestung].name}</div>`:''}${SP.schuhe?`<div>👟 ${SCHUHE[SP.schuhe].name}</div>`:''}
-      ${SP.rollen?`<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>`:''}
+      ${SP.rollen?`<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>`:''}${SP.tier?`<div>${BEGLEITER[SP.tier].icon} ${BEGLEITER[SP.tier].name}</div>`:''}
     </div>
     ${SP.code?`<p class="klein">Dein Code für dieses Level: <code>${SP.code}</code></p>`:''}
     <button class="btn" id="los">${L.finale?'⚔️ Zum Endkampf!':'Abenteuer starten!'}</button>
@@ -260,10 +261,11 @@ function welt(){
   // Wasserläufer: WiKi darf über Flüssigkeiten, Hindernisse sperren weiterhin
   const feldArt=(tx,ty)=>tx<0||ty<0||tx>=M.W||ty>=M.H?1:M.t[ty*M.W+tx];
   const freiWiki=(x,y,hw,hh)=>{ if(!SP.wasser) return frei(x,y,hw,hh); for(const a of [-hw,hw])for(const b of [-hh,hh]) if(feldArt(Math.floor((x+a)/T),Math.floor((y+b)/T))===1) return false; return true; };
-  const bewege=(e,dx,dy)=>{ const f=e===pl?freiWiki:frei; if(f(e.x+dx,e.y,e.hw,e.hh)) e.x+=dx; else if(dx) e.stoss=true; if(f(e.x,e.y+dy,e.hw,e.hh)) e.y+=dy; else if(dy) e.stoss=true; };
+  const bewege=(e,dx,dy)=>{ const f=e===pl||e===tier?freiWiki:frei; if(f(e.x+dx,e.y,e.hw,e.hh)) e.x+=dx; else if(dx) e.stoss=true; if(f(e.x,e.y+dy,e.hw,e.hh)) e.y+=dy; else if(dy) e.stoss=true; };
   const mitte=(tx,ty)=>({x:(tx+.5)*T,y:(ty+.5)*T});
 
   const pl={...mitte(M.spawn.x,M.spawn.y),hw:9,hh:10,dir:{x:1,y:0},schlag:0,cool:0,feuerCool:0,rund:0,rundCool:0,inv:1.2,knock:null,anim:0,schrittT:0};
+  const tier=SP.tier?{...BEGLEITER[SP.tier],x:pl.x-24,y:pl.y+10,hw:8,hh:7,cd:1,anim:0,seite:1,lauf:false,angriff:0,ziel:null,fest:0}:null;
   const npcs=M.npcs.map((p,i)=>({...mitte(p.x,p.y),...L.npcs[i],fertig:false}));
   const portal={...mitte(M.portal.x,M.portal.y)};
   let gegner=[], neueGegner=[], items=[], partikel=[], texte=[], meldung=null, spawnT=1.5, killsSeitToken=0, zeit=0, pause=false, portalHinweisT=0, ende=false;
@@ -368,6 +370,40 @@ function welt(){
     for(const s of feindSchuesse) if(Math.hypot(s.x-pl.x,s.y-pl.y)<r+8){ s.weg=true; puff(s.x,s.y,[s.farbe,'#fff'],6); }
     gegner=gegner.filter(g=>!g.tot);
   }
+  /* --- Begleiter: läuft neben WiKi her und greift Monster in der Nähe an --- */
+  function tierUpdate(dt){
+    const t=tier; t.cd-=dt; t.angriff-=dt; t.anim+=dt; const zuWiki=Math.hypot(pl.x-t.x,pl.y-t.y);
+    if(zuWiki>430||t.fest>1.6){ puff(t.x,t.y,['#fff'],6); t.x=pl.x-pl.dir.x*18; t.y=pl.y-pl.dir.y*14; if(!freiWiki(t.x,t.y,t.hw,t.hh)){ t.x=pl.x; t.y=pl.y; } t.fest=0; puff(t.x,t.y,['#fff'],8); return; }
+    // nächstes Monster, aber nur so weit weg von WiKi, wie das Tier sich traut
+    let z=null, best=1e9; if(zuWiki<t.sicht+60) for(const g of gegner){ if(g.tot) continue; const d=Math.hypot(g.x-t.x,g.y-t.y); if(d<best&&Math.hypot(g.x-pl.x,g.y-pl.y)<t.sicht+(t.kampf==='zunge'?0:20)){ best=d; z=g; } }
+    let mx=0,my=0;
+    if(t.angriff>0){} // während des Angriffs stehen bleiben
+    else if(z&&best<=t.weite+z.hw-(t.kampf==='stampfen'?14:0)){
+      t.seite=z.x<t.x?-1:1;
+      if(t.cd<=0){ t.cd=t.cool; t.angriff=t.kampf==='stampfen'?.45:.25; t.opfer=z; sfx(t.id);
+        const treffer=t.kampf==='stampfen'?gegner.filter(g=>Math.hypot(g.x-t.x,g.y-t.y)<t.weite+g.hw):[z];
+        const los=()=>{ if(!aktiv) return; for(const g of treffer) if(!g.tot&&g.inv<=0){ const d=Math.hypot(g.x-t.x,g.y-t.y)||1; gegnerTreffen(g,t.schaden,(g.x-t.x)/d*(t.kampf==='stampfen'?240:90),(g.y-t.y)/d*(t.kampf==='stampfen'?240:90)); g.inv=Math.min(g.inv,.12); }
+          if(t.kampf==='stampfen'){ puff(t.x-14,t.y+8,['#cbb8a0','#fff'],8); puff(t.x+14,t.y+8,['#cbb8a0','#fff'],8); } gegner=gegner.filter(g=>!g.tot); };
+        setTimeout(los,t.kampf==='stampfen'?230:110); }
+    } else if(z&&t.kampf!=='zunge'){ mx=z.x-t.x; my=z.y-t.y; }
+    else if(zuWiki>42){ mx=pl.x-t.x; my=pl.y-t.y; }
+    const l=Math.hypot(mx,my); t.lauf=l>0;
+    if(l>0){ const v=t.tempo*(zuWiki>150&&!z?1.5:1)*(1+SCHUHE[SP.schuhe].tempo*(z?0:1)), x=t.x, y=t.y; bewege(t,mx/l*v*dt,my/l*v*dt); if(Math.abs(mx)>4) t.seite=mx<0?-1:1; if(Math.hypot(t.x-x,t.y-y)<v*dt*.25) t.fest+=dt; else t.fest=0; } else t.fest=0;
+  }
+  function zeichneTier(sx,sy){
+    const t=tier, b=t.lauf?Math.sin(t.anim*16)*2:0, hops=t.id==='frosch'&&t.lauf?Math.abs(Math.sin(t.anim*8))*7:0, an=t.angriff>0;
+    if(an&&t.kampf==='zunge'&&t.opfer){ const f=Math.sin(Math.min(1,(1-t.angriff/.25))*Math.PI), dx=(t.opfer.x-t.x)*f, dy=(t.opfer.y-t.y)*f; c.strokeStyle='#ff6b8a'; c.lineWidth=4; c.lineCap='round'; c.beginPath(); c.moveTo(sx,sy-2); c.lineTo(sx+dx,sy+dy); c.stroke(); c.fillStyle='#ff6b8a'; c.beginPath(); c.arc(sx+dx,sy+dy,4.5,0,Math.PI*2); c.fill(); c.lineCap='butt'; }
+    if(an&&t.kampf==='stampfen'){ const f=1-t.angriff/.45; if(f>.45){ c.strokeStyle='rgba(255,255,255,'+(1.6-f*1.6)+')'; c.lineWidth=3; c.beginPath(); c.ellipse(sx,sy+8,(f-.4)*t.weite*1.7,(f-.4)*t.weite*1.1,0,0,Math.PI*2); c.stroke(); } }
+    c.fillStyle='rgba(0,0,0,.2)'; c.beginPath(); c.ellipse(sx,sy+9,t.id==='nilpferd'?14:10,3.5,0,0,Math.PI*2); c.fill();
+    c.save(); c.translate(sx,sy-hops-(an&&t.kampf==='stampfen'?Math.sin(Math.min(1,(1-t.angriff/.45)*2)*Math.PI)*9:0)); c.scale(t.seite,1); if(an&&t.kampf!=='zunge'&&t.kampf!=='stampfen') c.translate(6,0);
+    const k=(x,y,rx,ry,f)=>{ c.fillStyle=f; c.beginPath(); c.ellipse(x,y,rx,ry,0,0,Math.PI*2); c.fill(); }, r=(x,y,w,h,f)=>{ c.fillStyle=f; c.fillRect(x,y,w,h); }, F=t.farbe, D=t.dunkel;
+    if(t.id==='frosch'){ k(-7,6,4.5,3,D); k(7,6,4.5,3,D); k(0,1,10,7,F); k(1,4,7,3.5,'#c9f2a8'); k(-3,-6,3.4,3.4,F); k(5,-6,3.4,3.4,F); r(-4,-7,2,3,'#111'); r(4,-7,2,3,'#111'); r(-2,1,8,1.4,D); }
+    else if(t.id==='katze'){ r(-8,4+b/2,3,5,D); r(5,4-b/2,3,5,D); c.strokeStyle=F; c.lineWidth=3; c.beginPath(); c.moveTo(-9,1); c.quadraticCurveTo(-17,-3,-14,-12+b); c.stroke(); k(-2,1,9,6,F); r(-6,-4,2,6,D); r(-2,-5,2,6,D); k(7,-4,6.5,6,F); c.fillStyle=F; c.beginPath(); c.moveTo(2,-7); c.lineTo(3,-14); c.lineTo(7,-9); c.moveTo(8,-9); c.lineTo(12,-14); c.lineTo(13,-6); c.fill(); r(5,-5,2,3,'#111'); r(10,-5,2,3,'#111'); r(8,-2,2,1.5,'#ff8fab');
+      if(an){ c.strokeStyle='#fff'; c.lineWidth=2; for(const q of [-4,1,6]){ c.beginPath(); c.moveTo(15,q-8); c.lineTo(22,q+2); c.stroke(); } } }
+    else if(t.id==='hund'){ r(-9,4+b/2,3.5,6,D); r(4,4-b/2,3.5,6,D); c.strokeStyle=F; c.lineWidth=3.5; c.beginPath(); c.moveTo(-9,-1); c.lineTo(-15,-7+Math.sin(t.anim*18)*3); c.stroke(); k(-2,1,10,6.5,F); k(-4,-1,4,3,'#fff'); k(8,-4,6.5,6,F); k(13,-2,4,3,'#f3dcbc'); r(15,-4,2.5,2.5,'#111'); k(4,-4,2.6,5.5,D); r(8,-6,2,3,'#111'); r(3,1,8,2,'#e8394a'); if(an) r(12,1,5,2.5,'#fff'); }
+    else { r(-10,5+b/2,5,6,D); r(5,5-b/2,5,6,D); k(-2,0,13,9,F); k(10,-3,7.5,7,F); k(15,0,6,5,'#b9aecb'); r(16,-3,1.6,1.6,D); r(19,-2,1.6,1.6,D); k(6,-9,2.2,2.6,D); k(11,-10,2.2,2.6,D); r(9,-6,2,3,'#111'); r(14,3,2,2.5,'#fff'); }
+    c.restore();
+  }
   function waffeWechseln(art){
     const m=meineWaffen(); if(!art){ if(m.length<2){ toast('Du hast noch keine zweite Waffe. Im Shop gibt es Axt und Speer.',3); return; } art=m[(m.indexOf(SP.hand)+1)%m.length]; }
     SP.hand=art; sfx('npc'); waffenKnopf(); if(!pause) toast(aktWaffe().name+' in der Hand',1.6);
@@ -415,7 +451,7 @@ function welt(){
       <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${(SP.hp/2).toString().replace('.',',')} / ${SP.maxHp/2}</b></div>
       <div>${FERNKAMPF[SP.fern].icon} ${FERNKAMPF[SP.fern].name} <span class="klein">(Schaden ${FERNKAMPF[SP.fern].schaden}, ${FERNKAMPF[SP.fern].felder} Felder weit)</span></div><div>🪙 Münzen: <b>${SP.coins}</b></div>
       <div>⛑️ ${SP.ruestung?RUESTUNG[SP.ruestung].name+' <span class="klein">(−'+Math.round(RUESTUNG[SP.ruestung].schutz*100)+' % Schaden)</span>':'keine Rüstung'}</div><div>👟 ${SP.schuhe?SCHUHE[SP.schuhe].name+' <span class="klein">(+'+Math.round(SCHUHE[SP.schuhe].tempo*100)+' % Tempo)</span>':'normale Füße'}</div>
-      <div>📜 Schriftrollen: <b>${SP.rollen}</b></div><div>👾 Besiegt: <b>${SP.kills}</b></div>${SP.rundum?'<div>🌀 Rundumschlag</div>':''}${SP.wasser?'<div>🌊 Wasserläufer</div>':''}</div>
+      <div>📜 Schriftrollen: <b>${SP.rollen}</b></div><div>👾 Besiegt: <b>${SP.kills}</b></div>${SP.rundum?'<div>🌀 Rundumschlag</div>':''}${SP.wasser?'<div>🌊 Wasserläufer</div>':''}${SP.tier?`<div>${BEGLEITER[SP.tier].icon} ${BEGLEITER[SP.tier].name}</div>`:''}</div>
       <p style="margin:0 0 4px"><b>Waffe wechseln</b></p>
       <div class="waffenwahl">${['s','a','p'].map(a=>{ const w=waffeVon(a), A=WAFFENARTEN[a]; return `<button data-w="${a}" class="${SP.hand===a?'an':''}" ${w?'':'disabled'}>${waffenBild(a,SP[WFELD[a]])}<span><b>${w?w.name:A.name}</b><small>${w?`Schaden ${komma(w.schaden)} · ${w.reichweite<26?'kurz':w.reichweite<45?'mittel':'lang'}${SP.hand===a?' · in der Hand':''}`:'noch nicht gefunden'}</small></span></button>`; }).join('')}</div>
       ${tastenHTML()}
@@ -530,6 +566,7 @@ function welt(){
       if(g.stoss){ if(d>=210) g.wander.t=0; g.dreh*=-1; if(g.rollt>0){ g.rollt=0; g.cd=1.7; } }
       if(Math.abs(pl.x-g.x)<pl.hw+g.hw-2&&Math.abs(pl.y-g.y)<pl.hh+g.hh-2) spielerTreffer(g.g.schaden,g.x,g.y);
     }
+    if(tier) tierUpdate(dt);
     // Items
     for(const it of items){ it.t+=dt; if(Math.hypot(it.x-pl.x,it.y-pl.y)<20){ it.weg=true; aufheben(it); } }
     items=items.filter(it=>!it.weg&&(it.art==='token'||it.t<25));
@@ -787,7 +824,7 @@ function welt(){
     const S=(e)=>({x:Math.round(e.x-kamX),y:Math.round(e.y-kamY)});
     let p=S(portal); zeichnePortal(p.x,p.y);
     for(const it of items){ p=S(it); zeichneItem(it,p.x,p.y); }
-    const sortiert=[...gegner.map(g=>({y:g.y,f:()=>{const q=S(g);zeichneGegner(g,q.x,q.y);}})),...npcs.map(n=>({y:n.y,f:()=>{const q=S(n);zeichneNPC(n,q.x,q.y);}})),{y:pl.y,f:()=>{const q=S(pl);zeichneSpieler(q.x,q.y);}}].sort((a,b)=>a.y-b.y);
+    const sortiert=[...gegner.map(g=>({y:g.y,f:()=>{const q=S(g);zeichneGegner(g,q.x,q.y);}})),...npcs.map(n=>({y:n.y,f:()=>{const q=S(n);zeichneNPC(n,q.x,q.y);}})),{y:pl.y,f:()=>{const q=S(pl);zeichneSpieler(q.x,q.y);}},...(tier?[{y:tier.y,f:()=>{const q=S(tier);zeichneTier(q.x,q.y);}}]:[])].sort((a,b)=>a.y-b.y);
     sortiert.forEach(o=>o.f());
     for(const s of feindSchuesse){ const x=s.x-kamX, y=s.y-kamY; c.fillStyle='rgba(0,0,0,.45)'; c.beginPath(); c.arc(x,y,6.5,0,Math.PI*2); c.fill(); c.fillStyle=s.farbe; c.beginPath(); c.arc(x,y,5,0,Math.PI*2); c.fill(); c.fillStyle='#fff'; c.fillRect(x-2,y-3,2,2); }
     for(const gs of geschosse){ const x=gs.x-kamX, y=gs.y-kamY, r=6+SP.fern*.9+Math.sin(gs.t*30);
@@ -834,7 +871,7 @@ function welt(){
   }
   toast(`✨ Sammle ${L.formel.tokens.length} Magiebausteine! Monster und Bewohner mit „!“ haben sie.`,5);
   raf=requestAnimationFrame(schleife);
-  laufend={ stopp(){ aktiv=false; cancelAnimationFrame(raf); }, intern:{feuerball,rundumschlag,waffeWechseln,inventar,neuerGegner,droppe,get schuesse(){return feindSchuesse;},get grosseKarte(){return grosseKarte;},erkundet,pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
+  laufend={ stopp(){ aktiv=false; cancelAnimationFrame(raf); }, intern:{tier,feuerball,rundumschlag,waffeWechseln,inventar,neuerGegner,droppe,get schuesse(){return feindSchuesse;},get grosseKarte(){return grosseKarte;},erkundet,pl,keys,get gegner(){return gegner;},get items(){return items;},npcs,portal,M,angriff,alleDa,get zeit(){return zeit;},get pause(){return pause;},setPause:v=>pause=v} };
   document.getElementById('buehne').scrollIntoView({behavior:'smooth',block:'center'});
 }
 
@@ -1058,11 +1095,26 @@ function shop(belohnung,modus){
   if(L.finale){ ende(); return; }
   musik('shop');
   const finale=!!WELTEN[SP.level+1].finale, stand=w=>w.feld?SP[w.feld]:0;
-  const preis=w=>w.preise?w.preise[Math.min(w.preise.length-1,stand(w))]:w.preis;
-  const voll=w=>w.preise?stand(w)>=w.preise.length:(w.id==='herz'&&SP.maxHp>=16)||(w.id==='leben'&&SP.leben>=9)||(w.id==='rolle'&&SP.rollen>=Math.min(9,WELTEN[SP.level+1].formel.tokens.length));
+  // Rabatt: richtige Antworten senken alle Preise, gilt nur für diesen Einkauf
+  let rabatt=0; const fragen=mische(RABATTFRAGEN[L.name]||[]);
+  const grund=w=>w.preise?w.preise[Math.min(w.preise.length-1,stand(w))]:w.preis;
+  const preis=w=>Math.max(RABATT.mindestpreis,grund(w)-rabatt);
+  const rabattFrage=()=>{
+    const f=fragen.pop(); sfx('npc'); const opts=mische([1,2,3].map(i=>({t:f[i],ok:i===1})));
+    zeigeOverlay(`<h3>🏷️ Rabatt aushandeln</h3><p>„Beantworte mir das richtig, und alles wird <b>${RABATT.je} Münzen billiger</b>!“</p><p><b>${esc(f[0])}</b></p>${opts.map(o=>`<button class="antwort" data-ok="${o.ok}">${esc(o.t)}</button>`).join('')}<div id="rabfb"></div>`);
+    document.querySelectorAll('.antwort').forEach(b=>b.onclick=()=>{
+      document.querySelectorAll('.antwort').forEach(x=>{x.disabled=true; if(x.dataset.ok==='true')x.classList.add('richtig');});
+      const ok=b.dataset.ok==='true'; if(!ok) b.classList.add('falsch'); else rabatt=Math.min(RABATT.hoechstens,rabatt+RABATT.je); sfx(ok?'item':'falsch'); zeichne();
+      const mehr=rabatt<RABATT.hoechstens&&fragen.length;
+      document.getElementById('rabfb').innerHTML=`<p style="margin-top:10px">${ok?`✅ <b>Richtig!</b> Dein Rabatt: <b>−${rabatt} 🪙</b> auf jede Ware.`:'❌ <b>Leider falsch.</b> Diesmal gibt es keinen Rabatt.'}</p><p class="klein">${esc(f[4])}</p>${rabatt>=RABATT.hoechstens?'<p>„Schluss jetzt, sonst werde ich arm!“ Das ist der höchste Rabatt.</p>':''}${mehr?`<button class="btn gold" id="rabmehr">Nächste Frage (noch ${fragen.length})</button>`:''}<button class="btn${mehr?' zweit':''}" id="rabzu">Zurück zum Shop</button>`;
+      if(mehr) document.getElementById('rabmehr').onclick=rabattFrage; document.getElementById('rabzu').onclick=schliesseOverlay;
+    });
+  };
+  const voll=w=>w.tier?SP.tier===w.tier:w.preise?stand(w)>=w.preise.length:(w.id==='herz'&&SP.maxHp>=16)||(w.id==='leben'&&SP.leben>=9)||(w.id==='rolle'&&SP.rollen>=Math.min(9,WELTEN[SP.level+1].formel.tokens.length));
   const ware=w=>{ // Bild, Name und Text zur nächsten Stufe
     const st=stand(w), m=voll(w);
     if(WAFFENARTEN[w.id]){ const A=WAFFENARTEN[w.id], n=A.stufen[m?st:st+1]; return {icon:waffenBild(w.id,m?st:st+1), name:n.name, text:(m?'':(waffeVon(w.id)?'Verbesserung: ':'neu: '))+`Schaden ${komma(n.schaden)}, ${A.was}`}; }
+    if(w.tier&&SP.tier&&SP.tier!==w.tier) return {...w,text:w.text+`. ${BEGLEITER[SP.tier].name} bleibt dann beim Händler.`};
     if(w.id==='fern'){ const n=FERNKAMPF[m?st:st+1]; return {icon:n.icon, name:n.name, text:m?`Schaden ${n.schaden}, ${n.felder} Felder weit`:st?'+1 Schaden, +1 Feld Reichweite':'ersetzt den Bogen: +1 Schaden, +1 Feld Reichweite'}; }
     return w; };
   const zeichne=()=>{
@@ -1070,17 +1122,18 @@ function shop(belohnung,modus){
     <div class="karte">
       <h2>🏆 ${esc(L.boss.name)} ist besiegt!</h2>
       <p>${belohnung?`Du erhältst <b>${belohnung} 🪙</b> als Siegprämie${modus?` (${MODI[modus].icon} ${MODI[modus].name})`:''}. `:''}Willkommen im <b>Shop des fahrenden Händlers Formelix</b>!</p>
-      <p style="font-size:1.2rem"><b>🪙 ${SP.coins} Münzen</b></p>
+      <div class="geldzeile"><b>🪙 ${SP.coins} Münzen</b><button class="btn gold" id="rabatt" ${rabatt>=RABATT.hoechstens||!fragen.length?'disabled':''}>🏷️ ${rabatt>=RABATT.hoechstens?'Höchster Rabatt erreicht':fragen.length?'Rabatt aushandeln':'Keine Fragen mehr'}</button><span class="klein">${rabatt?`Dein Rabatt: <b>−${rabatt} 🪙</b> auf jede Ware`:`Richtige Antwort = alles ${RABATT.je} 🪙 billiger, höchstens ${RABATT.hoechstens}`}</span></div>
       ${finale?'<p class="klein">Vor dem Finale gibt es keine Monster mehr. Deshalb verkauft Formelix jetzt nur noch Vorräte.</p>':''}
-      ${[...new Set(SHOP.map(w=>w.gruppe))].filter(g=>!finale||g.includes('Vorräte')).map(g=>`<h3 class="shoptitel">${g}</h3><div class="shop">${SHOP.filter(w=>w.gruppe===g).map(w=>{ const m=voll(w), p=preis(w), n=ware(w);
-        return `<div class="ware"><span class="ic">${n.icon}</span><div><b>${n.name}</b><br><span class="klein">${n.text}</span></div><button class="btn" data-id="${w.id}" ${m||SP.coins<p?'disabled':''}>${m?(w.preise?.length===1?'gekauft':'Maximum'):p+' 🪙'}</button></div>`; }).join('')}</div>`).join('')}
-      <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>${meineWaffen().map(a=>`<div>${waffenBild(a,SP[WFELD[a]])} ${waffeVon(a).name}</div>`).join('')}<div>${FERNKAMPF[SP.fern].icon} ${FERNKAMPF[SP.fern].name}</div><div>📜 Schriftrollen: <b>${SP.rollen}</b></div>${SP.ruestung?`<div>⛑️ ${RUESTUNG[SP.ruestung].name}</div>`:''}${SP.schuhe?`<div>👟 ${SCHUHE[SP.schuhe].name}</div>`:''}</div>
+      ${[...new Set(SHOP.map(w=>w.gruppe))].filter(g=>!finale||g.includes('Vorräte')).map(g=>`<h3 class="shoptitel">${g}</h3><div class="shop${SHOP.filter(w=>w.gruppe===g).length===4?' zwei':''}">${SHOP.filter(w=>w.gruppe===g).map(w=>{ const m=voll(w), p=preis(w), n=ware(w);
+        return `<div class="ware"><span class="ic">${n.icon}</span><div><b>${n.name}</b><br><span class="klein">${n.text}</span></div><button class="btn" data-id="${w.id}" ${m||SP.coins<p?'disabled':''}>${m?(w.tier?'ist bei dir':w.preise?.length===1?'gekauft':'Maximum'):(p<grund(w)?`<s>${grund(w)}</s> `:'')+p+' 🪙'}</button></div>`; }).join('')}</div>`).join('')}
+      <div class="inv"><div>💚 Leben: <b>${SP.leben}</b></div><div>❤️ Herzen: <b>${SP.maxHp/2}</b></div>${meineWaffen().map(a=>`<div>${waffenBild(a,SP[WFELD[a]])} ${waffeVon(a).name}</div>`).join('')}<div>${FERNKAMPF[SP.fern].icon} ${FERNKAMPF[SP.fern].name}</div>${SP.tier?`<div>${BEGLEITER[SP.tier].icon} ${BEGLEITER[SP.tier].name}</div>`:''}<div>📜 Schriftrollen: <b>${SP.rollen}</b></div>${SP.ruestung?`<div>⛑️ ${RUESTUNG[SP.ruestung].name}</div>`:''}${SP.schuhe?`<div>👟 ${SCHUHE[SP.schuhe].name}</div>`:''}</div>
       <button class="btn gold" id="fertig">Einkauf beenden ▶</button>
     </div>`;
+    document.getElementById('rabatt').onclick=rabattFrage;
     document.querySelectorAll('.shop .btn').forEach(b=>b.onclick=()=>{
       const w=SHOP.find(x=>x.id===b.dataset.id), p=preis(w); if(SP.coins<p) return;
       SP.coins-=p; sfx('kaufen');
-      if(w.id==='leben') SP.leben++; if(w.id==='herz') SP.maxHp+=2; if(w.id==='rolle') SP.rollen++;
+      if(w.id==='leben') SP.leben++; if(w.id==='herz') SP.maxHp+=2; if(w.id==='rolle') SP.rollen++; if(w.tier){ SP.tier=w.tier; sfx(w.id); }
       if(w.feld){ const neu=!SP[w.feld]&&w.id!=='s'; SP[w.feld]++; if(WAFFENARTEN[w.id]&&neu) SP.hand=w.id; }
       const o=scrollY;
       zeichne(); scrollTo(0,o);

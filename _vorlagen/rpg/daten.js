@@ -227,6 +227,14 @@ const FERNKAMPF=[
   {name:'Feuerball III', icon:'🔥', kurz:'Feuer', schaden:4, felder:6, cool:1.65, farben:['#ffffff','#74c0fc','#1c6fe0']},
   {name:'Feuerball IV', icon:'🔥', kurz:'Feuer', schaden:5, felder:7, cool:1.65, farben:['#ffffff','#d0a2ff','#8a3ffc']}
 ];
+/* Tierische Begleiter. kampf: zunge = trifft aus der Ferne, kratzen/beissen = läuft hin, stampfen = alle ringsum.
+   sicht = so weit (Pixel) bemerkt das Tier Monster, weite = Reichweite des Angriffs */
+const BEGLEITER=[null,
+  {id:'frosch', name:'Frosch Ferdi', icon:'🐸', kampf:'zunge', schaden:0.5, weite:115, sicht:115, cool:1.5, tempo:128, preis:70, text:'schnappt mit der langen Zunge zu. Schaden 0,5, große Reichweite', farbe:'#5fc04a', dunkel:'#2f7a2a'},
+  {id:'katze', name:'Katze Mieze', icon:'🐱', kampf:'kratzen', schaden:0.5, weite:26, sicht:135, cool:0.65, tempo:172, preis:80, text:'springt hin und kratzt sehr schnell. Schaden 0,5, kurze Reichweite', farbe:'#f0a04b', dunkel:'#b5651d'},
+  {id:'hund', name:'Hund Bello', icon:'🐶', kampf:'beissen', schaden:1, weite:26, sicht:180, cool:1.3, tempo:160, preis:90, text:'rennt weit vor und beißt zu. Schaden 1, kurze Reichweite', farbe:'#c98b4a', dunkel:'#6e4523'},
+  {id:'nilpferd', name:'Nilpferd Hippo', icon:'🦛', kampf:'stampfen', schaden:2, weite:50, sicht:95, cool:2.8, tempo:112, preis:120, text:'stampft auf und trifft alle Monster ringsum. Schaden 2, langsam', farbe:'#9a8fb0', dunkel:'#5e5474'}
+];
 const RUNDUM_COOL=5;
 /* preise: ein Wert je Stufe. feld = Name im Spielstand */
 const SHOP=[
@@ -236,6 +244,7 @@ const SHOP=[
   {gruppe:'🎯 Schießen und Können', id:'fern', feld:'fern', preise:[55,70,90,110]},
   {gruppe:'🎯 Schießen und Können', id:'rundum', feld:'rundum', preise:[85], name:'Rundumschlag', icon:'🌀', text:'WiKi dreht sich einmal und trifft alle Gegner ringsum. Taste R, lädt 5 Sekunden.'},
   {gruppe:'🎯 Schießen und Können', id:'wasser', feld:'wasser', preise:[75], name:'Wasserläufer', icon:'🌊', text:'Damit läufst du über Wasser, Sumpf, Lava und Himmel.'},
+  ...BEGLEITER.slice(1).map((b,i)=>({gruppe:'🐾 Begleiter', id:b.id, tier:i+1, name:b.name, icon:b.icon, preis:b.preis, text:b.text})),
   {gruppe:'🎒 Vorräte', id:'leben', name:'Extraleben', icon:'💚', preis:40, text:'+1 Leben'},
   {gruppe:'🎒 Vorräte', id:'herz', name:'Herzcontainer', icon:'❤️', preis:30, text:'+1 Herz Maximum'},
   {gruppe:'🎒 Vorräte', id:'rolle', name:'Hinweis-Schriftrolle', icon:'📜', preis:15, text:'zeigt im nächsten Bosskampf die Position eines Bausteins'}
@@ -252,3 +261,71 @@ const SCHUHE=[
   {name:'Laufschuhe', tempo:0.25, farbe:'#e8394a'},
   {name:'Flügelschuhe', tempo:0.5, farbe:'#22b8a8'}
 ];
+
+/* Fragen für den Rabatt im Shop, je Welt. Erste Antwort ist richtig, am Ende die Erklärung. */
+const RABATT={je:5, hoechstens:20, mindestpreis:5};
+const RABATTFRAGEN={
+ 'Die Zellwiese':[
+  ['Womit werden die Zeilen bezeichnet?','mit Zahlen','mit Buchstaben','mit Farben','Zeilen haben Zahlen, Spalten haben Buchstaben.'],
+  ['Welche Zelle liegt direkt unter B4?','B5','C4','B3','Nach unten wird die Zeilenzahl um 1 größer.'],
+  ['Welche Zelle liegt direkt rechts neben D2?','E2','D3','C2','Nach rechts kommt der nächste Buchstabe.'],
+  ['In A1 steht 7, in B1 steht 3. Was ergibt =A1-B1?','4','10','A1-B1','Excel rechnet mit den Werten in den Zellen: 7 - 3 = 4.'],
+  ['Du tippst 3+4 ohne Gleichheitszeichen ein. Was zeigt die Zelle?','3+4','7','#WERT!','Ohne = ist es für Excel nur Text und keine Formel.'],
+  ['In einer Zelle steht #####. Was ist los?','Die Spalte ist zu schmal.','Die Formel ist falsch.','Die Datei ist kaputt.','Mach die Spalte breiter, dann erscheint die Zahl wieder.'],
+  ['Mit welcher Taste schließt du eine Eingabe ab?','Enter','Entf','F12','Mit Enter übernimmt Excel die Eingabe.'],
+  ['Eine Excel-Datei hat unten mehrere Reiter. Was sind das?','Tabellenblätter','Spalten','Formeln','Eine Arbeitsmappe kann mehrere Tabellenblätter haben.']],
+ 'Die Dollar-Dünen':[
+  ['=B2*2 wird von C2 nach C5 kopiert. Was steht in C5?','=B5*2','=B2*2','=C5*2','Der Bezug wandert mit: drei Zeilen nach unten, also B5.'],
+  ['=$B$1*A2 wird nach unten kopiert. Was bleibt gleich?','$B$1','A2','beides','Die Dollarzeichen halten B1 fest. A2 wird zu A3, A4 …'],
+  ['A1 = 20, B1 = 4. Was ergibt =A1/B1?','5','80','16','Der Schrägstrich bedeutet geteilt: 20 : 4 = 5.'],
+  ['Was ergibt =2+3*4?','14','20','24','Auch in Excel gilt Punkt vor Strich: 3 · 4 = 12, plus 2.'],
+  ['Was ergibt =(2+3)*4?','20','14','24','Die Klammer wird zuerst gerechnet: 5 · 4 = 20.'],
+  ['Wie heißt ein Bezug wie $A$1?','absoluter Bezug','relativer Bezug','reicher Bezug','Absolut heißt: Er bleibt beim Kopieren immer gleich.'],
+  ['Der Preis in B1 ändert sich. Was macht =A2*B1?','Sie rechnet automatisch neu.','Sie bleibt gleich.','Sie wird gelöscht.','Deshalb nimmt man Zellbezüge statt fester Zahlen.'],
+  ['Wie kopierst du eine Formel schnell nach unten?','am kleinen Quadrat unten rechts ziehen','die Zeile löschen','die Datei neu öffnen','Das kleine Quadrat heißt Ausfüllkästchen.']],
+ 'Der Summenwald':[
+  ['In A1 bis A3 stehen 2, 4 und 6. Was ergibt =SUMME(A1:A3)?','12','8','246','2 + 4 + 6 = 12.'],
+  ['A1 bis A3 sind 2, 4 und 6. Was ergibt =SUMME(A1;A3)?','8','12','6','Das Semikolon heißt „und“: nur A1 und A3, also 2 + 6.'],
+  ['Wie viele Zellen hat der Bereich A1:B3?','6','3','2','Zwei Spalten mal drei Zeilen sind 6 Zellen.'],
+  ['Was ist kürzer als =B2+B3+B4+B5?','=SUMME(B2:B5)','=SUMME(B2;B5)','=B2:B5','SUMME mit Doppelpunkt addiert den ganzen Bereich.'],
+  ['Im Bereich steht auch das Wort „krank“. Was macht SUMME?','Sie überspringt das Wort.','Sie zeigt einen Fehler.','Sie zählt es als 1.','SUMME addiert nur Zahlen, Text im Bereich wird übersprungen.'],
+  ['Du willst Spalte C von Zeile 2 bis 9 addieren. Was stimmt?','=SUMME(C2:C9)','=SUMME(2C:9C)','=SUMME(C2-C9)','Erst der Buchstabe, dann die Zahl, dazwischen der Doppelpunkt.'],
+  ['Was ergibt =SUMME(A1:A2)*2 bei A1 = 3 und A2 = 5?','16','8','13','Erst die Summe 8, dann mal 2.'],
+  ['Was fehlt in =SUMME(B2:B8 ?','die Klammer am Ende','ein Komma','ein Dollarzeichen','Jede geöffnete Klammer muss wieder geschlossen werden.']],
+ 'Die Zählhöhlen':[
+  ['Im Bereich stehen: 4 | rot | (leer) | 9. Was ergibt ANZAHL2?','3','2','4','ANZAHL2 zählt alles, was nicht leer ist: 4, rot und 9.'],
+  ['Im Bereich stehen: 4 | rot | (leer) | 9. Was ergibt ANZAHLLEEREZELLEN?','1','3','0','Nur eine Zelle ist leer.'],
+  ['Wie zählst du alle „blau“ in B2:B9?','=ZÄHLENWENN(B2:B9;"blau")','=ANZAHL(B2:B9;blau)','=SUMME("blau")','Erst der Bereich, dann das Kriterium in Anführungszeichen.'],
+  ['Du willst wissen, wie viele Namen in der Liste stehen. Was nimmst du?','ANZAHL2','ANZAHL','SUMME','Namen sind Text. ANZAHL würde nur Zahlen zählen.'],
+  ['Was steht bei ZÄHLENWENN zuerst?','der Bereich','das Kriterium','das Ergebnis','Erst sagst du, wo gezählt wird, dann was.'],
+  ['Werte: 3 | 7 | 9 | 5. Was ergibt =ZÄHLENWENN(A1:A4;">5")?','2','3','16','Größer als 5 sind nur 7 und 9.'],
+  ['Was ist der Unterschied zwischen SUMME und ANZAHL?','SUMME rechnet zusammen, ANZAHL zählt.','Es gibt keinen.','ANZAHL rechnet zusammen, SUMME zählt.','Bei 5 und 5 ergibt SUMME 10 und ANZAHL 2.'],
+  ['Welche Funktion zählt, wie viele Noten eingetragen sind?','ANZAHL','ANZAHLLEEREZELLEN','TEXTKETTE','Noten sind Zahlen, also passt ANZAHL.']],
+ 'Die Kettensümpfe':[
+  ['A2 = „Mia“, B2 = „Moor“. Was ergibt =A2&" "&B2?','Mia Moor','MiaMoor','Mia&Moor','Das " " setzt ein Leerzeichen dazwischen.'],
+  ['Wie schreibt man „Hallo“ und den Namen aus A2 zusammen?','="Hallo "&A2','=Hallo&A2','="Hallo A2"','Text in Anführungszeichen, der Zellbezug ohne.'],
+  ['Was ergibt ="A2"&"B2"?','A2B2','den Inhalt von A2 und B2','einen Fehler','In Anführungszeichen ist A2 nur Text und kein Bezug.'],
+  ['Was ergibt =TEXTKETTE("Sumpf";"frosch")?','Sumpffrosch','Sumpf frosch','Sumpf;frosch','TEXTKETTE hängt die Teile ohne Abstand aneinander.'],
+  ['A2 = 5, B2 = 3. Was ergibt =A2&B2?','53','8','15','& hängt aneinander, es rechnet nicht.'],
+  ['Du willst „Moor, Mia“. Welcher Teil kommt in die Mitte?','", "','" "','","','Komma und Leerzeichen stehen zusammen in den Anführungszeichen.'],
+  ['Welche Formel macht das Gleiche wie =A2&B2?','=TEXTKETTE(A2;B2)','=SUMME(A2;B2)','=A2+B2','Beide hängen die Inhalte aneinander.'],
+  ['Was fehlt in ="Hallo &A2?','ein Anführungszeichen nach Hallo','ein Pluszeichen','eine Klammer','Text braucht am Anfang und am Ende ein Anführungszeichen.']],
+ 'Das WENN-Wolkenschloss':[
+  ['Wie viele Teile hat eine einfache WENN-Funktion?','drei','zwei','fünf','Prüfung, Dann_Wert und Sonst_Wert.'],
+  ['Wann erscheint der Sonst_Wert?','wenn die Prüfung nicht stimmt','wenn die Prüfung stimmt','immer','Stimmt die Prüfung, kommt der Dann_Wert.'],
+  ['A1 = 50. Was ergibt =WENN(A1>=50;"ja";"nein")?','ja','nein','50','>= heißt „größer oder gleich“. 50 gehört dazu.'],
+  ['A1 = 7. Was ergibt =WENN(A1<5;"klein";"groß")?','groß','klein','7','7 ist nicht kleiner als 5, also kommt der Sonst_Wert.'],
+  ['Womit trennt man die drei Teile von WENN?','mit Semikolon ;','mit Doppelpunkt :','mit Komma ,','In der deutschen Version steht immer ein Semikolon.'],
+  ['Wie prüfst du, ob in B2 „Ja“ steht?','B2="Ja"','B2=Ja','"B2"=Ja','Der Text steht in Anführungszeichen, der Bezug nicht.'],
+  ['„Höchstens 10“ schreibt man in Excel als …','<=10','>=10','<10','Höchstens 10 heißt: 10 oder weniger.'],
+  ['B2 = 4. Was ergibt =WENN(B2>3;B2*2;0)?','8','4','0','4 ist größer als 3, also wird 4 · 2 gerechnet.']],
+ 'Der Verweis-Vulkan':[
+  ['Was steht bei SVERWEIS an erster Stelle?','der Suchwert','die Matrix','FALSCH','Zuerst sagst du, wonach gesucht wird.'],
+  ['Was ist die Matrix bei SVERWEIS?','die Tabelle, in der gesucht wird','das Ergebnis','die erste Zeile','Die Matrix ist der ganze Bereich mit den Daten.'],
+  ['Die Matrix ist E2:G5. Welche Spalte hat den Index 2?','F','E','G','Gezählt wird ab der ersten Spalte der Matrix: E = 1, F = 2.'],
+  ['Wofür steht das S in SVERWEIS?','senkrecht','schnell','Summe','SVERWEIS sucht senkrecht von oben nach unten.'],
+  ['Wie viele Angaben braucht SVERWEIS für genaue Treffer?','vier','eine','zwei','Suchwert, Matrix, Spaltenindex und FALSCH.'],
+  ['Der gesuchte Preis steht in der 3. Spalte der Matrix. Welcher Index?','3','C','"Preis"','Der Spaltenindex ist immer eine Zahl.'],
+  ['Der Suchwert steht in der 2. Spalte der Matrix. Klappt SVERWEIS?','Nein, er muss in der ersten stehen.','Ja, immer.','Nur mit FALSCH.','SVERWEIS sucht nur in der ersten Spalte der Matrix.'],
+  ['Welche Matrix bleibt beim Kopieren stehen?','$E$2:$G$5','E2:G5','E2;G5','Die Dollarzeichen halten den Bereich fest.']]
+};

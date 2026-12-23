@@ -59,6 +59,10 @@ function sfx(name){
     case 'block': osz('square',1200,t,0.05,0.1,z); osz('triangle',1800,t+0.03,0.08,0.15,z); break;
     case 'feuer': rauschen(t,0.35,0.45,z,600,2400,'lowpass'); osz('sawtooth',160,t,0.25,0.08,z,520); break;
     case 'bogen': rauschen(t,0.12,0.35,z,2600,5200); osz('triangle',420,t,0.1,0.2,z,180); break;
+    case 'frosch': osz('square',170,t,0.07,0.08,z,260); osz('square',150,t+0.09,0.09,0.08,z,240); break;
+    case 'katze': osz('triangle',700,t,0.16,0.12,z,980); osz('triangle',980,t+0.12,0.14,0.08,z,620); break;
+    case 'hund': osz('sawtooth',340,t,0.07,0.1,z,170); rauschen(t,0.05,0.15,z,1200,400,'lowpass'); break;
+    case 'nilpferd': osz('sawtooth',90,t,0.22,0.14,z,60); rauschen(t+0.22,0.2,0.45,z,400,80,'lowpass'); break;
     case 'spucken': osz('square',300,t,0.1,0.07,z,620); break;
     case 'explosion': rauschen(t,0.35,0.6,z,1500,120,'lowpass'); osz('square',140,t,0.2,0.12,z,40); break;
     case 'schritt': rauschen(t,0.03,0.05,z,1200,800,'lowpass'); break;
