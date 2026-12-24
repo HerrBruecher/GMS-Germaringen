@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Felix wird 30 · WiKi Quest</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+  :root{
+    --gruen:#c2255c; --gruen-hell:#ffe9f1; --gruen-mittel:#ffc9dd; --rot:#c62828; --rot-hell:#fdecea;
+    --gelb:#fff7d6; --text:#1d2433; --muted:#5b6577; --rand:#d5dbe3; --bg:#241a3d; --karte:#ffffff; --reserve:150px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-tap-highlight-color:transparent}
+  header{background:var(--gruen);color:#fff;padding:10px 16px;display:flex;align-items:center;gap:12px}
+  header .logo{background:#fff;color:var(--gruen);font-weight:800;border-radius:6px;width:30px;height:30px;display:grid;place-items:center;flex:none}
+  header h1{font-size:1.05rem;margin:0}
+  header a{margin-left:auto;color:#fff;opacity:.85;font-size:.85rem;text-decoration:none;white-space:nowrap}
+  main{max-width:960px;margin:0 auto;padding:12px 10px 30px}
+  .karte{background:var(--karte);border-radius:16px;padding:20px;box-shadow:0 4px 16px rgba(0,0,0,.25);margin-bottom:14px}
+  h2{margin:0 0 10px;font-size:1.35rem}
+  p{margin:0 0 10px}
+  code{font-family:Consolas,"Courier New",monospace;background:#f1f3f6;border:1px solid var(--rand);border-radius:5px;padding:1px 6px}
+  .btn{appearance:none;border:none;background:var(--gruen);color:#fff;font-size:1.05rem;font-weight:700;padding:13px 20px;border-radius:12px;cursor:pointer;width:100%;margin-top:10px;font-family:inherit;display:block;text-align:center;text-decoration:none}
+  .btn:hover{filter:brightness(1.1)}
+  .btn:disabled{opacity:.4;cursor:default;filter:none}
+  .btn.zweit{background:#fff;color:var(--gruen);border:2px solid var(--gruen)}
+  .btn.gold{background:#d4a400}
+  .klein{font-size:.85rem;color:var(--muted)}
+  .titel{text-align:center;padding:26px 20px;background:linear-gradient(180deg,#3b1d6e,#b0245f);color:#fff}
+  .titel h2{font-size:2rem;margin:6px 0 0;letter-spacing:.02em;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .titel .unter{opacity:.9;margin-bottom:14px}
+  .titel canvas{image-rendering:pixelated;width:150px;height:auto}
+  .titel .btn.zweit{background:transparent;color:#fff;border-color:#fff}
+  .codezeile{display:flex;gap:8px;margin-top:10px}
+  .codezeile input{flex:1;min-width:0;font-size:1.1rem;padding:12px;border-radius:10px;border:2px solid #c8ced6;font-family:Consolas,monospace;text-transform:uppercase;text-align:center}
+  .codezeile .btn{width:auto;margin:0}
+  .tut{display:flex;gap:16px;align-items:flex-start}
+  .tut .bild{font-size:3rem;line-height:1;flex:none}
+  .punkte{display:flex;gap:6px;justify-content:center;margin:10px 0}
+  .punkte span{width:10px;height:10px;border-radius:50%;background:#c8ced6}
+  .punkte span.an{background:var(--gruen)}
+  /* Spiel */
+  .buehne{position:relative;width:100%;margin:0 auto;border-radius:12px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.35);touch-action:none;user-select:none;-webkit-user-select:none}
+  canvas#cv{display:block;width:100%;height:auto;image-rendering:pixelated}
+  .knoepfe{display:flex;gap:10px;justify-content:center;margin-top:10px;touch-action:none;user-select:none;-webkit-user-select:none}
+  .knoepfe button{flex:1;max-width:200px;min-height:56px;font-size:1.1rem;font-weight:800;border-radius:14px;border:2px solid #fff;background:rgba(255,255,255,.12);color:#fff;font-family:inherit;touch-action:none}
+  .knoepfe button.an{background:#fff;color:var(--gruen)}
+  .knoepfe .tonknopf{flex:0 0 auto;max-width:60px}
+  .tonknopf{background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.6);color:#fff;border-radius:10px;font-size:1.1rem;padding:4px 10px;cursor:pointer}
+  .karte:not(.titel) .tonknopf{background:#f1f3f6;border-color:#c8ced6;color:#1d2433}
+  @media (max-width:560px){ .knoepfe .lang{display:none} .knoepfe button{font-size:1.5rem} }
+  .steuerung{text-align:center;margin-top:8px;font-size:.85rem;color:#b8c3d6}
+  @media (max-height:520px){ :root{--reserve:96px} .steuerung{display:none} .knoepfe{margin-top:6px} .knoepfe button{min-height:46px} header{padding:6px 12px} }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px){
+    main:has(.knoepfe){--seiten:236px;--reserve:112px;max-width:calc(100vw - 226px)}
+    .knoepfe{display:block;margin:0}
+    .knoepfe button,.knoepfe .tonknopf{position:fixed;z-index:5;width:98px;max-width:none;min-height:0;height:92px;padding:0;font-size:1.05rem;border-radius:16px}
+    .knoepfe .lang{display:block;font-size:.85rem}
+    .knoepfe #kAngriff,.knoepfe #kFeuer,.knoepfe #kRundum{right:calc(6px + env(safe-area-inset-right,0px));width:104px}
+    .knoepfe #kAngriff{bottom:10vh;height:140px;font-size:1.9rem;background:rgba(255,255,255,.22)} #kFeuer{bottom:calc(10vh + 156px);font-size:1.6rem} #kRundum{bottom:calc(10vh + 264px);font-size:1.6rem}
+    /* unsichtbar größere Trefferfläche rund um jeden Knopf */
+    .knoepfe button::after{content:'';position:absolute;inset:-8px -14px} .knoepfe #kAngriff::after{inset:-8px -14px -10vh -20px}
+    #kInv{left:calc(8px + env(safe-area-inset-left,0px));bottom:14vh} #kKarte{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 104px)}
+    .knoepfe .tonknopf{left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(14vh + 208px);height:52px}
+  }
+  @media (orientation:landscape) and (pointer:coarse) and (min-width:640px) and (max-height:500px){
+    main:has(.knoepfe){--reserve:62px;padding-top:6px;padding-bottom:6px}
+    .knoepfe button,.knoepfe #kAngriff,.knoepfe #kFeuer,.knoepfe #kRundum{height:72px} .knoepfe #kAngriff,#kInv{bottom:6vh} .knoepfe #kFeuer,#kKarte{bottom:calc(6vh + 82px)} .knoepfe #kRundum{bottom:calc(6vh + 164px)} .knoepfe .tonknopf{height:38px;bottom:calc(8vh + 180px)}
+  }
+  @media (max-height:820px) and (min-width:900px){ .arena canvas{width:165px} .kampf .blase{margin-bottom:6px} .modus{padding:8px 14px} .titel canvas{width:110px} }
+  .overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,16,28,.7);padding:12px;overflow:auto}
+  .overlay.an{display:flex}
+  .overlay .box{background:#fff;border-radius:16px;padding:18px;max-width:520px;width:100%;box-shadow:0 8px 30px rgba(0,0,0,.4);max-height:96vh;overflow:auto}
+  .overlay .box h3{margin:0 0 8px;font-size:1.2rem}
+  .antwort{display:block;width:100%;text-align:left;margin-top:8px;padding:12px 14px;border:2px solid var(--rand);border-radius:10px;background:#fff;font-size:1rem;font-family:inherit;cursor:pointer;color:var(--text)}
+  .antwort:hover:not(:disabled){border-color:var(--gruen)}
+  .antwort.richtig{border-color:#2f9e44;background:#e6f7ea}
+  .antwort.falsch{border-color:var(--rot);background:var(--rot-hell)}
+  .inv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+  .inv div{background:#f3f5f8;border-radius:10px;padding:8px 10px}
+  .slots{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .slot{min-width:44px;padding:8px 10px;border-radius:8px;border:2px dashed #c8ced6;font-family:Consolas,monospace;font-weight:700;text-align:center;color:#9aa7b8}
+  .slot.voll{border:2px solid #b48cff;background:#f4eeff;color:#4a2d8a}
+  .codebox{font-family:Consolas,monospace;font-size:1.6rem;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--gelb);border:3px dashed #d4a400;border-radius:12px;padding:12px;margin:10px 0;user-select:all}
+  .geldzeile{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;font-size:1.2rem} .geldzeile .btn{width:auto;margin:0;padding:10px 16px;font-size:1rem}
+  .shop s{opacity:.65;font-weight:500}
+  .buehne canvas.gl{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated} canvas#cv.oben{position:relative;image-rendering:auto}
+  .grafikwahl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin:4px 0 12px;font-weight:700} .grafikwahl button{font:inherit;padding:10px 18px;border-radius:10px;border:2px solid #c8ced6;background:#fff;color:#1d2433;cursor:pointer} .grafikwahl button.an{background:#ffd23f;border-color:#d4a400} @media(max-width:480px){.grafikwahl{gap:5px} .grafikwahl button{padding:10px 11px}}
+  .shoptitel{margin:14px 0 6px;font-size:1.05rem}
+  .shop{display:grid;gap:8px;margin:0 0 10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr))}
+  .shop.zwei{grid-template-columns:repeat(auto-fit,minmax(min(100%,390px),1fr))}
+  .wbild{width:1.5em;height:1.5em;vertical-align:-.4em}
+  .shop .ic{flex:none;width:1.4em;text-align:center} .shop .wbild{width:1.35em;height:1.35em;vertical-align:middle}
+  .overlay .box.breit{max-width:760px}
+  @media (min-width:640px){ .box.breit .inv{grid-template-columns:1fr 1fr 1fr} }
+  .invfuss{position:sticky;bottom:-18px;background:#fff;display:flex;gap:10px;padding:2px 0 14px;margin-bottom:-14px} .invfuss .btn{margin-top:6px}
+  #kAngriff .wbild{width:1.7em;height:1.7em}
+  .waffenwahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:8px;margin-bottom:12px}
+  .waffenwahl button{display:flex;align-items:center;gap:8px;text-align:left;border:2px solid var(--rand);border-radius:12px;background:#fff;padding:7px 9px;font:inherit;color:var(--text);cursor:pointer;min-height:58px}
+  .waffenwahl button.an{border-color:var(--gruen);background:var(--gruen-hell)} .waffenwahl button:disabled{opacity:.5;cursor:default}
+  .waffenwahl .wbild{width:36px;height:36px;flex:none} .waffenwahl small{display:block;color:var(--muted)}
+  .tasten{width:100%;border-collapse:collapse;font-size:.9rem;margin-bottom:12px} .tasten th{text-align:left;color:var(--muted);font-weight:600} .tasten td,.tasten th{padding:4px 6px;border-bottom:1px solid var(--rand)}
+  kbd{background:#f1f3f6;border:1px solid #c8ced6;border-bottom-width:3px;border-radius:6px;padding:1px 7px;font:700 .85rem Consolas,monospace;white-space:nowrap}
+  .knoepfe button.laedt{opacity:.45}
+  @media (max-width:560px){ kbd{white-space:normal} .tasten{font-size:.82rem} }
+  .shop .ware{display:flex;align-items:center;gap:12px;border:2px solid var(--rand);border-radius:12px;padding:10px 12px}
+  .shop .ware .ic{font-size:1.8rem}
+  .shop .ware .btn{width:auto;margin:0 0 0 auto;padding:10px 14px;font-size:.95rem;white-space:nowrap}
+  /* Geburtstag */
+  .titel h2{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1} .titel .unter{margin-bottom:2px}
+  .parade{display:flex;justify-content:center;align-items:flex-end;gap:2px} .titel .parade canvas{width:auto;height:auto;max-width:24%;flex:0 1 auto;min-width:0}
+  .titel .btn{max-width:420px;margin-left:auto;margin-right:auto;background:#ffd23f;color:#3b1d6e}
+  .tiere{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 4px} @media(max-width:700px){.tiere{grid-template-columns:1fr 1fr}}
+  .tierkarte{display:flex;flex-direction:column;align-items:center;text-align:center;font:inherit;color:var(--text);background:#f6f2fb;border:3px solid transparent;border-radius:14px;padding:6px 10px 12px;cursor:pointer}
+  .tierkarte canvas{width:100%;max-width:150px;height:auto;image-rendering:pixelated} .tierkarte b{font-size:1.05rem} .tierkarte:hover{border-color:var(--gruen-mittel)} .tierkarte.an{border-color:var(--gruen);background:var(--gruen-hell)}
+  .shop .ware .btn s{opacity:.8;font-weight:500} .slots.gross{justify-content:center;gap:10px;margin:14px 0} .slots.gross .slot{font-size:1.6rem;min-width:52px;color:var(--gruen);border-color:var(--gruen-mittel)}
+  body.vollbild{overflow:hidden} body.vollbild header{display:none} body.vollbild #drehhinweis{display:none!important}
+  .tanz{position:fixed;inset:0;background:radial-gradient(circle at 50% 30%,#4a1f7a,#120a26);overflow:hidden;user-select:none;-webkit-user-select:none} .tanz canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none} .tanz.ohne3d canvas{display:none}
+  .tkopf{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));display:flex;gap:8px;z-index:3} .tkopf .tonknopf{min-height:44px;min-width:44px;background:rgba(20,10,40,.55);font:600 1rem system-ui}
+  .tschild{position:absolute;left:0;right:0;top:9%;text-align:center;padding:0 16px;opacity:0;pointer-events:none;transition:opacity .35s;z-index:2}
+  .tschild span{display:inline-block;font:900 clamp(2rem,7.4vw,5.6rem)/1.05 "Arial Rounded MT Bold","Nunito",system-ui,sans-serif;color:#fff;text-shadow:0 .05em 0 #c2255c,0 .1em 0 #7a1650,0 .16em .3em rgba(10,0,30,.75)} .tschild.an{opacity:1} .tschild.an span{animation:schild .6s cubic-bezier(.2,1.6,.4,1)}
+  .tschild small{display:block;max-width:760px;margin:.9em auto 0;font:700 clamp(1rem,2.5vw,1.5rem)/1.35 system-ui;color:#fff;text-shadow:0 2px 10px #10002a,0 0 3px #10002a} .tschild.ende{top:6%}
+  @keyframes schild{from{transform:scale(.4) rotate(-5deg)}to{transform:none}}
+  .tblase{position:absolute;left:50%;bottom:calc(5% + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);opacity:0;transition:opacity .3s,transform .3s;background:#fff;color:#1d2433;border-radius:20px;padding:14px 22px;font:600 clamp(1.05rem,2.3vw,1.5rem)/1.35 system-ui;width:max-content;max-width:min(720px,calc(100vw - 28px));box-shadow:0 10px 34px rgba(0,0,0,.45);pointer-events:none;z-index:2} .tblase.an{opacity:1;transform:translate(-50%,0)} .tblase b{display:block;color:#c2255c;font-size:.8em}
+  .tfuss{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));display:none;flex-wrap:wrap;gap:8px 12px;justify-content:center;padding:0 14px;z-index:3;pointer-events:none} .tfuss.an{display:flex} .tfuss p{flex-basis:100%;text-align:center;color:#fff;margin:0;font-weight:600;text-shadow:0 1px 6px #10002a,0 0 2px #10002a} .tfuss .btn{pointer-events:auto;width:auto;margin:0;min-height:48px}
+  @media (prefers-reduced-motion:reduce){.tschild.an span{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">30</div>
+  <h1>WiKi Quest · Geburtstagslevel für Felix</h1>
+</header>
+<main id="app"></main>
+<div class="overlay" id="overlay"><div class="box" id="obox"></div></div>
+<script>window.FORMAT={tablet:'quer',handy:'hoch'};</script>
+<script>
+/*GERAET*/
+</script>
+<script>
+/*DATEN*/
+/*AUDIO*/
+/*GRAFIK*/
+/*SPIEL*/
+</script>
+</body>
+</html>
