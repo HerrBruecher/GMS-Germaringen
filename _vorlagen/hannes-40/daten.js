@@ -48,5 +48,7 @@ export const KARTEN={
   vielfalt:{f:'m',name:'Fachstelle Vielfalt',typ:'Legendäre Verzauberung',kosten:['w','u','r','g'],text:'Hannes leitet sie. Alle Kreaturen sind willkommen.',zitat:'„Stark! Großartig!“'},
   ruecken:{f:'s',name:'Fluch des Rückens',typ:'Verzauberung: Aura',kosten:[2,'s','s'],text:'Zwingt sogar Hannes in die Knie. Setze eine Runde aus.',zitat:'Er steht wieder auf. Natürlich.'}
 };
-export const gastKarte=(n,j)=>({f:'m',name:n,typ:'Kreatur: Lieblingsmensch',kosten:['r','g'],text:j<=1986?'War schon immer im Spiel. Ihr sammelt ab jetzt doppelte Punkte.':`Kommt ${j} ins Spiel. Ihr sammelt ab jetzt doppelte Punkte.`,zitat:'Ohne dich wäre es nur halb so schön.',wert:'4/4'});
+/* Vorschläge für „Wer bist du für Hannes?“, frei eintippen geht auch */
+export const ROLLEN=['Freund','Freundin','Familie','Kollege','Kollegin','Schulfreund','Schulfreundin','Studienfreund','Studienfreundin','Partyfreund','Partyfreundin','Nachbar','Nachbarin'];
+export const gastKarte=(n,j,rolle)=>({f:'m',name:n,typ:'Kreatur: '+(rolle||'Lieblingsmensch'),kosten:['r','g'],text:j<=1986?'War schon immer im Spiel. Ihr sammelt ab jetzt doppelte Punkte.':`Kommt ${j} ins Spiel. Ihr sammelt ab jetzt doppelte Punkte.`,zitat:'Ohne dich wäre es nur halb so schön.',wert:'4/4'});
 export const KARTENZEIT=[[5.2,'kraft'],[14,'drache'],[20,'kraft'],[29.2,'drache'],[33.7,'kraft']];
